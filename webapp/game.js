@@ -607,9 +607,10 @@ function heroOwned(id) {
 // the team: 4-5 owned heroes the player picked, or the first five owned
 function teamDefs() {
   const owned = HEROES.filter(d => heroOwned(d.id));
-  let pick = (PROG.team || []).filter(id => owned.some(d => d.id === id));
+  let pick = [...new Set((PROG.team || []).filter(id => owned.some(d => d.id === id)))];
   if (pick.length < 4) pick = owned.slice(0, 5).map(d => d.id);
-  return owned.filter(d => pick.includes(d.id)).slice(0, 5);
+  // in the order the player set: the first one shoots first
+  return pick.map(id => owned.find(d => d.id === id)).slice(0, 5);
 }
 const START = [[90, 612], [180, 632], [270, 632], [360, 612]];
 const START5 = [[62, 612], [143, 632], [225, 642], [307, 632], [388, 612]];
@@ -1479,7 +1480,7 @@ const I18N = {
     'item.hat_crown': 'Корона', 'itemd.hat_crown': 'Для всієї команди',
     'item.hat_bow': 'Бантик', 'itemd.hat_bow': 'Для всієї команди',
     'item.rainbow': 'Райдужна нитка', 'itemd.rainbow': 'Нитки переливаються веселкою',
-    'hero.spark.name': 'Іскра', 'hero.spark.skill': 'удар перескакує блискавкою на найближчого ворога', 'hero.spark.combo': 'Грозова хмара', secondWind: 'Друге дихання', secondWindSub: 'Повна міцність і всі герої на ногах', secondWindGo: 'Друге дихання!', almostWon: p => `Перемога була зовсім близько: роботам лишилося ${p}%!`, robotsLeft: p => `Роботам лишилося ${p}% міцності`, windFree: n => `безкоштовно${n > 1 ? ` (${n})` : ''}`, payWait: 'Відкриваю оплату…', payFailed: 'Оплата не пройшла. Спробуй ще раз', langAuto: 'Автоматично', evPopLeft: n => (n > 1 ? `Залишилось днів: ${n}` : 'Останній день!'), evPopBody: 'Святкові рівні й капелюх чекають! Картка події завжди вгорі мапи.', evPopLater: 'Пізніше', chPrize: n => `Нагорода: +1 ${n}`, gfx: 'Графіка', 'gfx.auto': 'Авто', 'gfx.high': 'Висока', 'gfx.low': 'Економна', 'gfxd.auto': 'Ефекти спрощуються, якщо телефон не встигає', 'gfxd.high': 'Повна чіткість і всі ефекти завжди', 'gfxd.low': 'Менша чіткість, без ефектів: для старих телефонів',
+    'hero.spark.name': 'Іскра', 'hero.spark.skill': 'удар перескакує блискавкою на найближчого ворога', 'hero.spark.combo': 'Грозова хмара', secondWind: 'Друге дихання', secondWindSub: 'Повна міцність і всі герої на ногах', secondWindGo: 'Друге дихання!', almostWon: p => `Перемога була зовсім близько: роботам лишилося ${p}%!`, robotsLeft: p => `Роботам лишилося ${p}% міцності`, windFree: n => `безкоштовно${n > 1 ? ` (${n})` : ''}`, payWait: 'Відкриваю оплату…', payFailed: 'Оплата не пройшла. Спробуй ще раз', langAuto: 'Автоматично', turnOrder: 'Черга ходів · торкнися двох героїв, щоб поміняти їх місцями', evPopLeft: n => (n > 1 ? `Залишилось днів: ${n}` : 'Останній день!'), evPopBody: 'Святкові рівні й капелюх чекають! Картка події завжди вгорі мапи.', evPopLater: 'Пізніше', chPrize: n => `Нагорода: +1 ${n}`, gfx: 'Графіка', 'gfx.auto': 'Авто', 'gfx.high': 'Висока', 'gfx.low': 'Економна', 'gfxd.auto': 'Ефекти спрощуються, якщо телефон не встигає', 'gfxd.high': 'Повна чіткість і всі ефекти завжди', 'gfxd.low': 'Менша чіткість, без ефектів: для старих телефонів',
     aria: 'Гра Pawsling. Потягни від героя назад і відпусти, щоб запустити його, як з рогатки.',
     board: 'Рейтинг', boardNight: 'Нічна зміна', boardStars: 'Зірки', boardFriends: 'Друзі', boardFriendsEmpty: 'Тут з\'являться друзі, яких ти запросиш, і той, хто запросив тебе. Змагайтеся за зірки й хвилі «Нічної зміни»!', boardYou: 'ти', boardEmpty: 'Поки що нікого. Займи перше місце!',
     boardLoading: 'Завантаження…', boardError: 'Не вдалося завантажити рейтинг. Перевір інтернет і спробуй ще.',
@@ -1637,7 +1638,7 @@ const I18N = {
     'item.hat_crown': 'Crown', 'itemd.hat_crown': 'For the whole team',
     'item.hat_bow': 'Bow', 'itemd.hat_bow': 'For the whole team',
     'item.rainbow': 'Rainbow yarn', 'itemd.rainbow': 'Threads shimmer like a rainbow',
-    'hero.spark.name': 'Sparky', 'hero.spark.skill': 'each hit arcs like lightning to the nearest enemy', 'hero.spark.combo': 'Thundercloud', secondWind: 'Second wind', secondWindSub: 'Full home strength, every hero back up', secondWindGo: 'Second wind!', almostWon: p => `So close: the robots had only ${p}% left!`, robotsLeft: p => `The robots have ${p}% of their strength left`, windFree: n => `free${n > 1 ? ` (${n})` : ''}`, payWait: 'Opening payment…', payFailed: 'Payment failed. Try again', langAuto: 'Automatic', evPopLeft: n => (n > 1 ? `${n} days left` : 'Last day!'), evPopBody: 'Festive levels and a hat are waiting! The event card is always at the top of the map.', evPopLater: 'Later', chPrize: n => `Reward: +1 ${n}`, gfx: 'Graphics', 'gfx.auto': 'Auto', 'gfx.high': 'High', 'gfx.low': 'Saver', 'gfxd.auto': 'Effects get simpler if the phone can\'t keep up', 'gfxd.high': 'Full sharpness and every effect, always', 'gfxd.low': 'Lower sharpness, no effects: for older phones',
+    'hero.spark.name': 'Sparky', 'hero.spark.skill': 'each hit arcs like lightning to the nearest enemy', 'hero.spark.combo': 'Thundercloud', secondWind: 'Second wind', secondWindSub: 'Full home strength, every hero back up', secondWindGo: 'Second wind!', almostWon: p => `So close: the robots had only ${p}% left!`, robotsLeft: p => `The robots have ${p}% of their strength left`, windFree: n => `free${n > 1 ? ` (${n})` : ''}`, payWait: 'Opening payment…', payFailed: 'Payment failed. Try again', langAuto: 'Automatic', turnOrder: 'Turn order · tap two heroes to swap them', evPopLeft: n => (n > 1 ? `${n} days left` : 'Last day!'), evPopBody: 'Festive levels and a hat are waiting! The event card is always at the top of the map.', evPopLater: 'Later', chPrize: n => `Reward: +1 ${n}`, gfx: 'Graphics', 'gfx.auto': 'Auto', 'gfx.high': 'High', 'gfx.low': 'Saver', 'gfxd.auto': 'Effects get simpler if the phone can\'t keep up', 'gfxd.high': 'Full sharpness and every effect, always', 'gfxd.low': 'Lower sharpness, no effects: for older phones',
     aria: 'Pawsling. Pull back from a hero and let go to launch it like a slingshot.',
     board: 'Leaderboard', boardNight: 'Night Shift', boardStars: 'Stars', boardFriends: 'Friends', boardFriendsEmpty: 'Friends you invite, and whoever invited you, show up here. Race each other for stars and Night Shift waves!', boardYou: 'you', boardEmpty: 'Nobody here yet. Be the first!',
     boardLoading: 'Loading…', boardError: 'Could not load the leaderboard. Check your connection and try again.',
@@ -1795,7 +1796,7 @@ const I18N = {
     'item.hat_crown': 'Korona', 'itemd.hat_crown': 'Dla całej drużyny',
     'item.hat_bow': 'Kokardka', 'itemd.hat_bow': 'Dla całej drużyny',
     'item.rainbow': 'Tęczowa włóczka', 'itemd.rainbow': 'Nitki mienią się tęczą',
-    'hero.spark.name': 'Iskra', 'hero.spark.skill': 'każde trafienie przeskakuje piorunem na najbliższego wroga', 'hero.spark.combo': 'Chmura burzowa', secondWind: 'Drugi oddech', secondWindSub: 'Pełna wytrzymałość i wszyscy bohaterowie na nogach', secondWindGo: 'Drugi oddech!', almostWon: p => `Tak blisko: robotom zostało tylko ${p}%!`, robotsLeft: p => `Robotom zostało ${p}% wytrzymałości`, windFree: n => `za darmo${n > 1 ? ` (${n})` : ''}`, payWait: 'Otwieram płatność…', payFailed: 'Płatność nie powiodła się. Spróbuj ponownie', langAuto: 'Automatycznie', evPopLeft: n => (n > 1 ? `Zostało dni: ${n}` : 'Ostatni dzień!'), evPopBody: 'Świąteczne poziomy i czapka czekają! Karta wydarzenia jest zawsze na górze mapy.', evPopLater: 'Później', chPrize: n => `Nagroda: +1 ${n}`, gfx: 'Grafika', 'gfx.auto': 'Auto', 'gfx.high': 'Wysoka', 'gfx.low': 'Oszczędna', 'gfxd.auto': 'Efekty upraszczają się, gdy telefon nie nadąża', 'gfxd.high': 'Pełna ostrość i wszystkie efekty, zawsze', 'gfxd.low': 'Mniejsza ostrość, bez efektów: dla starszych telefonów',
+    'hero.spark.name': 'Iskra', 'hero.spark.skill': 'każde trafienie przeskakuje piorunem na najbliższego wroga', 'hero.spark.combo': 'Chmura burzowa', secondWind: 'Drugi oddech', secondWindSub: 'Pełna wytrzymałość i wszyscy bohaterowie na nogach', secondWindGo: 'Drugi oddech!', almostWon: p => `Tak blisko: robotom zostało tylko ${p}%!`, robotsLeft: p => `Robotom zostało ${p}% wytrzymałości`, windFree: n => `za darmo${n > 1 ? ` (${n})` : ''}`, payWait: 'Otwieram płatność…', payFailed: 'Płatność nie powiodła się. Spróbuj ponownie', langAuto: 'Automatycznie', turnOrder: 'Kolejność ruchów · dotknij dwóch bohaterów, by zamienić ich miejscami', evPopLeft: n => (n > 1 ? `Zostało dni: ${n}` : 'Ostatni dzień!'), evPopBody: 'Świąteczne poziomy i czapka czekają! Karta wydarzenia jest zawsze na górze mapy.', evPopLater: 'Później', chPrize: n => `Nagroda: +1 ${n}`, gfx: 'Grafika', 'gfx.auto': 'Auto', 'gfx.high': 'Wysoka', 'gfx.low': 'Oszczędna', 'gfxd.auto': 'Efekty upraszczają się, gdy telefon nie nadąża', 'gfxd.high': 'Pełna ostrość i wszystkie efekty, zawsze', 'gfxd.low': 'Mniejsza ostrość, bez efektów: dla starszych telefonów',
     aria: 'Pawsling. Pociągnij od bohatera do tyłu i puść, żeby wystrzelić go jak z procy.',
     board: 'Ranking', boardNight: 'Nocna zmiana', boardStars: 'Gwiazdki', boardFriends: 'Znajomi', boardFriendsEmpty: 'Tu pojawią się znajomi, których zaprosisz, i osoba, która zaprosiła ciebie. Ścigajcie się o gwiazdki i fale Nocnej zmiany!', boardYou: 'ty', boardEmpty: 'Jeszcze nikogo tu nie ma. Bądź pierwszy!',
     boardLoading: 'Ładowanie…', boardError: 'Nie udało się wczytać rankingu. Sprawdź internet i spróbuj ponownie.',
@@ -1953,7 +1954,7 @@ const I18N = {
     'item.hat_crown': 'Krone', 'itemd.hat_crown': 'Für das ganze Team',
     'item.hat_bow': 'Schleife', 'itemd.hat_bow': 'Für das ganze Team',
     'item.rainbow': 'Regenbogenwolle', 'itemd.rainbow': 'Fäden schimmern wie ein Regenbogen',
-    'hero.spark.name': 'Funke', 'hero.spark.skill': 'jeder Treffer springt als Blitz auf den nächsten Gegner über', 'hero.spark.combo': 'Gewitterwolke', secondWind: 'Zweite Luft', secondWindSub: 'Volle Stärke und alle Helden wieder auf den Beinen', secondWindGo: 'Zweite Luft!', almostWon: p => `So knapp: die Roboter hatten nur noch ${p} %!`, robotsLeft: p => `Die Roboter haben noch ${p} % Stärke`, windFree: n => `gratis${n > 1 ? ` (${n})` : ''}`, payWait: 'Zahlung wird geöffnet…', payFailed: 'Zahlung fehlgeschlagen. Versuch es nochmal', langAuto: 'Automatisch', evPopLeft: n => (n > 1 ? `Noch ${n} Tage` : 'Letzter Tag!'), evPopBody: 'Festliche Level und ein Hut warten! Die Event-Karte ist immer oben auf der Karte.', evPopLater: 'Später', chPrize: n => `Belohnung: +1 ${n}`, gfx: 'Grafik', 'gfx.auto': 'Auto', 'gfx.high': 'Hoch', 'gfx.low': 'Sparsam', 'gfxd.auto': 'Effekte werden einfacher, wenn das Handy nicht mitkommt', 'gfxd.high': 'Volle Schärfe und alle Effekte, immer', 'gfxd.low': 'Weniger Schärfe, keine Effekte: für ältere Handys',
+    'hero.spark.name': 'Funke', 'hero.spark.skill': 'jeder Treffer springt als Blitz auf den nächsten Gegner über', 'hero.spark.combo': 'Gewitterwolke', secondWind: 'Zweite Luft', secondWindSub: 'Volle Stärke und alle Helden wieder auf den Beinen', secondWindGo: 'Zweite Luft!', almostWon: p => `So knapp: die Roboter hatten nur noch ${p} %!`, robotsLeft: p => `Die Roboter haben noch ${p} % Stärke`, windFree: n => `gratis${n > 1 ? ` (${n})` : ''}`, payWait: 'Zahlung wird geöffnet…', payFailed: 'Zahlung fehlgeschlagen. Versuch es nochmal', langAuto: 'Automatisch', turnOrder: 'Zugreihenfolge · tippe zwei Helden an, um sie zu tauschen', evPopLeft: n => (n > 1 ? `Noch ${n} Tage` : 'Letzter Tag!'), evPopBody: 'Festliche Level und ein Hut warten! Die Event-Karte ist immer oben auf der Karte.', evPopLater: 'Später', chPrize: n => `Belohnung: +1 ${n}`, gfx: 'Grafik', 'gfx.auto': 'Auto', 'gfx.high': 'Hoch', 'gfx.low': 'Sparsam', 'gfxd.auto': 'Effekte werden einfacher, wenn das Handy nicht mitkommt', 'gfxd.high': 'Volle Schärfe und alle Effekte, immer', 'gfxd.low': 'Weniger Schärfe, keine Effekte: für ältere Handys',
     aria: 'Pawsling. Zieh vom Helden zurück und lass los, um ihn wie mit einer Schleuder abzufeuern.',
     board: 'Rangliste', boardNight: 'Nachtschicht', boardStars: 'Sterne', boardFriends: 'Freunde', boardFriendsEmpty: 'Hier erscheinen Freunde, die du einlädst, und wer dich eingeladen hat. Messt euch bei Sternen und Wellen der Nachtschicht!', boardYou: 'du', boardEmpty: 'Noch niemand hier. Sei der Erste!',
     boardLoading: 'Wird geladen…', boardError: 'Rangliste konnte nicht geladen werden. Prüfe die Verbindung und versuch es nochmal.',
@@ -2111,7 +2112,7 @@ const I18N = {
     'item.hat_crown': 'Corona', 'itemd.hat_crown': 'Para todo el equipo',
     'item.hat_bow': 'Lazo', 'itemd.hat_bow': 'Para todo el equipo',
     'item.rainbow': 'Hilo arcoíris', 'itemd.rainbow': 'Los hilos brillan como un arcoíris',
-    'hero.spark.name': 'Chispa', 'hero.spark.skill': 'cada golpe salta como un rayo al enemigo más cercano', 'hero.spark.combo': 'Nube de tormenta', secondWind: 'Segundo aliento', secondWindSub: 'Resistencia completa y todos los héroes en pie', secondWindGo: '¡Segundo aliento!', almostWon: p => `¡Casi: a los robots solo les quedaba un ${p}%!`, robotsLeft: p => `A los robots les queda un ${p}% de fuerza`, windFree: n => `gratis${n > 1 ? ` (${n})` : ''}`, payWait: 'Abriendo el pago…', payFailed: 'El pago falló. Inténtalo de nuevo', langAuto: 'Automático', evPopLeft: n => (n > 1 ? `Quedan ${n} días` : '¡Último día!'), evPopBody: '¡Te esperan niveles festivos y un sombrero! La tarjeta del evento está siempre arriba del mapa.', evPopLater: 'Más tarde', chPrize: n => `Premio: +1 ${n}`, gfx: 'Gráficos', 'gfx.auto': 'Auto', 'gfx.high': 'Alta', 'gfx.low': 'Ahorro', 'gfxd.auto': 'Los efectos se simplifican si el móvil no da abasto', 'gfxd.high': 'Máxima nitidez y todos los efectos, siempre', 'gfxd.low': 'Menos nitidez y sin efectos: para móviles antiguos',
+    'hero.spark.name': 'Chispa', 'hero.spark.skill': 'cada golpe salta como un rayo al enemigo más cercano', 'hero.spark.combo': 'Nube de tormenta', secondWind: 'Segundo aliento', secondWindSub: 'Resistencia completa y todos los héroes en pie', secondWindGo: '¡Segundo aliento!', almostWon: p => `¡Casi: a los robots solo les quedaba un ${p}%!`, robotsLeft: p => `A los robots les queda un ${p}% de fuerza`, windFree: n => `gratis${n > 1 ? ` (${n})` : ''}`, payWait: 'Abriendo el pago…', payFailed: 'El pago falló. Inténtalo de nuevo', langAuto: 'Automático', turnOrder: 'Orden de turnos · toca dos héroes para intercambiarlos', evPopLeft: n => (n > 1 ? `Quedan ${n} días` : '¡Último día!'), evPopBody: '¡Te esperan niveles festivos y un sombrero! La tarjeta del evento está siempre arriba del mapa.', evPopLater: 'Más tarde', chPrize: n => `Premio: +1 ${n}`, gfx: 'Gráficos', 'gfx.auto': 'Auto', 'gfx.high': 'Alta', 'gfx.low': 'Ahorro', 'gfxd.auto': 'Los efectos se simplifican si el móvil no da abasto', 'gfxd.high': 'Máxima nitidez y todos los efectos, siempre', 'gfxd.low': 'Menos nitidez y sin efectos: para móviles antiguos',
     aria: 'Pawsling. Tira hacia atrás desde un héroe y suelta para lanzarlo como con un tirachinas.',
     board: 'Clasificación', boardNight: 'Turno de noche', boardStars: 'Estrellas', boardFriends: 'Amigos', boardFriendsEmpty: 'Aquí aparecerán los amigos que invites y quien te invitó a ti. ¡Competid por estrellas y oleadas del Turno de noche!', boardYou: 'tú', boardEmpty: 'Aún no hay nadie. ¡Sé el primero!',
     boardLoading: 'Cargando…', boardError: 'No se pudo cargar la clasificación. Revisa la conexión e inténtalo de nuevo.',
@@ -12555,6 +12556,20 @@ function gainXp(n) {
   if (G.levelUps.length) { Snd.play('zoom'); haptic('success'); }
   saveProg();
 }
+// the turn order: tap one hero in the strip, then another, and they swap places
+const HORD = { sel: null };
+function swapTeam(a, b) {
+  const team = teamDefs().map(d => d.id), i = team.indexOf(a), j = team.indexOf(b);
+  if (i < 0 || j < 0 || i === j) return;
+  [team[i], team[j]] = [team[j], team[i]];
+  PROG.team = team; PROG.teamAt = Date.now();
+  saveProg(); pushSync(); Snd.play('snack');
+}
+function pickOrder(id) {
+  if (HORD.sel === id) HORD.sel = null;
+  else if (!HORD.sel) HORD.sel = id;
+  else { swapTeam(HORD.sel, id); HORD.sel = null; }
+}
 function toggleTeam(id) {
   const team = teamDefs().map(d => d.id);
   if (team.includes(id)) { if (team.length > 4) PROG.team = team.filter(x => x !== id); }
@@ -12992,9 +13007,24 @@ function drawHeroes() {
   ctx.fillStyle = '#ffc857'; fitFont(tr('heroes'), W - 120, 30); ctx.fillText(tr('heroes'), W / 2, 32);
   ctx.fillStyle = '#8f88b5'; fitFont(`${tr('teamRule')} · ${tr('perAll')}`, W - 30, 11, 800, FB); ctx.fillText(`${tr('teamRule')} · ${tr('perAll')}`, W / 2, 62);
   const team = teamDefs().map(d => d.id);
-  const shown = HEROES.filter(h => heroVisible(h.id)), step = Math.min(90, Math.floor((H - 84) / shown.length)), chh = Math.min(84, step - 3);
+  // the turn order strip: the team in order, numbered; tap two to swap them
+  if (HORD.sel && !team.includes(HORD.sel)) HORD.sel = null;
+  ctx.textAlign = 'center'; ctx.fillStyle = '#c9c2e6'; fitFont(tr('turnOrder'), W - 40, 11, 800, FB); ctx.fillText(tr('turnOrder'), W / 2, 84);
+  const gap = Math.min(78, (W - 60) / team.length), sx0 = W / 2 - gap * (team.length - 1) / 2;
+  team.forEach((id, k) => {
+    const d = HEROES.find(h => h.id === id), cx = sx0 + k * gap, cy = 116, sel = HORD.sel === id;
+    ctx.fillStyle = sel ? hexA(d.yarn, .45) : '#231e44'; circ(cx, cy, 22);
+    ctx.strokeStyle = sel ? '#ffc857' : hexA(d.yarn, .8); ctx.lineWidth = sel ? 3 : 2; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, TAU); ctx.stroke();
+    drawHero(d, cx, cy + 3, 14, null, { look: [0, .5] });
+    ctx.fillStyle = '#ffc857'; circ(cx + 16, cy - 16, 9);
+    ctx.fillStyle = '#15122a'; ctx.font = `900 11px ${FD}`; ctx.textAlign = 'center'; ctx.fillText(String(k + 1), cx + 16, cy - 15.5);
+    if (k < team.length - 1) { ctx.fillStyle = '#4a4278'; ctx.fillText('›', cx + gap / 2, cy + 1); }
+    UI.push({ x: cx - 26, y: cy - 26, w: 52, h: 52, cb: () => pickOrder(id) });
+  });
+  const top = 146;
+  const shown = HEROES.filter(h => heroVisible(h.id)), step = Math.min(90, Math.floor((H - top - 6) / shown.length)), chh = Math.min(84, step - 3);
   shown.forEach((h, i) => {
-    const y = 78 + i * step, own = heroOwned(h.id), inTeam = team.includes(h.id), lv = heroLevel(h.id), max = lv.L >= HERO_MAX;
+    const y = top + i * step, own = heroOwned(h.id), inTeam = team.includes(h.id), lv = heroLevel(h.id), max = lv.L >= HERO_MAX;
     ctx.fillStyle = inTeam ? '#231e44' : '#1a1733'; rr(16, y, W - 32, chh, 14); ctx.fill();
     ctx.strokeStyle = inTeam ? h.yarn : '#3b3563'; ctx.lineWidth = inTeam ? 2 : 1.5; rr(16, y, W - 32, chh, 14); ctx.stroke();
     UI.push({ x: 16, y, w: W - 32, h: chh, cb: () => openDetail('hero', h.id) });
