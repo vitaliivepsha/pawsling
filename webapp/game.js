@@ -13005,74 +13005,91 @@ function drawHeroes() {
   iconBtn(12, 13, 'back', () => setScreen('map'));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffc857'; fitFont(tr('heroes'), W - 120, 30); ctx.fillText(tr('heroes'), W / 2, 32);
-  ctx.fillStyle = '#8f88b5'; fitFont(`${tr('teamRule')} · ${tr('perAll')}`, W - 30, 11, 800, FB); ctx.fillText(`${tr('teamRule')} · ${tr('perAll')}`, W / 2, 62);
-  const team = teamDefs().map(d => d.id);
-  // the turn order strip: the team in order, numbered; tap two to swap them
+  ctx.fillStyle = '#8f88b5'; fitFont(`${tr('teamRule')} · ${tr('perAll')}`, W - 30, 11, 800, FB); ctx.fillText(`${tr('teamRule')} · ${tr('perAll')}`, W / 2, 58);
+  const team = teamDefs().map(d => d.id), tt = RM ? 0 : T;
+  // the turn order: a track of numbered tokens with arrows. Tap one to lift it (gold, bobbing), the others pulse to
+  // say "swap with me"; after a swap the portraits slide to their new places
   if (HORD.sel && !team.includes(HORD.sel)) HORD.sel = null;
-  ctx.textAlign = 'center'; ctx.fillStyle = '#c9c2e6'; fitFont(tr('turnOrder'), W - 40, 11, 800, FB); ctx.fillText(tr('turnOrder'), W / 2, 84);
-  const gap = Math.min(78, (W - 60) / team.length), sx0 = W / 2 - gap * (team.length - 1) / 2;
+  const sy = 70, sh = 68, cy = sy + 38;
+  ctx.fillStyle = '#1a1733'; rr(16, sy, W - 32, sh, 16); ctx.fill();
+  ctx.strokeStyle = HORD.sel ? '#ffc857' : '#3b3563'; ctx.lineWidth = 1.5; rr(16, sy, W - 32, sh, 16); ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#8f88b5'; fitFont(tr('turnOrder').toUpperCase(), W - 60, 10, 900, FD); ctx.fillText(tr('turnOrder').toUpperCase(), 28, sy + 11);
+  const gap = Math.min(74, (W - 80) / Math.max(1, team.length - 1)), sx0 = W / 2 - gap * (team.length - 1) / 2;
+  // the track
+  ctx.strokeStyle = 'rgba(255,200,87,.25)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -tt * 14;
+  ctx.beginPath(); ctx.moveTo(sx0, cy); ctx.lineTo(sx0 + gap * (team.length - 1), cy); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  if (!HORD.px) HORD.px = {};
   team.forEach((id, k) => {
-    const d = HEROES.find(h => h.id === id), cx = sx0 + k * gap, cy = 116, sel = HORD.sel === id;
-    ctx.fillStyle = sel ? hexA(d.yarn, .45) : '#231e44'; circ(cx, cy, 22);
-    ctx.strokeStyle = sel ? '#ffc857' : hexA(d.yarn, .8); ctx.lineWidth = sel ? 3 : 2; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, TAU); ctx.stroke();
-    drawHero(d, cx, cy + 3, 14, null, { look: [0, .5] });
-    ctx.fillStyle = '#ffc857'; circ(cx + 16, cy - 16, 9);
-    ctx.fillStyle = '#15122a'; ctx.font = `900 11px ${FD}`; ctx.textAlign = 'center'; ctx.fillText(String(k + 1), cx + 16, cy - 15.5);
-    if (k < team.length - 1) { ctx.fillStyle = '#4a4278'; ctx.fillText('›', cx + gap / 2, cy + 1); }
-    UI.push({ x: cx - 26, y: cy - 26, w: 52, h: 52, cb: () => pickOrder(id) });
+    const tx = sx0 + k * gap;
+    if (HORD.px[id] == null || RM) HORD.px[id] = tx; else HORD.px[id] += (tx - HORD.px[id]) * .22;
+    if (k < team.length - 1) { const ax = tx + gap / 2; ctx.fillStyle = '#ffc857'; ctx.globalAlpha = .55; ctx.beginPath(); ctx.moveTo(ax - 3, cy - 5); ctx.lineTo(ax + 4, cy); ctx.lineTo(ax - 3, cy + 5); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+    UI.push({ x: tx - 26, y: sy, w: 52, h: sh, cb: () => pickOrder(id) });
   });
-  const top = 146;
+  team.forEach((id, k) => {
+    const d = HEROES.find(h => h.id === id), sel = HORD.sel === id, cx = HORD.px[id], lift = sel ? 4 + Math.sin(tt * 5) * 2 : 0, y0 = cy - lift;
+    if (sel) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, y0, 34, '255,200,87', .45); ctx.restore(); }
+    ctx.fillStyle = sel ? hexA(d.yarn, .5) : '#231e44'; circ(cx, y0, 20);
+    ctx.strokeStyle = sel ? '#ffc857' : hexA(d.yarn, .85); ctx.lineWidth = sel ? 3 : 2; ctx.beginPath(); ctx.arc(cx, y0, 20, 0, TAU); ctx.stroke();
+    if (HORD.sel && !sel) { ctx.strokeStyle = `rgba(255,200,87,${.35 + .3 * Math.sin(tt * 6 + k)})`; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(cx, y0, 24, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, y0, 19, 0, TAU); ctx.clip(); drawHero(d, cx, y0 + 4, 14, null, { look: [0, .5], hat: false }); ctx.restore();
+    // the number on a little jersey-style token under the portrait
+    ctx.fillStyle = k === 0 ? '#ffc857' : '#e8e2ff'; rr(cx - 10, y0 + 13, 20, 15, 6); ctx.fill();
+    ctx.strokeStyle = '#15122a'; ctx.lineWidth = 1.5; rr(cx - 10, y0 + 13, 20, 15, 6); ctx.stroke();
+    ctx.fillStyle = '#15122a'; ctx.font = `900 11px ${FD}`; ctx.textAlign = 'center'; ctx.fillText(String(k + 1), cx, y0 + 21);
+  });
+  const top = sy + sh + 8;
   const shown = HEROES.filter(h => heroVisible(h.id)), step = Math.min(90, Math.floor((H - top - 6) / shown.length)), chh = Math.min(84, step - 3);
   shown.forEach((h, i) => {
     const y = top + i * step, own = heroOwned(h.id), inTeam = team.includes(h.id), lv = heroLevel(h.id), max = lv.L >= HERO_MAX;
     ctx.fillStyle = inTeam ? '#231e44' : '#1a1733'; rr(16, y, W - 32, chh, 14); ctx.fill();
     ctx.strokeStyle = inTeam ? h.yarn : '#3b3563'; ctx.lineWidth = inTeam ? 2 : 1.5; rr(16, y, W - 32, chh, 14); ctx.stroke();
     UI.push({ x: 16, y, w: W - 32, h: chh, cb: () => openDetail('hero', h.id) });
-    const compact = chh < 82;
-    infoDot(compact ? W - 128 : W - 30, compact ? y + chh - 12 : y + 72);
+    const compact = chh < 82, q = Math.min(1, chh / 76), Y = v => y + v * q;
+    infoDot(compact ? W - 128 : W - 30, compact ? y + chh - 11 : y + 72);
     // a portrait in a coloured circle; heroes you don't have yet are a silhouette with a lock
-    const px = 52, py = y + 42;
-    const pg = ctx.createRadialGradient(px - 8, py - 10, 4, px, py, 31);
+    const pr = Math.min(31, chh / 2 - 4), px = 22 + pr, py = y + chh / 2 + 1;
+    const pg = ctx.createRadialGradient(px - 8, py - 10, 4, px, py, pr);
     pg.addColorStop(0, own ? hexA(h.yarn, .45) : '#2a2548'); pg.addColorStop(1, own ? hexA(h.yarn, .08) : '#15122a');
-    ctx.fillStyle = pg; circ(px, py, 31);
-    ctx.strokeStyle = own ? hexA(h.yarn, .8) : '#3b3563'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 31, 0, TAU); ctx.stroke();
-    ctx.save(); if (!own) ctx.globalAlpha = .35; drawHero(h, px, py + 4, 20, null, { look: [0, .5] }); ctx.restore();
+    ctx.fillStyle = pg; circ(px, py, pr);
+    ctx.strokeStyle = own ? hexA(h.yarn, .8) : '#3b3563'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.stroke();
+    ctx.save(); if (!own) ctx.globalAlpha = .35; drawHero(h, px, py + 4 * q, 20 * pr / 31, null, { look: [0, .5] }); ctx.restore();
     if (!own) {
       ctx.fillStyle = '#15122a'; circ(px + 22, py + 22, 11);
       ctx.strokeStyle = '#8f88b5'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px + 22, py + 22, 11, 0, TAU); ctx.stroke();
       ctx.fillStyle = '#8f88b5'; rr(px + 17, py + 21, 10, 7, 2); ctx.fill();
       ctx.strokeStyle = '#8f88b5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px + 22, py + 21, 3.2, Math.PI, 0); ctx.stroke();
     }
-    ctx.textAlign = 'left'; ctx.fillStyle = own ? h.yarn : '#8f88b5'; fitFont(h.name, 150, 16); ctx.fillText(h.name, 94, y + 17);
+    ctx.textAlign = 'left'; ctx.fillStyle = own ? h.yarn : '#8f88b5'; fitFont(h.name, 150, 16); ctx.fillText(h.name, 94, Y(17));
     if (!own) {
       const shopHero = h.id !== 'homa';
       ctx.fillStyle = '#8f88b5'; fitFont(shopHero ? tr('inShop') : tr('afterLvl', HOMA_UNLOCK), W - 236, 12, 800, FB);
-      ctx.fillText(shopHero ? tr('inShop') : tr('afterLvl', HOMA_UNLOCK), 94, y + 42);
+      ctx.fillText(shopHero ? tr('inShop') : tr('afterLvl', HOMA_UNLOCK), 94, Y(40));
       // the shop line: one line at 11px, or two at 10.5px rather than shrinking into the info dot
       const dw = compact ? W - 246 : W - 236, desc = tr('itemd.hero_' + h.id);
       ctx.fillStyle = '#8f88b5'; ctx.font = `700 11px ${FB}`;
-      if (shopHero && ctx.measureText(desc).width <= dw) ctx.fillText(desc, 94, y + 62);
-      else if (shopHero) { ctx.font = `700 10.5px ${FB}`; splitLines(desc, dw).slice(0, 2).forEach((ln, k) => ctx.fillText(ln, 94, y + 56 + k * 12)); }
+      if (shopHero && ctx.measureText(desc).width <= dw) ctx.fillText(desc, 94, Y(61));
+      else if (shopHero) { ctx.font = `700 10.5px ${FB}`; splitLines(desc, dw).slice(0, 2).forEach((ln, k) => ctx.fillText(ln, 94, Y(55) + k * 12)); }
       if (shopHero) {
-        uiBtn(W - 116, y + 22, 92, 40, `★ ${PRICES['hero_' + h.id]}`, () => { SHOP.msg = null; setScreen('shop'); }, true);
+        uiBtn(W - 116, y + chh / 2 - 22, 92, 40, `★ ${PRICES['hero_' + h.id]}`, () => { SHOP.msg = null; setScreen('shop'); }, true);
       }
       return;
     }
-    ctx.textAlign = 'right'; ctx.fillStyle = '#ffc857'; ctx.font = `900 14px ${FD}`; ctx.fillText(tr('lvl', lv.L), W - 124, y + 17);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#ffc857'; ctx.font = `900 14px ${FD}`; ctx.fillText(tr('lvl', lv.L), W - 124, Y(17));
     const bw = W - 230;
-    ctx.fillStyle = '#0d0b1d'; rr(94, y + 28, bw, 12, 6); ctx.fill();
-    ctx.fillStyle = h.yarn; rr(94, y + 28, Math.max(12, bw * (max ? 1 : lv.xp / lv.need)), 12, 6); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(97, y + 29.5, Math.max(6, bw * (max ? 1 : lv.xp / lv.need) - 6), 3, 2); ctx.fill();
+    const xb = Y(28);
+    ctx.fillStyle = '#0d0b1d'; rr(94, xb, bw, 12, 6); ctx.fill();
+    ctx.fillStyle = h.yarn; rr(94, xb, Math.max(12, bw * (max ? 1 : lv.xp / lv.need)), 12, 6); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(97, xb + 1.5, Math.max(6, bw * (max ? 1 : lv.xp / lv.need) - 6), 3, 2); ctx.fill();
     ctx.textAlign = 'center'; ctx.font = `900 10px ${FB}`; ctx.lineJoin = 'round';
     const xpTxt = max ? 'MAX' : `${lv.xp} / ${lv.need}`;
-    ctx.strokeStyle = '#15122a'; ctx.lineWidth = 3; ctx.strokeText(xpTxt, 94 + bw / 2, y + 34.5); ctx.fillStyle = '#fff'; ctx.fillText(xpTxt, 94 + bw / 2, y + 34.5);
+    ctx.strokeStyle = '#15122a'; ctx.lineWidth = 3; ctx.strokeText(xpTxt, 94 + bw / 2, xb + 6.5); ctx.fillStyle = '#fff'; ctx.fillText(xpTxt, 94 + bw / 2, xb + 6.5);
     [5, 10].forEach((at, k) => {
-      const open = lv.L >= at, py = compact ? y + 51 + k * 14 : y + 54 + k * 16, txt = `${open ? '✓' : '·'} ${tr('lvl', at)}: ${tr(`perk.${h.id}.${at}`)}`;
+      const open = lv.L >= at, py = compact ? xb + 22 + k * 13 * Math.max(.95, q) : y + 54 + k * 16, txt = `${open ? '✓' : '·'} ${tr('lvl', at)}: ${tr(`perk.${h.id}.${at}`)}`;
       ctx.textAlign = 'left'; ctx.fillStyle = open ? '#5ce1c6' : '#8f88b5';
       fitFont(txt, compact ? W - 246 : W - 230, 11, 800, FB); ctx.fillText(txt, 94, py);
     });
     // team toggle
-    const bx = W - 116, by = y + 22, on = inTeam;
+    const bx = W - 116, by = y + chh / 2 - 22, on = inTeam;
     UI.push({ x: bx, y: by, w: 92, h: 40, cb: () => toggleTeam(h.id) });
     ctx.fillStyle = on ? h.yarn : '#2e2859'; rr(bx, by, 92, 40, 12); ctx.fill();
     ctx.textAlign = 'center'; ctx.fillStyle = on ? '#15122a' : '#f4efe6'; fitFont(on ? tr('inTeam') : tr('teamAdd'), 84, 13, 900, FD);
