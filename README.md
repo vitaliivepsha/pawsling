@@ -12,8 +12,8 @@ worker/             the leaderboard: a Cloudflare Worker with a D1 database
 
 ## Gameplay
 
-- 141 levels in 23 rooms, each room ends with a boss: Kitchen, Living room, Bedroom (4 levels each),
-  Bathroom, Balcony, Attic, Garage, Basement, Roof, Garden, Server room, Stairwell, Warehouse, Factory, Lab, Space station, Polar station, Underwater base, Power plant, Subway (6 levels each), Fun park, Junkyard, Stadium (9 levels each). The map scrolls.
+- 150 levels in 24 rooms, each room ends with a boss: Kitchen, Living room, Bedroom (4 levels each),
+  Bathroom, Balcony, Attic, Garage, Basement, Roof, Garden, Server room, Stairwell, Warehouse, Factory, Lab, Space station, Polar station, Underwater base, Power plant, Subway (6 levels each), Fun park, Junkyard, Stadium, Ice rink (9 levels each). The map scrolls.
 - The basement mixes every enemy type (toughness ×3.39) and ends with the Web-Spinner: after each
   attack it webs the hero it hit, who skips their next turn unless an ally frees them with a shot.
 - The roof (toughness ×4.06) adds magnets that pull heroes in and bend their shots, and ends with
@@ -83,6 +83,10 @@ worker/             the leaderboard: a Cloudflare Worker with a D1 database
   touchdown (+30 Mischief). Linebackers rush at the heroes every turn and tackle the one they reach (-1 heart, never the last);
   cheerleaders make them run twice as far. Mid-boss on level 137: the Battering Sled sets a wall of tackling dummies. Boss on
   level 141: the Blitz Quarterback calls linebackers and makes them rush.
+- The ice rink (room 24, levels 142-150) opened for everyone on Friday 4 December 2026 at 09:00 Kyiv, the same way. Nine levels:
+  heroes slide further on the ice; hockey bots send back a hero that hits them from the front and take half the damage;
+  resurfacers lay strips of fresh ice that speed up a hero crossing them. Mid-boss on level 146: the Gloss Resurfacer wipes every
+  thread and lays two strips. Boss on level 150: The Wall Goalie guards a side with its pad (a quarter of the damage) and moves it after attacking.
   The last level is always the finale, and the weekly challenge keeps a fixed count of 19 rooms (CHAL_ROOMS).
 - Weekly challenge (from level 12, on the Daily screen's week tab): one level a week, the same for
   everyone, in a room from the balcony on with two modifiers from the newer rooms (blizzard, acid,
