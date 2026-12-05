@@ -6536,17 +6536,51 @@ function drawHat(kind, r) {
     ctx.fillStyle = '#4a3420'; rr(-r * .065, -r * .18, r * .13, r * .1, r * .02); ctx.fill();
     ctx.fillStyle = '#e8ecf2'; ctx.fillRect(-r * .015, -r * .19, r * .03, r * .12);
   } else if (kind === 'star_gold' || kind === 'snow_silver' || kind === 'snow_bronze') {
-    // New Year's prizes: a golden star on a band, or a silver / bronze snowflake
-    const col = kind === 'star_gold' ? '#ffd166' : kind === 'snow_silver' ? '#e2e9f0' : '#d98e52';
-    ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = s * .08;
-    if (kind === 'star_gold') { star(0, -s * .25, s * .42, col); }
-    else { for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; ctx.beginPath(); ctx.moveTo(0, -s * .25); ctx.lineTo(Math.cos(a) * s * .4, -s * .25 + Math.sin(a) * s * .4); ctx.stroke(); } }
-    ctx.fillRect(-s * .5, s * .05, s, s * .1);
+    // New Year's prizes, worn as a tiara over the brow. Gold: a big glowing star with rays and twinkles (one in the
+    // game); silver: a crystal snowflake with two small ones beside it; bronze: a single snowflake on the band
+    const gold = kind === 'star_gold', silver = kind === 'snow_silver', tt = RM ? 0 : T;
+    const pal = gold ? ['#fff3c4', '#ffd166', '#c98a1a'] : silver ? ['#ffffff', '#d6e4f0', '#8a9aac'] : ['#f6c8a0', '#d98e52', '#8a4a1c'];
+    ctx.translate(0, -r * .74);
+    if (gold) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(0, -r * .22, r * .9, '255,209,102', .3 + .08 * Math.sin(tt * 2.5)); ctx.restore(); }
+    // the band
+    const bg = ctx.createLinearGradient(0, -r * .06, 0, r * .1); bg.addColorStop(0, pal[0]); bg.addColorStop(1, pal[2]);
+    ctx.strokeStyle = pal[2]; ctx.lineWidth = r * .14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(0, 0, r * .64, r * .2, 0, Math.PI * .05, Math.PI * .95, true); ctx.stroke();
+    ctx.strokeStyle = bg; ctx.lineWidth = r * .09; ctx.beginPath(); ctx.ellipse(0, 0, r * .64, r * .2, 0, Math.PI * .05, Math.PI * .95, true); ctx.stroke();
+    const flake = (x, y, rr0, a0) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a0);
+      ctx.strokeStyle = pal[2]; ctx.lineWidth = rr0 * .32; for (let k = 0; k < 6; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -rr0); ctx.stroke(); }
+      ctx.strokeStyle = pal[0]; ctx.lineWidth = rr0 * .16;
+      for (let k = 0; k < 6; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -rr0); ctx.moveTo(0, -rr0 * .55); ctx.lineTo(-rr0 * .28, -rr0 * .8); ctx.moveTo(0, -rr0 * .55); ctx.lineTo(rr0 * .28, -rr0 * .8); ctx.stroke(); }
+      ctx.fillStyle = pal[1]; circ(0, 0, rr0 * .18);
+      ctx.restore();
+    };
+    if (gold) {
+      ctx.save(); ctx.translate(0, -r * .3); ctx.rotate(RM ? 0 : Math.sin(tt * 1.5) * .06);
+      ctx.strokeStyle = 'rgba(255,230,160,.8)'; ctx.lineWidth = r * .03;
+      for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + tt * .4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * .36, Math.sin(a) * r * .36); ctx.lineTo(Math.cos(a) * r * (.5 + (k % 2) * .1), Math.sin(a) * r * (.5 + (k % 2) * .1)); ctx.stroke(); }
+      star(0, r * .02, r * .36, '#c98a1a'); star(0, 0, r * .34, '#ffd166', '#c98a1a');
+      star(0, -r * .02, r * .17, '#fff3c4');
+      ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 3; k++) { const tw = .5 + .5 * Math.sin(tt * 3 + k * 2.1); glowAt((k - 1) * r * .55, -r * .5 + (k % 2) * r * .3, r * .12 * tw, '255,243,196', .9 * tw); }
+      ctx.restore();
+    } else {
+      flake(0, -r * .22, r * .3, RM ? 0 : tt * .3);
+      if (silver) for (const sd of [-1, 1]) flake(sd * r * .42, -r * .06, r * .13, 0);
+      ctx.fillStyle = pal[1]; for (const sd of [-1, 1]) circ(sd * r * .26, r * .02, r * .05);
+    }
   } else if (kind === 'elf') {
-    // an elf hat: a long green cone with a red band and a bell at the tip
-    ctx.fillStyle = '#2fbf71'; ctx.beginPath(); ctx.moveTo(-s * .45, s * .05); ctx.quadraticCurveTo(s * .1, -s * .5, s * .6, -s * .55); ctx.lineTo(s * .45, s * .05); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#e5484d'; ctx.fillRect(-s * .5, -s * .02, s, s * .14);
-    ctx.fillStyle = '#ffd166'; circ(s * .62, -s * .55, s * .1);
+    // an elf hat: a long green felt cone flopping to one side, a red zigzag cuff with white trim and a gold bell
+    ctx.translate(0, -r * .74);
+    const sw = RM ? 0 : Math.sin(T * 2.2) * .06;
+    const cg = ctx.createLinearGradient(-r * .5, 0, r * .9, 0); cg.addColorStop(0, '#1f8a50'); cg.addColorStop(.5, '#2fbf71'); cg.addColorStop(1, '#1a6a3e');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.moveTo(-r * .58, r * .06); ctx.quadraticCurveTo(-r * .3, -r * .9, r * .5, -r * (.98 + sw)); ctx.quadraticCurveTo(r * .9, -r * .9, r * .88, -r * .62); ctx.quadraticCurveTo(r * .5, -r * .7, r * .58, r * .06); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(-r * .36, -r * .05); ctx.quadraticCurveTo(-r * .2, -r * .62, r * .3, -r * .82); ctx.quadraticCurveTo(-r * .05, -r * .55, -r * .2, -r * .05); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e5484d'; ctx.beginPath(); ctx.moveTo(-r * .66, r * .14); for (let k = 0; k <= 8; k++) ctx.lineTo(-r * .66 + k * r * .165, k % 2 ? r * .24 : r * .1); ctx.lineTo(r * .66, -r * .06); ctx.lineTo(-r * .66, -r * .06); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f4f8ff'; rr(-r * .66, -r * .12, r * 1.32, r * .1, r * .05); ctx.fill();
+    const bg = ctx.createRadialGradient(r * .86, -r * .62, 1, r * .88, -r * .58, r * .13); bg.addColorStop(0, '#fff3c4'); bg.addColorStop(1, '#c98a1a');
+    ctx.fillStyle = bg; circ(r * .88, -r * .56, r * .12);
+    ctx.fillStyle = '#7a4c0c'; ctx.fillRect(r * .84, -r * .52, r * .08, r * .03);
   } else if (kind === 'wreath_gold' || kind === 'wreath_silver' || kind === 'wreath_bronze') {
     // a harvest wreath: two leafy branches sweep round the head from the back and meet at the front. Bronze is a
     // single row tied with a ribbon, silver adds an inner row and berries, gold is the fullest with berries, a star
@@ -13527,10 +13561,21 @@ function reportEvent(ev = activeEvent()) {
 }
 function drawEventIcon(id, x, y, s) {
   if (id === 'gift') {
-    // a present: a red box, a gold ribbon both ways, a bow on top
-    ctx.fillStyle = '#e5484d'; rr(x - s, y - s * .65, s * 2, s * 1.6, s * .2); ctx.fill();
-    ctx.fillStyle = '#ffd166'; ctx.fillRect(x - s * .18, y - s * .65, s * .36, s * 1.6); ctx.fillRect(x - s, y - s * .05, s * 2, s * .3);
-    ctx.beginPath(); ctx.ellipse(x - s * .32, y - s * .82, s * .34, s * .2, -.5, 0, TAU); ctx.ellipse(x + s * .32, y - s * .82, s * .34, s * .2, .5, 0, TAU); ctx.fill();
+    // a present: a glossy red box with a slightly wider lid, a gold ribbon both ways and a looped bow with a knot
+    const bg = ctx.createLinearGradient(x - s, y, x + s, y); bg.addColorStop(0, '#b8323a'); bg.addColorStop(.45, '#ef5a5f'); bg.addColorStop(1, '#a8282f');
+    ctx.fillStyle = bg; rr(x - s * .9, y - s * .38, s * 1.8, s * 1.32, s * .14); ctx.fill();
+    ctx.fillStyle = '#d6363c'; rr(x - s, y - s * .62, s * 2, s * .36, s * .12); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x - s * .9, y - s * .26, s * 1.8, s * .08);
+    const rg = ctx.createLinearGradient(x - s * .2, 0, x + s * .2, 0); rg.addColorStop(0, '#c98a1a'); rg.addColorStop(.5, '#ffe08a'); rg.addColorStop(1, '#c98a1a');
+    ctx.fillStyle = rg; ctx.fillRect(x - s * .18, y - s * .62, s * .36, s * 1.56);
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(x - s * .9, y + s * .18, s * 1.8, s * .26);
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - s * .9, y + s * .18, s * 1.8, s * .06);
+    ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#c98a1a'; ctx.lineWidth = Math.max(1, s * .08);
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + sd * s * .36, y - s * .84, s * .36, s * .2, sd * -.5, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c98a1a'; ctx.beginPath(); ctx.ellipse(x + sd * s * .36, y - s * .84, s * .14, s * .07, sd * -.5, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffd166'; }
+    ctx.beginPath(); ctx.moveTo(x - s * .1, y - s * .7); ctx.lineTo(x - s * .32, y - s * .42); ctx.lineTo(x - s * .18, y - s * .42); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + s * .1, y - s * .7); ctx.lineTo(x + s * .32, y - s * .42); ctx.lineTo(x + s * .18, y - s * .42); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e0a020'; circ(x, y - s * .76, s * .16);
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(x - s * .78, y - s * .3, s * .22, s * .9, s * .08); ctx.fill();
     return;
   }
   if (id === 'thanksgiving') {
@@ -13564,6 +13609,20 @@ function drawEventIcon(id, x, y, s) {
     ctx.fillStyle = 'rgba(255,240,210,.45)'; ctx.beginPath(); ctx.ellipse(x - s * .35, y - s * .3, s * .14, s * .24, -.4, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#5a7a2a'; ctx.lineWidth = Math.max(1.2, s * .2); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - s * .7); ctx.quadraticCurveTo(x + s * .05, y - s * 1.0, x + s * .25, y - s * 1.05); ctx.stroke();
     ctx.fillStyle = '#7fb069'; ctx.beginPath(); ctx.ellipse(x - s * .28, y - s * .86, s * .26, s * .12, -.5, 0, TAU); ctx.fill();
+    return;
+  }
+  if (id === 'newyear') {
+    // a decorated fir: three snowy tiers, a gold star on top, baubles and a garland, a trunk in a snowdrift
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(x, y + s * .95, s * .8, s * .16, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#6a3a1e'; ctx.fillRect(x - s * .12, y + s * .62, s * .24, s * .3);
+    for (const [ty, tw, th] of [[y + s * .7, .9, .62], [y + s * .2, .72, .58], [y - s * .28, .52, .54]]) {
+      const tg = ctx.createLinearGradient(x - s * tw, 0, x + s * tw, 0); tg.addColorStop(0, '#1a6a3e'); tg.addColorStop(.5, '#2fbf71'); tg.addColorStop(1, '#155a34');
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(x, ty - s * th); ctx.lineTo(x + s * tw, ty); ctx.quadraticCurveTo(x, ty + s * .14, x - s * tw, ty); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(x - s * tw, ty); ctx.quadraticCurveTo(x, ty + s * .14, x + s * tw, ty); ctx.quadraticCurveTo(x, ty + s * .04, x - s * tw, ty); ctx.fill();
+    }
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = Math.max(1, s * .06); ctx.beginPath(); ctx.moveTo(x - s * .5, y - s * .02); ctx.quadraticCurveTo(x, y + s * .12, x + s * .55, y - s * .1); ctx.moveTo(x - s * .7, y + s * .5); ctx.quadraticCurveTo(x, y + s * .66, x + s * .66, y + s * .42); ctx.stroke();
+    for (const [bx, by, bc] of [[-.3, .04, '#e5484d'], [.22, -.08, '#4cc9f0'], [-.45, .52, '#ffd166'], [.12, .58, '#e5484d'], [.5, .44, '#c77dff'], [0, -.4, '#4cc9f0']]) { ctx.fillStyle = bc; circ(x + bx * s, y + by * s, s * .09); ctx.fillStyle = 'rgba(255,255,255,.6)'; circ(x + bx * s - s * .03, y + by * s - s * .03, s * .03); }
+    star(x, y - s * .86, s * .24, '#ffd166', '#c98a1a');
     return;
   }
   if (id === 'halloween') {
@@ -13611,30 +13670,74 @@ function adventPrize(g) {
   return out.join(' · ');
 }
 function drawAdvent() {
-  const a = DAILY.advent || { n: 0, total: 20, today: false }, k = Math.min(1, (T - ADVPOP.t0) / .25);
+  // the advent calendar, festive: a wooden-framed board under a garland, snow drifting past, twenty little doors.
+  // Opened doors stand ajar on a warm-lit nook with a present; today's door glows gold and wobbles; the door just opened
+  // swings on its hinge and a burst of sparkles comes out. The buttons stay where they always were
+  const a = DAILY.advent || { n: 0, total: 20, today: false }, k = Math.min(1, (T - ADVPOP.t0) / .25), tt = RM ? 0 : T;
+  if (ADVPOP.reward && ADVPOP.openAt == null) ADVPOP.openAt = T;
   UI = [];
-  ctx.fillStyle = `rgba(8,6,18,${.8 * k})`; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = `rgba(8,6,18,${.82 * k})`; ctx.fillRect(0, 0, W, H);
   const x = 24, y = 150, cw = W - 48, ch = 430;
-  const g = ctx.createLinearGradient(x, y, x, y + ch); g.addColorStop(0, '#2a1020'); g.addColorStop(1, '#15122a');
-  ctx.fillStyle = g; rr(x, y, cw, ch, 22); ctx.fill();
-  ctx.strokeStyle = '#e5484d'; ctx.lineWidth = 3; rr(x, y, cw, ch, 22); ctx.stroke();
+  ctx.save(); ctx.globalAlpha = k;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, cw, ch, 22); ctx.fill();
+  const fg = ctx.createLinearGradient(x, y, x, y + ch); fg.addColorStop(0, '#7a3a20'); fg.addColorStop(1, '#4a2212');
+  ctx.fillStyle = fg; rr(x, y, cw, ch, 22); ctx.fill();
+  const g = ctx.createLinearGradient(x, y, x, y + ch); g.addColorStop(0, '#5a1626'); g.addColorStop(.6, '#2a1028'); g.addColorStop(1, '#15122a');
+  ctx.fillStyle = g; rr(x + 8, y + 8, cw - 16, ch - 16, 16); ctx.fill();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; rr(x + 8, y + 8, cw - 16, ch - 16, 16); ctx.stroke();
+  // snow drifting over the board
+  ctx.save(); rr(x + 8, y + 8, cw - 16, ch - 16, 16); ctx.clip();
+  for (let q = 0; q < 26; q++) { const sx = x + frac(q * .618 + Math.sin(tt * .5 + q) * .02) * cw, sy = y + frac(q * .37 + tt * .05 * (1 + q % 3 * .3)) * ch; ctx.fillStyle = `rgba(255,255,255,${q % 3 ? .35 : .6})`; circ(sx, sy, 1 + q % 3 * .7); }
+  ctx.restore();
+  // a garland with bulbs along the top
+  ctx.strokeStyle = '#1f6a3a'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath();
+  for (let q = 0; q <= 8; q++) { const gx = x + 14 + q * (cw - 28) / 8, gy = y + 6 + (q % 2 ? 12 : 2); q ? ctx.quadraticCurveTo(gx - (cw - 28) / 16, gy + 8, gx, gy) : ctx.moveTo(gx, gy); }
+  ctx.stroke();
+  for (let q = 0; q <= 8; q++) { const gx = x + 14 + q * (cw - 28) / 8, gy = y + 8 + (q % 2 ? 12 : 2), on = RM || (q + Math.floor(tt * 3)) % 3 !== 0, col = ['#e5484d', '#ffd166', '#4cc9f0', '#2fbf71'][q % 4]; ctx.fillStyle = col; circ(gx, gy + 6, 4); if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(gx, gy + 6, 12, hexRgb(col), .7); ctx.restore(); } }
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffd166'; fitFont(tr('advTitle'), cw - 40, 26); ctx.fillText(tr('advTitle'), W / 2, y + 36);
-  ctx.fillStyle = '#c9c2e6'; ctx.font = `800 13px ${FB}`;
-  splitLines(tr('advInfo', a.total), cw - 50).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, y + 66 + i * 17));
-  // the windows: five in a row
-  const cols = 5, gw = 56, gh = 46, gx0 = W / 2 - (cols * gw + (cols - 1) * 8) / 2;
+  ctx.fillStyle = '#ffd166'; fitFont(tr('advTitle'), cw - 60, 26); ctx.lineJoin = 'round'; ctx.strokeStyle = '#2a1028'; ctx.lineWidth = 5; ctx.strokeText(tr('advTitle'), W / 2, y + 46); ctx.fillText(tr('advTitle'), W / 2, y + 46);
+  ctx.fillStyle = '#e8d8f0'; ctx.font = `800 13px ${FB}`;
+  splitLines(tr('advInfo', a.total), cw - 60).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, y + 72 + i * 17));
+  // the doors
+  const cols = 5, gw = 56, gh = 46, gx0 = W / 2 - (cols * gw + (cols - 1) * 8) / 2, justOpened = ADVPOP.openAt != null ? a.n - 1 : -1;
   for (let i = 0; i < a.total; i++) {
-    const cx = gx0 + (i % cols) * (gw + 8), cy = y + 104 + Math.floor(i / cols) * (gh + 8), open = i < a.n, next = i === a.n && !a.today;
-    ctx.fillStyle = open ? '#3a2240' : next ? '#e5484d' : '#231e44'; rr(cx, cy, gw, gh, 10); ctx.fill();
-    ctx.strokeStyle = next ? '#ffd166' : '#4a4278'; ctx.lineWidth = next ? 2.5 : 1.5; rr(cx, cy, gw, gh, 10); ctx.stroke();
-    if (open) { drawEventIcon('gift', cx + gw / 2, cy + gh / 2 + 3, 9); }
-    else { ctx.fillStyle = next ? '#fff' : '#8f88b5'; ctx.font = `900 16px ${FD}`; ctx.fillText(String(i + 1), cx + gw / 2, cy + gh / 2 + 1); }
+    const cx = gx0 + (i % cols) * (gw + 8), cy = y + 104 + Math.floor(i / cols) * (gh + 8), open = i < a.n, next = i === a.n && !a.today, last = i === a.total - 1;
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(cx, cy + 3, gw, gh, 8); ctx.fill();
+    if (open) {
+      // the nook: warm light, the present (the last one holds the elf hat), the door ajar on the left
+      const ng = ctx.createRadialGradient(cx + gw / 2, cy + gh / 2, 2, cx + gw / 2, cy + gh / 2, gw * .6); ng.addColorStop(0, '#ffe7a8'); ng.addColorStop(1, '#b8621a');
+      ctx.fillStyle = ng; rr(cx, cy, gw, gh, 8); ctx.fill();
+      if (last) { ctx.save(); ctx.translate(cx + gw / 2, cy + gh * .78); drawHat('elf', 22); ctx.restore(); } else drawEventIcon('gift', cx + gw / 2 + 4, cy + gh / 2 + 4, 10);
+      const sw = i === justOpened ? Math.min(1, (T - ADVPOP.openAt) / .6) : 1, dw = gw * (1 - .78 * easeOutBack(sw));
+      ctx.fillStyle = '#a8282f'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dw, cy + 4); ctx.lineTo(cx + dw, cy + gh - 4); ctx.lineTo(cx, cy + gh); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (i === justOpened && T - ADVPOP.openAt < 1.2) { const f = (T - ADVPOP.openAt) / 1.2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx + gw / 2, cy + gh / 2, 50 * (1 - f) + 10, '255,220,140', .8 * (1 - f)); ctx.restore(); for (let q = 0; q < 8; q++) { const aa = q / 8 * TAU; star(cx + gw / 2 + Math.cos(aa) * 40 * f, cy + gh / 2 + Math.sin(aa) * 30 * f, 3 * (1 - f) + 1, `rgba(255,243,196,${1 - f})`); } }
+    } else {
+      // a closed door: panelled, a number on a round tag, a little knob; today's glows gold and wobbles
+      const wob = next && !RM ? Math.sin(tt * 6) * .04 : 0;
+      ctx.save(); ctx.translate(cx + gw / 2, cy + gh / 2); ctx.rotate(wob); ctx.translate(-cx - gw / 2, -cy - gh / 2);
+      const dg = ctx.createLinearGradient(cx, cy, cx, cy + gh); dg.addColorStop(0, next ? '#ff6b6b' : '#c0303a'); dg.addColorStop(1, next ? '#d6363c' : '#8a1f28');
+      ctx.fillStyle = dg; rr(cx, cy, gw, gh, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1.5; rr(cx + 5, cy + 5, gw - 10, gh - 10, 5); ctx.stroke();
+      ctx.strokeStyle = next ? '#ffd166' : '#e0a0a6'; ctx.lineWidth = next ? 2.5 : 1.5; rr(cx, cy, gw, gh, 8); ctx.stroke();
+      if (last) { ctx.fillStyle = '#ffd166'; star(cx + gw - 9, cy + 9, 5, '#ffd166'); }
+      ctx.fillStyle = next ? '#ffd166' : '#f4efe6'; circ(cx + gw / 2, cy + gh / 2, 12);
+      ctx.fillStyle = '#5a1626'; ctx.font = `900 13px ${FD}`; ctx.fillText(String(i + 1), cx + gw / 2, cy + gh / 2 + 1);
+      ctx.fillStyle = '#ffd166'; circ(cx + gw - 8, cy + gh / 2 + 10, 2.2);
+      ctx.restore();
+      if (next) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx + gw / 2, cy + gh / 2, 44, '255,209,102', .25 + .12 * Math.sin(tt * 4)); ctx.restore(); }
+    }
   }
   const by = y + ch - 92, done = ADVPOP.reward ? adventPrize(ADVPOP.reward) : null;
-  ctx.fillStyle = done ? '#5ce1c6' : ADVPOP.msg ? '#ff8fb1' : '#f4efe6';
   const line = done ? tr('advGot', done) : ADVPOP.msg || (a.n >= a.total ? tr('advAll') : a.today ? tr('advDone') : '');
-  if (line) { fitFont(line, cw - 40, 14, 800, FB); ctx.fillText(line, W / 2, by - 14); }
+  if (line) {
+    fitFont(line, cw - 60, 14, 800, FB);
+    const lw = Math.min(cw - 30, ctx.measureText(line).width + 30);
+    ctx.fillStyle = done ? 'rgba(92,225,198,.14)' : 'rgba(0,0,0,.3)'; rr(W / 2 - lw / 2, by - 28, lw, 26, 13); ctx.fill();
+    if (done) { ctx.strokeStyle = 'rgba(92,225,198,.6)'; ctx.lineWidth = 1.5; rr(W / 2 - lw / 2, by - 28, lw, 26, 13); ctx.stroke(); }
+    ctx.fillStyle = done ? '#5ce1c6' : ADVPOP.msg ? '#ff8fb1' : '#f4efe6'; ctx.fillText(line, W / 2, by - 14);
+  }
+  ctx.restore();
   const close = () => { ADVPOP = null; };
   if (!done && adventReady()) uiBtn(x + 24, by, cw - 48, 50, ADVPOP.busy ? tr('payWait') : tr('advOpen', a.n + 1), takeAdvent, true);
   else uiBtn(x + 24, by, cw - 48, 50, tr('advThanks'), close, true);
