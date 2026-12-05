@@ -70,7 +70,7 @@ const rollChest = () => { const r = Math.random(); return r < .1 ? { wind: 1 } :
 const MISS_GIFT = { heart: 1, meter: 1 }; // for a player back after 3+ days away
 const STREAK_GIFT_DAYS = 30; // every 30 days in a row: the party hat, or a free Second wind for those who have it
 const DAILY = [{ meter: 1 }, { heart: 1 }, { meter: 1 }, { heart: 1 }, { meter: 2 }, { heart: 2 }, { wind: 1, heart: 1, meter: 1 }];
-const RAID_GIFT = { heart: 1, meter: 1 }, RAID_MIN = 30, ROOMS_N = 24;
+const RAID_GIFT = { heart: 1, meter: 1 }, HEIST_BONUS = 15, HEIST_PICK = 2, RAID_MIN = 30, ROOMS_N = 24;
 const REF_GIFT = { heart: 1, meter: 1 }; // for both the inviter and the new player
 // Thanksgiving harvest, 20-29 November (UTC): a pumpkin per robot, thanks between friends, wreaths for the top places.
 // The owner can try it before it starts under a separate key, so the real board starts clean
@@ -125,6 +125,7 @@ const TEXT = {
     heroGift: n => `🎁 Pawsling дарує тобі героя «${n}»! Відкрий гру: герой уже чекає у списку героїв, додай його до команди.`,
     harvestWin: (place, n, prize) => `🏆 День подяки завершено: ти на ${place} місці (${n} 🎃)! Твоя нагорода — «${prize}». Вона вже в магазині серед прикрас: одягай!`,
     wreaths: ['Золотий вінок урожаю', 'Срібний вінок', 'Бронзовий вінок'],
+    heist: (n, room) => `🎅 Хапко поцупив ${n} 🎁 з твого мішка й утік у кімнату «${room}»! Наздожени його за 30 хвилин, і подарунки повернуться з бонусом.`, heistBtn: '🏃 Наздогнати Хапка',
     nyThanksGot: n => `🎁 ${n} вітає тебе зі святами! Вам обом +20 подарунків у рейтингу.`, nyWin: (place, n, prize, extra) => `🏆 Новорічна подія завершилась: ти на ${place} місці (${n} 🎁)! Твоя нагорода — «${prize}»${extra ? ' ' + extra : ''}. Вона в магазині серед прикрас: вдягни її команді.`, nyBoost: (a, h) => `і ще 🛡 ${a} «Броня» та ⏳ ${h} «Пісочний годинник»`, nyPrizes: ['Золота зірка', 'Срібна сніжинка', 'Бронзова сніжинка'],
     nyCardTitle: '🎄 Новорічне запрошення', nyCardDesc: 'Подарунки під ялинку, адвент-календар і Золота зірка', nyInvite: '🎄 У Pawsling свято! Збирай подарунки під ялинку, відкривай адвент-календар і змагайся за Золоту зірку. Приєднуйся до моєї команди!',
     weekWin: (place, w, p) => `Тиждень «Нічної зміни» завершено: ти на ${place} місці (${w} хвиль)! Приз: ❤️ +${p.heart} «Серце+», ⚡ +${p.meter} «Швидкий старт» і 🛡 +${p.armor} «Броня». Вони вже у тебе: вмикай їх перед будь-яким рівнем.`,
@@ -146,6 +147,7 @@ const TEXT = {
     heroGift: n => `🎁 Pawsling gives you a hero: ${n}! Open the game, the hero is waiting on the Heroes screen. Add them to your team.`,
     harvestWin: (place, n, prize) => `🏆 Thanksgiving is over: you finished #${place} (${n} 🎃)! Your reward: the ${prize}. It is in the shop among your looks: put it on!`,
     wreaths: ['Golden harvest wreath', 'Silver wreath', 'Bronze wreath'],
+    heist: (n, room) => `🎅 Grabby swiped ${n} 🎁 from your sack and ran off to the ${room}! Catch it within 30 minutes and the gifts come back with a bonus.`, heistBtn: '🏃 Catch Grabby',
     nyThanksGot: n => `🎁 ${n} sends you holiday greetings! +20 gifts on the board for you both.`, nyWin: (place, n, prize, extra) => `🏆 The New Year event is over: you finished #${place} (${n} 🎁)! Your reward: the ${prize}${extra ? ' ' + extra : ''}. It is in the shop among your looks: put it on your team.`, nyBoost: (a, h) => `plus 🛡 ${a} Armour and ⏳ ${h} Hourglass`, nyPrizes: ['Golden star', 'Silver snowflake', 'Bronze snowflake'],
     nyCardTitle: '🎄 New Year invite', nyCardDesc: 'Gifts under the tree, an advent calendar and the Golden star', nyInvite: '🎄 It\'s the holidays in Pawsling! Collect gifts under the tree, open the advent calendar and compete for the Golden star. Join my team!',
     weekWin: (place, w, p) => `The Night Shift week is over: you finished #${place} (${w} waves)! Your prize: ❤️ +${p.heart} Heart+, ⚡ +${p.meter} Quick start and 🛡 +${p.armor} Armour. They are already yours: switch them on before any level.`,
@@ -167,6 +169,7 @@ const TEXT = {
     heroGift: n => `🎁 Pawsling daje ci bohatera: ${n}! Otwórz grę, bohater czeka na liście bohaterów. Dodaj go do drużyny.`,
     harvestWin: (place, n, prize) => `🏆 Święto Dziękczynienia zakończone: zajmujesz ${place}. miejsce (${n} 🎃)! Nagroda: «${prize}». Czeka w sklepie wśród ozdób: załóż ją!`,
     wreaths: ['Złoty wieniec plonów', 'Srebrny wieniec', 'Brązowy wieniec'],
+    heist: (n, room) => `🎅 Łapek zwinął ${n} 🎁 z twojego worka i uciekł do pokoju «${room}»! Złap go w 30 minut, a prezenty wrócą z bonusem.`, heistBtn: '🏃 Złap Łapka',
     nyThanksGot: n => `🎁 ${n} składa ci świąteczne życzenia! Obojgu +20 prezentów w rankingu.`, nyWin: (place, n, prize, extra) => `🏆 Noworoczne wydarzenie zakończone: zajmujesz ${place}. miejsce (${n} 🎁)! Nagroda: «${prize}»${extra ? ' ' + extra : ''}. Czeka w sklepie wśród ozdób: załóż ją drużynie.`, nyBoost: (a, h) => `oraz 🛡 ${a} Pancerz i ⏳ ${h} Klepsydra`, nyPrizes: ['Złota gwiazda', 'Srebrna śnieżynka', 'Brązowa śnieżynka'],
     nyCardTitle: '🎄 Noworoczne zaproszenie', nyCardDesc: 'Prezenty pod choinką, kalendarz adwentowy i Złota gwiazda', nyInvite: '🎄 W Pawsling święta! Zbieraj prezenty pod choinką, otwieraj kalendarz adwentowy i walcz o Złotą gwiazdę. Dołącz do mojej drużyny!',
     weekWin: (place, w, p) => `Tydzień nocnej zmiany zakończony: zajmujesz ${place}. miejsce (${w} fal)! Nagroda: ❤️ +${p.heart} Serce+, ⚡ +${p.meter} Szybki start i 🛡 +${p.armor} Pancerz. Już są twoje: włącz je przed dowolnym poziomem.`,
@@ -188,6 +191,7 @@ const TEXT = {
     heroGift: n => `🎁 Pawsling schenkt dir einen Helden: ${n}! Öffne das Spiel, der Held wartet in der Heldenliste. Nimm ihn ins Team.`,
     harvestWin: (place, n, prize) => `🏆 Erntedank ist vorbei: Platz ${place} (${n} 🎃)! Dein Preis: «${prize}». Er liegt im Shop bei deinen Looks: setz ihn auf!`,
     wreaths: ['Goldener Erntekranz', 'Silberkranz', 'Bronzekranz'],
+    heist: (n, room) => `🎅 Grapsch hat ${n} 🎁 aus deinem Sack stibitzt und ist in den Raum «${room}» geflohen! Fang ihn in 30 Minuten, dann kommen die Geschenke mit Bonus zurück.`, heistBtn: '🏃 Fang Grapsch',
     nyThanksGot: n => `🎁 ${n} schickt dir Feiertagsgrüße! Euch beiden +20 Geschenke in der Rangliste.`, nyWin: (place, n, prize, extra) => `🏆 Das Neujahrs-Event ist vorbei: Platz ${place} (${n} 🎁)! Dein Preis: «${prize}»${extra ? ' ' + extra : ''}. Er liegt im Shop bei deinen Looks: setz ihn deinem Team auf.`, nyBoost: (a, h) => `dazu 🛡 ${a} Panzer und ⏳ ${h} Sanduhr`, nyPrizes: ['Goldener Stern', 'Silberne Schneeflocke', 'Bronzene Schneeflocke'],
     nyCardTitle: '🎄 Neujahrs-Einladung', nyCardDesc: 'Geschenke unterm Baum, ein Adventskalender und der Goldene Stern', nyInvite: '🎄 Bei Pawsling ist Feiertag! Sammle Geschenke unterm Baum, öffne den Adventskalender und kämpf um den Goldenen Stern. Komm in mein Team!',
     weekWin: (place, w, p) => `Die Nachtschicht-Woche ist vorbei: Platz ${place} (${w} Wellen)! Dein Preis: ❤️ +${p.heart} Herz+, ⚡ +${p.meter} Schnellstart und 🛡 +${p.armor} Panzer. Sie gehören schon dir: schalte sie vor jedem Level ein.`,
@@ -209,6 +213,7 @@ const TEXT = {
     heroGift: n => `🎁 ¡Pawsling te regala un héroe: ${n}! Abre el juego, te espera en la lista de héroes. Añádelo a tu equipo.`,
     harvestWin: (place, n, prize) => `🏆 Terminó Acción de Gracias: quedaste en el puesto ${place} (${n} 🎃). Tu premio: «${prize}». Está en la tienda, en tus looks: ¡póntela!`,
     wreaths: ['Corona dorada de cosecha', 'Corona de plata', 'Corona de bronce'],
+    heist: (n, room) => `🎅 Pillo te ha robado ${n} 🎁 del saco y ha huido a la sala «${room}». ¡Atrápalo en 30 minutos y recuperarás los regalos con premio!`, heistBtn: '🏃 Atrapa a Pillo',
     nyThanksGot: n => `🎁 ¡${n} te desea felices fiestas! +20 regalos en la clasificación para los dos.`, nyWin: (place, n, prize, extra) => `🏆 Terminó el evento de Año Nuevo: quedaste en el puesto ${place} (${n} 🎁). Tu premio: «${prize}»${extra ? ' ' + extra : ''}. Está en la tienda, en tus adornos: pónselo a tu equipo.`, nyBoost: (a, h) => `y además 🛡 ${a} Armadura y ⏳ ${h} Reloj de arena`, nyPrizes: ['Estrella dorada', 'Copo de plata', 'Copo de bronce'],
     nyCardTitle: '🎄 Invitación de Año Nuevo', nyCardDesc: 'Regalos bajo el árbol, un calendario de Adviento y la Estrella dorada', nyInvite: '🎄 ¡Es fiesta en Pawsling! Recoge regalos bajo el árbol, abre el calendario de Adviento y compite por la Estrella dorada. ¡Únete a mi equipo!',
     weekWin: (place, w, p) => `Terminó la semana del turno de noche: quedaste en el puesto ${place} (${w} oleadas). Tu premio: ❤️ +${p.heart} Corazón+, ⚡ +${p.meter} Inicio rápido y 🛡 +${p.armor} Armadura. Ya son tuyos: actívalos antes de cualquier nivel.`,
@@ -442,6 +447,14 @@ export default {
       // a minute of grace for a win that lands just as the timer runs out
       const r = await env.DB.prepare('UPDATE raids SET done = ?3 WHERE id = ?1 AND user_id = ?2 AND done IS NULL AND expires + 60 >= ?3')
         .bind(id, user.id, now).run();
+      const hl = await env.DB.prepare('SELECT ev, loot FROM heist_loot WHERE raid_id = ?1').bind(id).first();
+      if (hl) {
+        // Grabby caught: the stolen gifts come back with a bonus, and the ones picked up in the battle (a few at most)
+        const back = r.meta.changes > 0 ? hl.loot + HEIST_BONUS + HEIST_PICK * clampInt(body.got, 10) : 0;
+        if (back) await env.DB.prepare(`INSERT INTO harvest (ev, user_id, bonus, at) VALUES (?1, ?2, ?3, ?4)
+          ON CONFLICT(ev, user_id) DO UPDATE SET bonus = bonus + excluded.bonus`).bind(hl.ev, user.id, back, now).run();
+        return json({ ok: r.meta.changes > 0, late: r.meta.changes === 0, heist: true, back, items: await inventory(env.DB, user.id) });
+      }
       if (r.meta.changes > 0) await grant(env.DB, user.id, RAID_GIFT);
       return json({ ok: r.meta.changes > 0, late: r.meta.changes === 0, reward: RAID_GIFT, items: await inventory(env.DB, user.id) });
     }
@@ -498,7 +511,7 @@ async function daily(env, user, body = {}) {
   await db.prepare("UPDATE notify SET last_seen = ?2, tz = ?3, room = ?4, lang = COALESCE(NULLIF(?5, ''), lang) WHERE user_id = ?1")
     .bind(user.id, now, clampTz(body.tz), clampRoom(body.room), String(body.lang || '').slice(0, 5)).run();
   const nrow = await db.prepare('SELECT enabled, lang FROM notify WHERE user_id = ?1').bind(user.id).first();
-  const raid = await db.prepare('SELECT id, room, expires FROM raids WHERE user_id = ?1 AND done IS NULL AND expires > ?2 ORDER BY id DESC LIMIT 1').bind(user.id, now).first();
+  const raid = await db.prepare('SELECT r.id, r.room, r.expires, (SELECT loot FROM heist_loot WHERE raid_id = r.id) AS loot FROM raids r WHERE r.user_id = ?1 AND r.done IS NULL AND r.expires > ?2 ORDER BY r.id DESC LIMIT 1').bind(user.id, now).first();
   await db.prepare('INSERT OR IGNORE INTO chests (user_id, ready_at) VALUES (?1, ?2)').bind(user.id, now).run();
   const chest = await db.prepare('SELECT ready_at FROM chests WHERE user_id = ?1').bind(user.id).first();
   const today = utcDay(), yesterday = utcDay(Date.now() - DAY);
@@ -549,7 +562,7 @@ async function daily(env, user, body = {}) {
   const arow = ac && ak && ac.s.advent ? await db.prepare('SELECT n, day FROM advent WHERE ev = ?1 AND user_id = ?2').bind(ak, user.id).first() : null;
   const advent = ac && ak && ac.s.advent ? { n: arow ? arow.n : 0, today: !!arow && arow.day === utcDay(), total: ADVENT_GIFTS.length } : null;
   return { advent, claimed, streak, run, bonus, chestAt: chest.ready_at * 1000, reward, gifted, challengeDone: !!row && row.challenge_day === today, invited: inv.n, bot: botName, preview: isAdmin(env, user), sync,
-    notify: !!(nrow && nrow.enabled), raid: raid ? { id: raid.id, room: raid.room, expires: raid.expires * 1000 } : null,
+    notify: !!(nrow && nrow.enabled), raid: raid ? { id: raid.id, room: raid.room, expires: raid.expires * 1000, loot: raid.loot || 0 } : null,
     items: await inventory(db, user.id), today, weekEnds: weekStart() + 7 * DAY, news: newsUrl ? news : null, newsDone };
 }
 // an invited player has won the first room: the inviter's gift, once per invited player
@@ -701,6 +714,7 @@ async function ensureTables(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS harvest (ev TEXT NOT NULL, user_id INTEGER NOT NULL, own INTEGER NOT NULL DEFAULT 0, bonus INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, PRIMARY KEY (ev, user_id))'),
     db.prepare('CREATE TABLE IF NOT EXISTS thanks (ev TEXT NOT NULL, from_id INTEGER NOT NULL, day TEXT NOT NULL, to_id INTEGER NOT NULL, PRIMARY KEY (ev, from_id, day))'),
     db.prepare('CREATE TABLE IF NOT EXISTS harvest_awards (ev TEXT PRIMARY KEY, at INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS heist_loot (raid_id INTEGER PRIMARY KEY, ev TEXT NOT NULL, loot INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS advent (ev TEXT NOT NULL, user_id INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, day TEXT, PRIMARY KEY (ev, user_id))'),
     db.prepare('CREATE TABLE IF NOT EXISTS album (user_id INTEGER NOT NULL, card TEXT NOT NULL, PRIMARY KEY (user_id, card))'),
     db.prepare('CREATE TABLE IF NOT EXISTS quests (user_id INTEGER NOT NULL, week TEXT NOT NULL, quest TEXT NOT NULL, PRIMARY KEY (user_id, week, quest))'),
@@ -852,6 +866,19 @@ async function onUpdate(env, u) {
     if (!r.ok) await tg(env, 'sendMessage', { chat_id: m.chat.id, text: '⚠️ Не вдалося надіслати нальот: ' + (r.description || '') });
     return;
   }
+  if (typeof m.text === 'string' && /^\/heisttest\b/.test(m.text) && isAdmin(env, m.from)) {
+    // the owner can try Grabby's heist (on the gift event's key, its preview key before the start)
+    await ensureTables(env.DB);
+    const row = await env.DB.prepare('SELECT lang, room FROM notify WHERE user_id = ?1').bind(m.from.id).first();
+    const hk = harvestKey(env, m.from);
+    if (!hk) { await tg(env, 'sendMessage', { chat_id: m.chat.id, text: '⚠️ Зараз немає новорічної події і її перегляду' }); return; }
+    const has = await env.DB.prepare('SELECT own + bonus AS v FROM harvest WHERE ev = ?1 AND user_id = ?2').bind(hk, m.from.id).first();
+    if (!has || has.v < 20) await env.DB.prepare(`INSERT INTO harvest (ev, user_id, bonus, at) VALUES (?1, ?2, 100, ?3)
+      ON CONFLICT(ev, user_id) DO UPDATE SET bonus = bonus + 100`).bind(hk, m.from.id, Math.floor(Date.now() / 1000)).run();
+    const r = await sendRaid(env, m.from.id, (row && row.lang) || (m.from && m.from.language_code), row ? row.room : 0, hk);
+    if (!r.ok) await tg(env, 'sendMessage', { chat_id: m.chat.id, text: '⚠️ Не вдалося надіслати: ' + (r.description || '') });
+    return;
+  }
   if (typeof m.text === 'string' && /^\/raidlog\b/.test(m.text) && isAdmin(env, m.from)) {
     const row = await env.DB.prepare('SELECT tz FROM notify WHERE user_id = ?1').bind(m.from.id).first();
     await tg(env, 'sendMessage', { chat_id: m.chat.id, text: await raidLog(env.DB, row ? row.tz : 0) });
@@ -976,17 +1003,35 @@ async function salesReport(db) {
 // ---------- raids: an alert from the bot, 30 minutes to repel it in the game ----------
 const clampTz = v => Math.max(-840, Math.min(840, Math.round(Number(v)) || 0));
 const clampRoom = v => Math.max(0, Math.min(ROOMS_N - 1, Math.floor(Number(v)) || 0));
-async function sendRaid(env, uid, lang, maxRoom) {
+// heistKey: while the gift event runs (or for the owner's test, its preview key) the raid is Grabby's heist instead
+async function sendRaid(env, uid, lang, maxRoom, heistKey = null) {
   if (!botName) { const me = await tg(env, 'getMe', {}); botName = me.ok ? me.result.username : null; }
   const now = Math.floor(Date.now() / 1000), room = Math.floor(Math.random() * (clampRoom(maxRoom) + 1)), t = text(lang);
+  // a heist takes a tenth of the player's gifts (10 to 30); with fewer than 20 there is nothing worth stealing
+  let loot = 0;
+  if (heistKey) {
+    const h = await env.DB.prepare('SELECT own + bonus AS v FROM harvest WHERE ev = ?1 AND user_id = ?2').bind(heistKey, uid).first();
+    if (h && h.v >= 20) loot = Math.min(30, Math.max(10, Math.floor(h.v * .1)));
+  }
   const ins = await env.DB.prepare('INSERT INTO raids (user_id, room, created, expires) VALUES (?1, ?2, ?3, ?4)').bind(uid, room, now, now + RAID_MIN * 60).run();
   const id = ins.meta.last_row_id;
+  if (loot) {
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO heist_loot (raid_id, ev, loot) VALUES (?1, ?2, ?3)').bind(id, heistKey, loot),
+      env.DB.prepare('UPDATE harvest SET bonus = bonus - ?3 WHERE ev = ?1 AND user_id = ?2').bind(heistKey, uid, loot),
+    ]);
+  }
   const r = await tg(env, 'sendPhoto', {
-    chat_id: uid, photo: `https://vitaliivepsha.github.io/pawsling/promo/raid/raid-${room}.jpg`, caption: t.raid(t.rooms[room]),
-    reply_markup: { inline_keyboard: [[{ text: t.raidBtn, url: `https://t.me/${botName}?startapp=raid_${id}` }]] },
+    chat_id: uid, photo: `https://vitaliivepsha.github.io/pawsling/promo/raid/raid-${room}.jpg`, caption: loot ? t.heist(loot, t.rooms[room]) : t.raid(t.rooms[room]),
+    reply_markup: { inline_keyboard: [[{ text: loot ? t.heistBtn : t.raidBtn, url: `https://t.me/${botName}?startapp=raid_${id}` }]] },
   });
   if (r.ok) await env.DB.prepare('UPDATE notify SET last_raid = ?2 WHERE user_id = ?1').bind(uid, now).run();
   else {
+    // the alert did not go out: nothing was stolen
+    if (loot) await env.DB.batch([
+      env.DB.prepare('UPDATE harvest SET bonus = bonus + ?3 WHERE ev = ?1 AND user_id = ?2').bind(heistKey, uid, loot),
+      env.DB.prepare('DELETE FROM heist_loot WHERE raid_id = ?1').bind(id),
+    ]);
     await env.DB.prepare('DELETE FROM raids WHERE id = ?1').bind(id).run();
     if (r.error_code === 403) await env.DB.prepare('UPDATE notify SET blocked = 1 WHERE user_id = ?1').bind(uid).run();
   }
@@ -996,6 +1041,7 @@ async function sendRaids(env) {
   const db = env.DB;
   await ensureTables(db);
   const now = Math.floor(Date.now() / 1000), d = new Date();
+  const hs = seasonAt(), heistKey = hs && hs.on && hs.s.id === 'newyear' ? hs.key : null; // Grabby steals while the gift event runs
   // alerts are on, not blocked, nothing sent in the last 20 hours, and not playing in the last 2 hours
   const rows = await db.prepare(`SELECT user_id, lang, tz, room FROM notify WHERE enabled = 1 AND blocked = 0
     AND (last_raid IS NULL OR last_raid < ?1) AND (last_seen IS NULL OR last_seen < ?2) ORDER BY RANDOM() LIMIT 300`).bind(now - 20 * 3600, now - 2 * 3600).all();
@@ -1007,7 +1053,7 @@ async function sendRaids(env) {
     // a surprise hour between 10:00 and 20:00 local; on about a quarter of the days there is no raid at all
     if (Math.random() > .12) continue;
     let res;
-    try { res = await sendRaid(env, r.user_id, r.lang, r.room); } catch (e) { res = { description: String(e) }; }
+    try { res = await sendRaid(env, r.user_id, r.lang, r.room, heistKey); } catch (e) { res = { description: String(e) }; }
     if (res.ok) sent++; else { failed++; err = String(res.description || 'error').slice(0, 200); }
   }
   // a short log of the hourly runs for /raidlog
