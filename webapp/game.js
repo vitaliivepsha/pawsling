@@ -5152,7 +5152,7 @@ function setupWave(n) {
   G.state = 'banner';
   const sub = endless ? (n > 0 && n % 5 === 0 ? tr('newRoom', ch.name) : tr('record', wavesWord(PROG.endless || 0)))
     : n === 0 && G.lvl.tip ? G.lvl.tip : tr('waveOf', n + 1, waves.length);
-  G.banner = { title: G.lvl.chal ? tr('chalTitle') : G.lvl.raid ? tr('raid') : endless ? tr('nightWave', n + 1) : G.lvl.event ? tr('evLevel', tr('ev.' + G.lvl.event.id), G.lvl.evIdx + 1) : tr('levelRoom', G.li + 1, ch.name), sub, t: bannerTime(n === 0 && G.lvl.tip ? sub : ''), max: bannerTime(n === 0 && G.lvl.tip ? sub : ''), done: afterIntro };
+  G.banner = { title: G.lvl.chal ? tr('chalTitle') : G.lvl.raid ? (G.lvl.heist ? tr('foe.thief')[0] + '!' : tr('raid')) : endless ? tr('nightWave', n + 1) : G.lvl.event ? tr('evLevel', tr('ev.' + G.lvl.event.id), G.lvl.evIdx + 1) : tr('levelRoom', G.li + 1, ch.name), sub, t: bannerTime(n === 0 && G.lvl.tip ? sub : ''), max: bannerTime(n === 0 && G.lvl.tip ? sub : ''), done: afterIntro };
   Snd.play('wave');
 }
 
@@ -8922,15 +8922,71 @@ function drawSnow() {
     for (let q = 0; q < 3; q++) { const tw = .5 + .5 * Math.sin(tt * 3 + q * 2 + d.x); if (tw > .55) star(d.x + (q - 1) * r * .45, d.y - r * .25 + (q % 2) * r * .2, 1.5 + tw * 2, `rgba(255,255,255,${(tw - .55) * 2})`); }
   }
 }
+function sackIcon(x, y, s) {
+  // Grabby's loot: a lumpy brown sack tied with a cord, gift corners and a bow poking out of the top
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#e5484d'; ctx.save(); ctx.translate(-s * .32, -s * .62); ctx.rotate(-.3); ctx.fillRect(-s * .22, -s * .22, s * .44, s * .44); ctx.fillStyle = '#ffd166'; ctx.fillRect(-s * .05, -s * .22, s * .1, s * .44); ctx.restore();
+  ctx.fillStyle = '#3a7bd5'; ctx.save(); ctx.translate(s * .3, -s * .66); ctx.rotate(.35); ctx.fillRect(-s * .18, -s * .18, s * .36, s * .36); ctx.fillStyle = '#f4f8ff'; ctx.fillRect(-s * .04, -s * .18, s * .08, s * .36); ctx.restore();
+  const sg = ctx.createRadialGradient(-s * .25, -s * .1, s * .1, 0, s * .1, s); sg.addColorStop(0, '#c9915a'); sg.addColorStop(1, '#6a4020');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(-s * .5, -s * .45); ctx.quadraticCurveTo(-s * 1.0, s * .1, -s * .7, s * .72); ctx.quadraticCurveTo(0, s * 1.0, s * .7, s * .72); ctx.quadraticCurveTo(s * 1.0, s * .1, s * .5, -s * .45); ctx.quadraticCurveTo(0, -s * .3, -s * .5, -s * .45); ctx.fill();
+  ctx.strokeStyle = 'rgba(60,30,10,.5)'; ctx.lineWidth = Math.max(1, s * .05); ctx.beginPath(); ctx.moveTo(-s * .3, s * .2); ctx.quadraticCurveTo(-s * .1, s * .45, -s * .2, s * .7); ctx.moveTo(s * .35, s * .1); ctx.quadraticCurveTo(s * .2, s * .4, s * .3, s * .65); ctx.stroke();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = Math.max(1.5, s * .1); ctx.beginPath(); ctx.moveTo(-s * .45, -s * .36); ctx.quadraticCurveTo(0, -s * .2, s * .45, -s * .36); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-s * .12, -s * .26, s * .14, s * .08, -.4, 0, TAU); ctx.ellipse(s * .12, -s * .26, s * .14, s * .08, .4, 0, TAU); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.ellipse(-s * .42, s * .15, s * .1, s * .3, .2, 0, TAU); ctx.fill();
+  ctx.restore();
+}
 function drawThief(e, r, t) {
-  // Grabby: a green robot in a crooked Santa hat with a bulging sack over the shoulder
-  ctx.fillStyle = '#8b5a2b'; ctx.beginPath(); ctx.ellipse(r * .7, -r * .2, r * .55, r * .65, .4, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#e5484d'; circ(r * .55, -r * .5, r * .12); ctx.fillStyle = '#ffd166'; circ(r * .85, -r * .05, r * .1);
-  ctx.fillStyle = '#2fbf71'; rr(-r * .75, -r * .55, r * 1.3, r * 1.3, r * .35); ctx.fill();
-  ctx.strokeStyle = '#1b6b40'; ctx.lineWidth = 2; rr(-r * .75, -r * .55, r * 1.3, r * 1.3, r * .35); ctx.stroke();
-  angryEyes(-r * .1, -r * .1, r * .55, '#ffd166');
-  ctx.fillStyle = '#e5484d'; ctx.beginPath(); ctx.moveTo(-r * .75, -r * .5); ctx.lineTo(r * .4, -r * .6); ctx.lineTo(-r * .55, -r * 1.25); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(-r * .8, -r * .6, r * 1.25, r * .14); circ(-r * .55, -r * 1.25, r * .12);
+  // GRABBY: a round lime-green rascal on tiptoes in a crooked Santa hat, a sly half-lidded look with one brow up and a
+  // toothy grin, mittens hugging a bulging sack of presents over the shoulder. When he hops to a new spot he arcs
+  // across with puffs of snow, sparkles and little footprints left behind
+  const tt = RM ? 0 : t;
+  if (e._lx == null) { e._lx = e.x; e._ly = e.y; }
+  if (e._lx !== e.x || e._ly !== e.y) { e.hop = { x: e._lx, y: e._ly, at: T }; e._lx = e.x; e._ly = e.y; }
+  const hk = e.hop && !RM ? Math.min(1, (T - e.hop.at) / .45) : 1;
+  if (e.hop && !RM && T - e.hop.at < 1.4) {
+    // the trail: footprints and snow puffs at where he was, sparkles along the way (in this robot's own frame)
+    const fx = e.hop.x - e.x, fy = e.hop.y - e.y, f2 = Math.min(1, (T - e.hop.at) / 1.4);
+    ctx.save(); ctx.globalAlpha = 1 - f2;
+    for (let q = 0; q < 5; q++) { const u = q / 4; ctx.fillStyle = 'rgba(120,150,200,.5)'; ctx.beginPath(); ctx.ellipse(fx * (1 - u) + (q % 2 ? 6 : -6), fy * (1 - u) + r * .9, 4, 6, 0, 0, TAU); ctx.fill(); }
+    for (let q = 0; q < 6; q++) { const a = q / 6 * TAU; ctx.fillStyle = 'rgba(255,255,255,.85)'; circ(fx + Math.cos(a) * (10 + f2 * 26), fy + r * .7 + Math.sin(a) * (4 + f2 * 10), 5 * (1 - f2) + 2); }
+    for (let q = 0; q < 5; q++) { const u = q / 5; star(fx * (1 - u), fy * (1 - u) - Math.sin(u * Math.PI) * 50 - 10, 3, `rgba(255,243,196,${1 - f2})`); }
+    ctx.restore();
+  }
+  ctx.save();
+  if (hk < 1) { const fx = e.hop.x - e.x, fy = e.hop.y - e.y, u = easeOutBack(hk); ctx.translate(fx * (1 - u), fy * (1 - u) - Math.sin(Math.min(1, hk) * Math.PI) * r * 1.4); ctx.rotate((1 - hk) * .5 * Math.sign(-fx || 1)); }
+  const bob = Math.abs(Math.sin(tt * 5)) * r * .06;
+  ctx.translate(0, -bob);
+  // tiptoe feet
+  for (const sd of [-1, 1]) { ctx.fillStyle = '#1f6a3a'; ctx.beginPath(); ctx.ellipse(sd * r * .32, r * .86 + bob, r * .2, r * .1, sd * .3, 0, TAU); ctx.fill(); ctx.fillStyle = '#e5484d'; circ(sd * r * .46, r * .82 + bob, r * .05); }
+  // the sack behind, over the right shoulder
+  sackIcon(r * .74, -r * .12, r * .64);
+  // the body
+  const bg = ctx.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r * .92); bg.addColorStop(0, '#b4f070'); bg.addColorStop(.7, '#6ac43a'); bg.addColorStop(1, '#3a8a22');
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, r * .05, r * .78, r * .82, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#2a6a18'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(40,110,20,.35)'; for (const [dx, dy, rr0] of [[-.45, .35, .1], [.3, .5, .08], [-.15, .62, .06]]) circ(dx * r, dy * r, rr0 * r);
+  // mittens hugging the sack
+  ctx.fillStyle = '#e5484d'; for (const [mx, my] of [[r * .42, r * .02], [r * .7, r * .3]]) { circ(mx, my, r * .14); ctx.fillStyle = '#f4f8ff'; ctx.fillRect(mx - r * .14, my + r * .08, r * .28, r * .06); ctx.fillStyle = '#e5484d'; }
+  // the face: one brow up, half-lidded eyes looking sideways, a toothy grin
+  for (const sd of [-1, 1]) {
+    const ex = sd * r * .28, ey = -r * .12;
+    ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.ellipse(ex, ey, r * .17, r * .14, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#e8a10a'; circ(ex + r * .06, ey + r * .02, r * .08); ctx.fillStyle = '#1b1b22'; circ(ex + r * .08, ey + r * .02, r * .04);
+    ctx.fillStyle = '#6ac43a'; ctx.beginPath(); ctx.ellipse(ex, ey - r * .1, r * .19, r * .1, 0, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = '#2a6a18'; ctx.lineWidth = Math.max(1.5, r * .06); ctx.lineCap = 'round'; ctx.beginPath();
+    if (sd < 0) { ctx.moveTo(ex - r * .16, ey - r * .26); ctx.quadraticCurveTo(ex, ey - r * .36, ex + r * .14, ey - r * .3); } else { ctx.moveTo(ex - r * .14, ey - r * .2); ctx.lineTo(ex + r * .16, ey - r * .24); }
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#3a1a1a'; ctx.beginPath(); ctx.moveTo(-r * .36, r * .2); ctx.quadraticCurveTo(0, r * .56, r * .4, r * .16); ctx.quadraticCurveTo(0, r * .34, -r * .36, r * .2); ctx.fill();
+  ctx.fillStyle = '#fffbe8'; for (let q = -2; q <= 2; q++) { const tx = q * r * .13, ty = r * .22 + Math.abs(q) * -r * .01; ctx.beginPath(); ctx.moveTo(tx - r * .05, ty); ctx.lineTo(tx + r * .05, ty); ctx.lineTo(tx, ty + r * .08); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,120,120,.35)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * r * .52, r * .12, r * .1, r * .06, 0, 0, TAU); ctx.fill(); }
+  // the crooked Santa hat flopping to one side
+  ctx.save(); ctx.translate(-r * .05, -r * .62); ctx.rotate(-.25 + (RM ? 0 : Math.sin(tt * 3) * .05));
+  ctx.fillStyle = '#e5484d'; ctx.beginPath(); ctx.moveTo(-r * .52, r * .08); ctx.quadraticCurveTo(-r * .2, -r * .7, r * .28, -r * .62); ctx.quadraticCurveTo(r * .66, -r * .52, r * .7, -r * .18); ctx.quadraticCurveTo(r * .3, -r * .32, r * .5, r * .08); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.moveTo(r * .1, -r * .2); ctx.quadraticCurveTo(r * .4, -r * .5, r * .66, -r * .22); ctx.quadraticCurveTo(r * .3, -r * .3, r * .1, -r * .2); ctx.fill();
+  ctx.fillStyle = '#f4f8ff'; rr(-r * .58, -r * .02, r * 1.14, r * .18, r * .09); ctx.fill(); circ(r * .72, -r * .14, r * .12);
+  ctx.restore();
+  ctx.restore();
 }
 function drawSnowballBot(e, r, t) {
   // a snowball bot: a round snow-white robot in a red striped scarf and a knitted hat with a pompom, a visor for eyes,
@@ -10702,7 +10758,7 @@ function drawHUD() {
   iconBtn(W - 90, 13, 'help', () => openGuide(0));
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; ctx.font = `900 16px ${FD}`;
-  const pre = G.lvl.endless || G.lvl.event || G.lvl.raid || G.lvl.chal ? '' : `${G.li + 1}. `, nm = G.lvl.chal ? tr('chalShort') : G.lvl.raid ? tr('raid') : G.lvl.endless ? tr('night') : G.lvl.event ? tr('ev.' + G.lvl.event.id) : G.ch.name;
+  const pre = G.lvl.endless || G.lvl.event || G.lvl.raid || G.lvl.chal ? '' : `${G.li + 1}. `, nm = G.lvl.chal ? tr('chalShort') : G.lvl.raid ? (G.lvl.heist ? tr('foe.thief')[0] + '!' : tr('raid')) : G.lvl.endless ? tr('night') : G.lvl.event ? tr('ev.' + G.lvl.event.id) : G.ch.name;
   ctx.fillText(pre, 56, 24);
   let tx = 56 + ctx.measureText(pre).width;
   ctx.fillStyle = G.ch.col; ctx.fillText(nm, tx, 24); tx += ctx.measureText(nm).width;
@@ -12210,11 +12266,21 @@ function drawRaidCard(y) {
   const r = DAILY.raid, room = CHAPTERS[r.room] || CHAPTERS[0];
   const g = ctx.createLinearGradient(12, y, W - 12, y + 88);
   g.addColorStop(0, '#4a0f1c'); g.addColorStop(1, '#15122a');
-  ctx.fillStyle = g; rr(12, y, W - 24, 88, 18); ctx.fill();
-  ctx.strokeStyle = `rgba(255,59,92,${.6 + .4 * Math.sin(T * 6)})`; ctx.lineWidth = 2.5; rr(12, y, W - 24, 88, 18); ctx.stroke();
-  sirenIcon(54, y + 50, 26);
+  if (r.loot) { const hg = ctx.createLinearGradient(12, y, W - 12, y + 88); hg.addColorStop(0, '#1f4a1a'); hg.addColorStop(1, '#2a0f1c'); ctx.fillStyle = hg; } else ctx.fillStyle = g;
+  rr(12, y, W - 24, 88, 18); ctx.fill();
+  if (r.loot) {
+    // Grabby's heist: snow falling on the card, his sack bobbing where the siren would be, gold edge
+    ctx.save(); rr(12, y, W - 24, 88, 18); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.5)';
+    for (let q = 0; q < 14; q++) circ(12 + frac(q * .618) * (W - 24), y + frac(q * .37 + T * .2) * 88, 1 + q % 2);
+    ctx.restore();
+    ctx.strokeStyle = `rgba(255,209,102,${.6 + .4 * Math.sin(T * 6)})`; ctx.lineWidth = 2.5; rr(12, y, W - 24, 88, 18); ctx.stroke();
+    sackIcon(54, y + 50 + (RM ? 0 : Math.sin(T * 4) * 3), 24);
+  } else {
+    ctx.strokeStyle = `rgba(255,59,92,${.6 + .4 * Math.sin(T * 6)})`; ctx.lineWidth = 2.5; rr(12, y, W - 24, 88, 18); ctx.stroke();
+    sirenIcon(54, y + 50, 26);
+  }
   const title = r.loot ? tr('heist') : tr('raid');
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ff6b85'; fitFont(title, W - 140, 22); ctx.fillText(title, 90, y + 30);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = r.loot ? '#ffd166' : '#ff6b85'; fitFont(title, W - 140, 22); ctx.fillText(title, 90, y + 30);
   const sub = r.loot ? tr('heistSub', r.loot, room.name, mmss(raidLeft())) : tr('raidSub', room.name, mmss(raidLeft()));
   ctx.fillStyle = '#e6e1f5'; fitFont(sub, W - 120, 12.5, 800, FB); ctx.fillText(sub, 90, y + 58);
   const sy = y - MAP.y;
@@ -14344,7 +14410,9 @@ function drawEnd() {
   if (G.lvl.raid) {
     const left = G.lvl.raid.expires - Date.now();
     const msg = win ? (G.raidResult === 'ok' ? (G.lvl.heist ? tr('heistWon', G.heistBack) : tr('raidReward')) : G.raidResult === 'late' ? tr('raidLate') : '…') : left > 0 ? tr('raidLeft', mmss(left)) : tr('raidLate');
-    ctx.textAlign = 'center'; ctx.fillStyle = win && G.raidResult === 'ok' ? '#5ce1c6' : '#ff8fb1'; fitFont(msg, W - 40, 16); ctx.fillText(msg, W / 2, 572);
+    const sack = win && G.raidResult === 'ok' && G.lvl.heist;
+    ctx.textAlign = 'center'; ctx.fillStyle = win && G.raidResult === 'ok' ? '#5ce1c6' : '#ff8fb1'; fitFont(msg, W - (sack ? 90 : 40), 16);
+    if (sack) { const mw = ctx.measureText(msg).width; sackIcon(W / 2 + 12 - mw / 2 - 20, 568, 14); ctx.fillText(msg, W / 2 + 12, 572); } else ctx.fillText(msg, W / 2, 572);
     const retry = !win && left > 0;
     if (retry) uiBtn(75, 600, W - 150, 56, tr('again'), startRaid, true);
     uiBtn(75, retry ? 670 : 600, W - 150, retry ? 46 : 56, tr('toMap'), goMap, !retry);
