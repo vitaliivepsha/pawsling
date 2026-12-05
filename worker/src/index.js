@@ -1265,13 +1265,15 @@ const CH_EVENTS = [{ id: 'halloween', from: '10-15', to: '11-05', room: 5 }, { i
   { id: 'newyear', from: '12-15', to: '01-10', room: 2, gated: true }];
 // a gated event posts nothing in the channels until the owner's /chan <event> on (a row on-<event>-<year> under chat '*',
 // the year the event's run started: New Year's switch from December still counts in January);
-// Thanksgiving also gets a daily harvest board at CH_HARVEST_HOUR and the winners the day after it ends
+// Thanksgiving (harvest) and New Year (gifts) also get a daily board at CH_HARVEST_HOUR and the winners the day after they end
 const CH_HARVEST_HOUR = 18, CH_HARVEST_TOP = 5;
 const GATED_KINDS = { boosters: 'boosters', thanksgiving: 'thanksgiving', thanksgiving_end: 'thanksgiving', harvest: 'thanksgiving', harvest_result: 'thanksgiving',
-  newyear: 'newyear', newyear_end: 'newyear' };
+  newyear: 'newyear', newyear_end: 'newyear', gifts: 'newyear', gifts_result: 'newyear' };
 const gateKey = (id, ts = Date.now()) => {
   const e = CH_EVENTS.find(x => x.id === id), y = new Date(ts).getUTCFullYear();
-  return `on-${id}-${e && e.from > e.to && utcDay(ts).slice(5) <= e.to ? y - 1 : y}`;
+  // up to a week after the end of an event that runs over the new year, its switch is last year's (the results post)
+  const end = e && e.from > e.to ? Date.UTC(y, Number(e.to.slice(0, 2)) - 1, Number(e.to.slice(3))) + DAY : 0;
+  return `on-${id}-${ts < end + 7 * DAY ? y - 1 : y}`;
 };
 async function gateOpen(db, kind, ts = Date.now()) {
   const sched = CH_SCHEDULED.find(x => 'sched-' + x.id === kind), id = GATED_KINDS[kind] || (sched && sched.gate);
@@ -1296,7 +1298,7 @@ const CH_TEXT = {
     chalNew: (room, mods) => `🆕 <b>Нове випробування</b>: «${room}» + ${mods}. Той самий рівень для всіх — хто пройде за найменше ходів?`,
     chalLead: (room, mods, name, turns, n) => `⏱ <b>Випробування тижня</b>: «${room}» + ${mods}\n\nЗараз лідирує ${name} — ${turns} ход. Учасників: ${n}. До кінця тижня ще вихідні. Зможеш швидше?`,
     halloween: '🎃 <b>Хелловін у Pawsling!</b>\n\nРоботи вбралися в гарбузи: три святкові рівні з костюмованими ворогами, а за всі три — ексклюзивний капелюх-гарбуз. Подія триває до 5 листопада.',
-    newyear: '🎄 <b>Новий рік у Pawsling!</b>\n\nТехніка в шапках Санти захопила спальню: три святкові рівні, а за всі три — ексклюзивна шапка Санти. Подія триває до 10 січня.',
+    newyear: '🎄 <b>Новий рік у Pawsling: «Подарунки під ялинку»!</b>\n\nТехніка в шапках Санти захопила спальню: три святкові рівні, а за всі три — шапка Санти. Подія триває до 10 січня.\n\n🎁 Рейтинг подарунків: подарунок за кожного збитого робота на будь-якому рівні. Привітай друга на дошці друзів (раз на день, +20 вам обом), а кожен новий друг за твоїм посиланням приносить +100 і 10% своїх подарунків. Перше місце отримає «Золоту зірку», єдину в грі, і 🏆 біля імені; 2–6 місця — «Срібну сніжинку», 7–20 (від 200 🎁) — «Бронзову». Трійці лідерів — ще й 🛡 Броня і ⏳ Пісочний годинник.\n\n📅 І адвент-календар: щодня нове віконце з подарунком, а за всі 20 — шапка ельфа. Пропущений день не згорає.',
     group: '💬 <b>У Pawsling тепер є спільнота!</b>\n\nОбговорюй рівні, ділися рекордами й скріншотами, питай поради в гілці 🇺🇦 UA. Щось не працює — пиши в 🛠 Technical Support, відповімо там.\n\nА в 📣 Events — події й підсумки тижня.',
     groupChat: '💬 Чат українською', groupSupport: '🛠 Підтримка',
     halloween_end: n => `🎃 <b>Хелловін: залишилося 3 дні!</b>\n\n${n ? `Капелюх-гарбуз уже є в ${n} ${ukPlayersGen(n)}. ` : ''}Три святкові рівні, а за всі три — ексклюзивний капелюх. Подія закінчується 5 листопада, і тоді капелюх не здобути аж до наступного року.`,
@@ -1310,8 +1312,10 @@ const CH_TEXT = {
       'thanksgiving-clip': '🦃 <b>День подяки в Pawsling уже почався!</b>\n\nДо 29 листопада: три святкові рівні на кухні, де пироги лікують героїв, а кукурудза наповнює шкалу «Бешкету». У фіналі — бос Духовка «Індичка». За три рівні — капелюх пілігрима, а в рейтингу урожаю перше місце отримує Золотий вінок, лише один у грі.\n\nГарбузи, капелюхи й бос — у ролику 🎃',
       'shop-heroes': '🐾 <b>Магазин: герої й прикраси</b>\n\n• ⚡ Іскра — її удар перескакує блискавкою на сусіднього робота, 150⭐\n• 🐶 Рекс — пес-рятувальник, що лікує друзів, яких зачепить, 150⭐\n• 🌟 легендарні, по 350⭐: опосум Опі вдає мертвого й замість нокауту встає з усіма серцями, а удар червоної панди Вогника пробиває броню, щити, коробки й дзеркала\n• 🎉 святковий ковпак — 20⭐ (або безкоштовно за 30 днів поспіль)\n• 👑 корона — 40⭐, 🎀 бантик — 20⭐\n• 🌈 райдужна нитка — 25⭐\n\nПрикраси вдягає вся команда, назавжди. А хом\'як Хеммі приєднується безкоштовно після 24 рівня.',
     },
+    gifts: (rows, n) => `🎁 <b>Рейтинг подарунків</b>\n\n${rows}\n\nКожен збитий робот — 🎁. Привітай друга на дошці друзів (раз на день, +20 вам обом), а за кожного нового друга за твоїм посиланням — +100 і ще 10% його подарунків. Учасників: ${n}.`,
+    giftsResult: (gold, silver, bronze) => `🏆 <b>Підсумки «Подарунків під ялинку»</b>\n\n🥇 ${gold} — «Золота зірка» і 🏆 біля імені на всіх дошках.${silver ? `\n🥈 Срібні сніжинки: ${silver}.` : ''}${bronze ? `\n🥉 Бронзові сніжинки: ще ${bronze} ${ukPl(bronze, 'гравець', 'гравці', 'гравців')}.` : ''}\n\nТрійка лідерів отримала ще й Броню та Пісочні годинники. З Новим роком і дякуємо всім, хто дарував подарунки!`,
     harvestResult: (gold, silver, bronze) => `🏆 <b>Підсумки Дня подяки</b>\n\n🥇 ${gold} — «Золотий вінок урожаю» і 🏆 біля імені на всіх дошках.${silver ? `\n🥈 Срібні вінки: ${silver}.` : ''}${bronze ? `\n🥉 Бронзові вінки: ще ${bronze} ${ukPl(bronze, 'гравець', 'гравці', 'гравців')}.` : ''}\n\nДякуємо всім, хто збирав урожай!`,
-    newyear_end: n => `🎄 <b>Новий рік: залишилося 3 дні!</b>\n\n${n ? `Шапка Санти вже є в ${n} ${ukPlayersGen(n)}. ` : ''}Три святкові рівні, а за всі три — ексклюзивна шапка. Подія закінчується 10 січня, і тоді шапку не здобути аж до наступної зими.`,
+    newyear_end: n => `🎄 <b>Новий рік: залишилося 3 дні!</b>\n\n${n ? `Шапка Санти вже є в ${n} ${ukPlayersGen(n)}. ` : ''}Три святкові рівні — і шапка твоя, а в рейтингу подарунків ще можна наздогнати лідерів. Не забудь сьогоднішнє віконце адвент-календаря. Подія закінчується 10 січня, і тоді шапку не здобути аж до наступної зими.`,
     intro: '🐾 <b>Pawsling</b> — коти та єноти з рогатки проти збунтованої техніки.\n\n{levels}, {bosses}, «Нічна зміна» з турніром щотижня — і все прямо в Telegram, без встановлення.\n\nТут: підсумки турнірів, випробування тижня, події, нові кімнати й поради.',
     room: (i, name, bossLine, what) => `🗺 <b>Кімната ${i + 1}: ${name}</b>\n\n${what}\n\n${bossLine}`,
     boss: b => `Бос: <b>${b}</b>.`, twoBosses: (a, la, b, lb) => `Боси: <b>${a}</b> на ${la}-му рівні й <b>${b}</b> на ${lb}-му.`,
@@ -1371,7 +1375,7 @@ const CH_TEXT = {
     chalNew: (room, mods) => `🆕 <b>New challenge</b>: ${room} + ${mods}. The same level for everyone: who can win it in the fewest turns?`,
     chalLead: (room, mods, name, turns, n) => `⏱ <b>Weekly challenge</b>: ${room} + ${mods}\n\n${name} leads with ${turns} turns. Players so far: ${n}. There is still the weekend. Can you do it faster?`,
     halloween: '🎃 <b>Halloween in Pawsling!</b>\n\nThe robots dressed up as pumpkins: three spooky levels with costumed enemies, and an exclusive pumpkin hat for beating all three. On until 5 November.',
-    newyear: '🎄 <b>New Year in Pawsling!</b>\n\nGadgets in Santa hats took over the bedroom: three festive levels, and an exclusive Santa hat for beating all three. On until 10 January.',
+    newyear: '🎄 <b>New Year in Pawsling: Gifts under the tree!</b>\n\nGadgets in Santa hats took over the bedroom: three festive levels, and the Santa hat for beating all three. On until 10 January.\n\n🎁 The gifts board: a gift for every robot you knock out, on any level. Greet a friend on the friends board (once a day, +20 for you both), and every new friend who joins through your link brings +100 and 10% of their gifts. First place gets the Golden star, the only one in the game, and a 🏆 next to their name; places 2–6 a Silver snowflake, 7–20 (from 200 🎁) a Bronze one. The top three also get 🛡 Armour and ⏳ Hourglasses.\n\n📅 And an advent calendar: a new window with a gift every day, and the elf hat for all 20. A missed day is never lost.',
     group: '💬 <b>Pawsling has a community now!</b>\n\nTalk about levels, share records and screenshots, and ask for tips in the 🇬🇧 EN topic. Something broken? Write in 🛠 Technical Support and we\'ll answer there.\n\nAnd 📣 Events has the events and the weekly results.',
     groupChat: '💬 English chat', groupSupport: '🛠 Support',
     halloween_end: n => `🎃 <b>Halloween: 3 days left!</b>\n\n${n ? `${n} players already have the pumpkin hat. ` : ''}Three spooky levels, and the exclusive hat for beating all three. The event ends on 5 November, and then the hat is gone until next year.`,
@@ -1385,8 +1389,10 @@ const CH_TEXT = {
       'thanksgiving-clip': '🦃 <b>Thanksgiving in Pawsling has begun!</b>\n\nUntil 29 November: three festive levels in a kitchen where pies heal your heroes and corn fills the Mischief meter. At the end waits the Turkey Oven boss. Win all three for the pilgrim hat, and first place on the harvest board takes the Golden harvest wreath, the only one in the game.\n\nPumpkins, hats and the boss are in the clip 🎃',
       'shop-heroes': '🐾 <b>Shop: heroes and looks</b>\n\n• ⚡ Sparky: her hits arc like lightning to the nearest robot, 150⭐\n• 🐶 Rex: a rescue dog who heals every friend he touches, 150⭐\n• 🌟 legendary, 350⭐ each: Opie the opossum plays dead and gets up with all hearts instead of a knockout, and Ember the red panda hits through armour, shields, boxes and mirrors\n• 🎉 party hat: 20⭐ (or free for 30 days in a row)\n• 👑 crown: 40⭐, 🎀 bow: 20⭐\n• 🌈 rainbow yarn: 25⭐\n\nLooks are for the whole team, forever. And Hammy the hamster joins for free after level 24.',
     },
+    gifts: (rows, n) => `🎁 <b>Gifts board</b>\n\n${rows}\n\nEvery robot you knock out is a 🎁. Greet a friend on the friends board (once a day, +20 for you both), and every new friend who joins through your link brings +100 and 10% of their gifts. Players: ${n}.`,
+    giftsResult: (gold, silver, bronze) => `🏆 <b>Gifts under the tree: the results</b>\n\n🥇 ${gold}: the Golden star and a 🏆 next to their name on every board.${silver ? `\n🥈 Silver snowflakes: ${silver}.` : ''}${bronze ? `\n🥉 Bronze snowflakes: ${bronze} more ${bronze === 1 ? 'player' : 'players'}.` : ''}\n\nThe top three also got Armour and Hourglasses. Happy New Year, and thanks to everyone who gave gifts!`,
     harvestResult: (gold, silver, bronze) => `🏆 <b>Thanksgiving results</b>\n\n🥇 ${gold}: the Golden harvest wreath and a 🏆 next to their name on every board.${silver ? `\n🥈 Silver wreaths: ${silver}.` : ''}${bronze ? `\n🥉 Bronze wreaths: ${bronze} more ${bronze === 1 ? 'player' : 'players'}.` : ''}\n\nThanks to everyone who brought in the harvest!`,
-    newyear_end: n => `🎄 <b>New Year: 3 days left!</b>\n\n${n ? `${n} players already have the Santa hat. ` : ''}Three festive levels, and the exclusive hat for beating all three. The event ends on 10 January, and then the hat is gone until next winter.`,
+    newyear_end: n => `🎄 <b>New Year: 3 days left!</b>\n\n${n ? `${n} players already have the Santa hat. ` : ''}Three festive levels and the hat is yours, and there is still time to catch the leaders on the gifts board. Don\'t miss today\'s advent window. The event ends on 10 January, and then the hat is gone until next winter.`,
     intro: '🐾 <b>Pawsling</b>: slingshot cats and raccoons against rebel household robots.\n\n{levels}, {bosses}, a weekly Night Shift tournament, all right inside Telegram with nothing to install.\n\nHere: tournament results, the weekly challenge, events, new rooms and tips.',
     room: (i, name, bossLine, what) => `🗺 <b>Room ${i + 1}: ${name}</b>\n\n${what}\n\n${bossLine}`,
     boss: b => `Boss: <b>${b}</b>.`, twoBosses: (a, la, b, lb) => `Bosses: <b>${a}</b> on level ${la} and <b>${b}</b> on level ${lb}.`,
@@ -1510,6 +1516,17 @@ function fillCounts(lang, text, ts) {
   return text.replace(/\{levels\}/g, t.nLevels(roomLevels(i)[1])).replace(/\{rooms\}/g, t.nRooms(i + 1))
     .replace(/\{bosses\}/g, t.nBosses(bossCount(i))).replace(/\{to\}/g, t.to[i] || roomName(lang, i));
 }
+// a ranked season's run around ts: the one running or ended in the last 3 days, else the next one: { a, b, key }
+function seasonRun(id, ts = Date.now()) {
+  const s = SEASONS.find(x => x.id === id), y = new Date(ts).getUTCFullYear();
+  let next = null;
+  for (const yy of [y - 1, y, y + 1]) {
+    const a = Date.UTC(yy, s.from[0], s.from[1]), b = Date.UTC(yy + (s.to[0] < s.from[0] ? 1 : 0), s.to[0], s.to[1]), run = { a, b, key: `${id}-${yy}` };
+    if (ts >= a && ts < b + 3 * DAY) return run;
+    if (ts < a && (!next || a < next.a)) next = run;
+  }
+  return next;
+}
 // a post: { img, caption } for a language, or null when there is nothing to say
 async function channelPost(env, kind, lang, now = Date.now()) {
   const post = await channelPostRaw(env, kind, lang, now);
@@ -1552,18 +1569,21 @@ async function channelPostRaw(env, kind, lang, now) {
   }
   const sc = CH_SCHEDULED.find(x => 'sched-' + x.id === kind);
   if (sc) return t.sched[sc.id] ? { img: typeof sc.img === 'function' ? sc.img(lang) : sc.img, video: sc.video && sc.video(lang), caption: t.sched[sc.id] } : null;
-  if (kind === 'harvest' || kind === 'harvest_result') {
-    // the board of this year's harvest (before it starts, the owner's preview board, for /chan preview)
-    const [a, b] = harvestWindow(now), y = new Date(now).getUTCFullYear();
-    const list = await harvestRanking(db, now < a ? `thanksgiving-${y}-preview` : `thanksgiving-${y}`, a, b);
+  if (kind === 'harvest' || kind === 'harvest_result' || kind === 'gifts' || kind === 'gifts_result') {
+    // the board of this year's harvest or gifts (before it starts, the owner's preview board, for /chan preview)
+    const gifts = kind.startsWith('gifts'), result = kind.endsWith('_result'), mark = gifts ? '🎁' : '🎃';
+    let a, b, key;
+    if (gifts) ({ a, b, key } = seasonRun('newyear', now));
+    else { [a, b] = harvestWindow(now); key = `thanksgiving-${new Date(now).getUTCFullYear()}`; }
+    const list = await harvestRanking(db, now < a ? key + '-preview' : key, a, b);
     if (!list.length) return null;
-    const who = r => `${esc(r.name)} (${r.value} 🎃)`;
-    if (kind === 'harvest_result') {
+    const who = r => `${esc(r.name)} (${r.value} ${mark})`;
+    if (result) {
       const bronze = list.slice(6, 20).filter(r => r.value >= BRONZE_MIN).length;
-      return { img: feed('album'), caption: t.harvestResult(who(list[0]), list.slice(1, 6).map(who).join(', '), bronze) };
+      return { img: feed('album'), caption: t[gifts ? 'giftsResult' : 'harvestResult'](who(list[0]), list.slice(1, 6).map(who).join(', '), bronze) };
     }
-    const rows = list.slice(0, CH_HARVEST_TOP).map((r, k) => `${t.medals[k] || `${k + 1}.`} ${esc(r.name)} — ${r.value} 🎃`).join('\n');
-    return { img: feed('invite'), caption: t.harvest(rows, list.length) };
+    const rows = list.slice(0, CH_HARVEST_TOP).map((r, k) => `${t.medals[k] || `${k + 1}.`} ${esc(r.name)} — ${r.value} ${mark}`).join('\n');
+    return { img: gifts ? 'invite-newyear-1280x720.jpg' : feed('invite'), caption: t[gifts ? 'gifts' : 'harvest'](rows, list.length) };
   }
   const ev = CH_EVENTS.find(e => e.id === kind);
   if (ev) return { img: `raid/raid-${ev.room}.jpg`, caption: t[ev.id] };
@@ -1647,6 +1667,11 @@ async function channelDue(db, chat, ts = Date.now()) {
   const [, hEnd] = harvestWindow(ts), hKey = `thanksgiving-${new Date(ts).getUTCFullYear()}`;
   if (ts >= hEnd && ts < hEnd + DAY && h >= CH_WEEK_HOUR && await db.prepare('SELECT 1 AS x FROM harvest_awards WHERE ev = ?1').bind(hKey).first())
     due.push({ key: 'harvest-result-' + hKey, kind: 'harvest_result' });
+  // New Year: the gifts board every evening, and the winners the morning after it ends, once the prizes are given out
+  if (ev && ev.id === 'newyear' && h === CH_HARVEST_HOUR) due.push({ key: 'gifts-' + day, kind: 'gifts' });
+  const ny = seasonRun('newyear', ts);
+  if (ny && ts >= ny.b && ts < ny.b + DAY && h >= CH_WEEK_HOUR && await db.prepare('SELECT 1 AS x FROM harvest_awards WHERE ev = ?1').bind(ny.key).first())
+    due.push({ key: 'gifts-result-' + ny.key, kind: 'gifts_result' });
   if (CH_FEED_DAYS.includes(wd) && h === CH_HOUR) {
     const n = await db.prepare("SELECT COUNT(*) AS n FROM channel_posts WHERE chat = ?1 AND key LIKE 'feed-%'").bind(chat).first();
     due.push({ key: 'feed-' + day, kind: 'feed' + n.n });
@@ -1664,7 +1689,7 @@ async function sendChannelPosts(env) {
   for (const c of list) if (await db.prepare("SELECT 1 AS x FROM channel_posts WHERE chat = ?1 AND key LIKE 'intro-%'").bind(c.chat).first()) targets.push(c);
   // the group's Events topic (live once /chan group made it) gets the week's results and events, in both languages
   const ev = await groupTopic(env, 'events');
-  if (ev) for (const lang of Object.keys(CH_LANGS)) targets.push({ lang, chat: ev.chat, thread: ev.thread, via: 'grp', only: k => k === 'week' || k === 'harvest_result' || /^new\d+$/.test(k) || CH_EVENTS.some(e => k === e.id || k === e.id + '_end') });
+  if (ev) for (const lang of Object.keys(CH_LANGS)) targets.push({ lang, chat: ev.chat, thread: ev.thread, via: 'grp', only: k => k === 'week' || k === 'harvest_result' || k === 'gifts_result' || /^new\d+$/.test(k) || CH_EVENTS.some(e => k === e.id || k === e.id + '_end') });
   for (const { lang, chat, thread, via, only } of targets) {
     const due = await channelDue(db, chat);
     if (!thread && await groupPostDue(env, chat)) due.push({ key: 'group', kind: 'group' });
@@ -1760,7 +1785,7 @@ async function channelCommand(env, m) {
   if (arg[0] === 'preview') {
     for (const { lang } of list) {
       const n = await db.prepare("SELECT COUNT(*) AS n FROM channel_posts WHERE chat = ?1 AND key LIKE 'feed-%'").bind(list.find(c => c.lang === lang).chat).first();
-      for (const kind of ['intro', 'week', 'chal', 'feed' + n.n, 'halloween', 'halloween_end', 'group', 'new' + newestRoom(), 'thanksgiving', 'thanksgiving_end', 'harvest', 'harvest_result', ...CH_SCHEDULED.map(x => 'sched-' + x.id)]) {
+      for (const kind of ['intro', 'week', 'chal', 'feed' + n.n, 'halloween', 'halloween_end', 'group', 'new' + newestRoom(), 'thanksgiving', 'thanksgiving_end', 'harvest', 'harvest_result', 'newyear', 'newyear_end', 'gifts', 'gifts_result', ...CH_SCHEDULED.map(x => 'sched-' + x.id)]) {
         const post = await channelPost(env, kind, lang);
         if (!post) { await say(`${lang} · ${kind}: зараз нема що публікувати`); continue; }
         const r = await sendChannelPost(env, m.chat.id, lang, kind, post);
@@ -1771,7 +1796,7 @@ async function channelCommand(env, m) {
   }
   if (arg[0] === 'intro' || arg[0] === 'post') {
     const kind = arg[0] === 'intro' ? 'intro' : arg[1];
-    if (!['intro', 'week', 'chal', 'feed', 'halloween', 'newyear', 'halloween_end', 'newyear_end', 'group', 'new', 'thanksgiving', 'thanksgiving_end', 'harvest', 'harvest_result'].includes(kind) && !CH_SCHEDULED.some(x => 'sched-' + x.id === kind)) return say('Що саме? /chan post thanksgiving | harvest | harvest_result | new | group | week | chal | feed | halloween | newyear | halloween_end | newyear_end');
+    if (!['intro', 'week', 'chal', 'feed', 'halloween', 'newyear', 'halloween_end', 'newyear_end', 'group', 'new', 'thanksgiving', 'thanksgiving_end', 'harvest', 'harvest_result', 'gifts', 'gifts_result'].includes(kind) && !CH_SCHEDULED.some(x => 'sched-' + x.id === kind)) return say('Що саме? /chan post thanksgiving | harvest | harvest_result | new | group | week | chal | feed | halloween | newyear | halloween_end | newyear_end');
     const out = [];
     for (const { lang, chat } of list) {
       let k = kind, key = null;
