@@ -76,12 +76,36 @@ const REF_GIFT = { heart: 1, meter: 1 }; // for both the inviter and the new pla
 // The owner can try it before it starts under a separate key, so the real board starts clean
 const THANKS_BONUS = 20, REF_PUMPKINS = 100, REF_SHARE = .1, BRONZE_MIN = 200, HARVEST_CAP = 100000;
 const harvestWindow = (ts = Date.now()) => { const y = new Date(ts).getUTCFullYear(); return [Date.UTC(y, 10, 20), Date.UTC(y, 10, 30)]; };
+// Ranked events: [month, day] of the first day and of the day after the last (a lower month: next year). prizes: the
+// hats for 1st, 2nd-6th and 7th-20th; top3: extra items for the first three
+const SEASONS = [
+  { id: 'thanksgiving', from: [10, 20], to: [10, 30], prizes: ['hat_wreath_gold', 'hat_wreath_silver', 'hat_wreath_bronze'] },
+  { id: 'newyear', from: [11, 15], to: [0, 11], prizes: ['hat_star_gold', 'hat_snow_silver', 'hat_snow_bronze'],
+    top3: [{ armor: 2, hourglass: 2 }, { armor: 1, hourglass: 1 }, { armor: 1, hourglass: 1 }], advent: true },
+];
+// the ranked event running at ts, or the next one: { s, a, b, key, on }
+function seasonAt(ts = Date.now()) {
+  const y = new Date(ts).getUTCFullYear();
+  let best = null;
+  for (const s of SEASONS) for (const yy of [y - 1, y, y + 1]) {
+    const a = Date.UTC(yy, s.from[0], s.from[1]), b = Date.UTC(yy + (s.to[0] < s.from[0] ? 1 : 0), s.to[0], s.to[1]);
+    if (ts >= b) continue;
+    if (!best || a < best.a) best = { s, a, b, key: `${s.id}-${yy}`, on: ts >= a };
+  }
+  return best;
+}
+// the key points count under: the running event's, or for the owner up to 45 days before one, its preview key
+// (so the owner's tries never reach the real board)
 function harvestKey(env, user, ts = Date.now()) {
-  const [a, b] = harvestWindow(ts), y = new Date(ts).getUTCFullYear();
-  if (ts >= a && ts < b) return `thanksgiving-${y}`;
-  if (ts < a && isAdmin(env, user)) return `thanksgiving-${y}-preview`;
+  const c = seasonAt(ts);
+  if (!c) return null;
+  if (c.on) return c.key;
+  if (isAdmin(env, user) && c.a - ts < 45 * 86400000) return c.key + '-preview';
   return null;
 }
+// the advent calendar: one window a day while New Year runs; gifts are points on the board, the last window an elf hat
+const ADVENT_GIFTS = [{ meter: 1 }, { gifts: 15 }, { heart: 1 }, { gifts: 15 }, { meter: 1 }, { gifts: 20 }, { wind: 1 }, { heart: 1 }, { gifts: 20 }, { meter: 1 },
+  { heart: 1 }, { gifts: 25 }, { meter: 1 }, { wind: 1 }, { gifts: 25 }, { heart: 1 }, { meter: 1 }, { gifts: 30 }, { heart: 1 }, { hat_elf: 1, gifts: 50 }];
 const REF_ROOM_GIFT = { wind: 1 }, REF_ROOM_LEVELS = 4, REF_ROOM_MIN_S = 240; // for the inviter, once the friend has won the first room
 const WEEK_PRIZES = [{ heart: 3, meter: 3, armor: 2 }, { heart: 2, meter: 2, armor: 1 }, { heart: 1, meter: 1, armor: 1 }];
 const DAY = 86400000;
@@ -101,6 +125,8 @@ const TEXT = {
     heroGift: n => `🎁 Pawsling дарує тобі героя «${n}»! Відкрий гру: герой уже чекає у списку героїв, додай його до команди.`,
     harvestWin: (place, n, prize) => `🏆 День подяки завершено: ти на ${place} місці (${n} 🎃)! Твоя нагорода — «${prize}». Вона вже в магазині серед прикрас: одягай!`,
     wreaths: ['Золотий вінок урожаю', 'Срібний вінок', 'Бронзовий вінок'],
+    nyThanksGot: n => `🎁 ${n} вітає тебе зі святами! Вам обом +20 подарунків у рейтингу.`, nyWin: (place, n, prize, extra) => `🏆 Новорічна подія завершилась: ти на ${place} місці (${n} 🎁)! Твоя нагорода — «${prize}»${extra ? ' ' + extra : ''}. Вона в магазині серед прикрас: вдягни її команді.`, nyBoost: (a, h) => `і ще 🛡 ${a} «Броня» та ⏳ ${h} «Пісочний годинник»`, nyPrizes: ['Золота зірка', 'Срібна сніжинка', 'Бронзова сніжинка'],
+    nyCardTitle: '🎄 Новорічне запрошення', nyCardDesc: 'Подарунки під ялинку, адвент-календар і Золота зірка', nyInvite: '🎄 У Pawsling свято! Збирай подарунки під ялинку, відкривай адвент-календар і змагайся за Золоту зірку. Приєднуйся до моєї команди!',
     weekWin: (place, w, p) => `Тиждень «Нічної зміни» завершено: ти на ${place} місці (${w} хвиль)! Приз: ❤️ +${p.heart} «Серце+», ⚡ +${p.meter} «Швидкий старт» і 🛡 +${p.armor} «Броня». Вони вже у тебе: вмикай їх перед будь-яким рівнем.`,
     items: { heart3: ['Серце+ ×3', '+1 серце кожному героєві на 3 рівні.'], meter3: ['Швидкий старт ×3', 'Пів шкали «Бешкету» на старті 3 рівнів.'], armor3: ['Броня ×3', 'Щит на 25% міцності квартири на 3 рівні.'], hourglass3: ['Пісочний годинник ×3', '+3 ходи до норми трьох зірок на 3 рівні.'], hat_party: ['Святковий ковпак', 'Капелюшок для всієї команди, назавжди.'], hat_crown: ['Корона', 'Корона для всієї команди, назавжди.'], hat_bow: ['Бантик', 'Бантик для всієї команди, назавжди.'], rainbow: ['Райдужна нитка', 'Нитки героїв переливаються веселкою, назавжди.'], hero_rex: ['Рекс', 'Новий герой: пес-рятувальник, що лікує друзів, яких зачепить.'], hero_possum: ['Опі', 'Легендарний герой: опосум, що вдає мертвого й замість нокауту встає з усіма серцями.'], hero_panda: ['Вогник', 'Легендарний герой: червона панда, чий удар пробиває броню, щити й дзеркала.'], hero_spark: ['Іскра', 'Нова героїня: її удар перескакує блискавкою на найближчого ворога.'] },
     title: 'Друге дихання', desc: 'Продовж рівень: повна міцність квартири й усі герої знову на ногах.',
@@ -120,6 +146,8 @@ const TEXT = {
     heroGift: n => `🎁 Pawsling gives you a hero: ${n}! Open the game, the hero is waiting on the Heroes screen. Add them to your team.`,
     harvestWin: (place, n, prize) => `🏆 Thanksgiving is over: you finished #${place} (${n} 🎃)! Your reward: the ${prize}. It is in the shop among your looks: put it on!`,
     wreaths: ['Golden harvest wreath', 'Silver wreath', 'Bronze wreath'],
+    nyThanksGot: n => `🎁 ${n} sends you holiday greetings! +20 gifts on the board for you both.`, nyWin: (place, n, prize, extra) => `🏆 The New Year event is over: you finished #${place} (${n} 🎁)! Your reward: the ${prize}${extra ? ' ' + extra : ''}. It is in the shop among your looks: put it on your team.`, nyBoost: (a, h) => `plus 🛡 ${a} Armour and ⏳ ${h} Hourglass`, nyPrizes: ['Golden star', 'Silver snowflake', 'Bronze snowflake'],
+    nyCardTitle: '🎄 New Year invite', nyCardDesc: 'Gifts under the tree, an advent calendar and the Golden star', nyInvite: '🎄 It\'s the holidays in Pawsling! Collect gifts under the tree, open the advent calendar and compete for the Golden star. Join my team!',
     weekWin: (place, w, p) => `The Night Shift week is over: you finished #${place} (${w} waves)! Your prize: ❤️ +${p.heart} Heart+, ⚡ +${p.meter} Quick start and 🛡 +${p.armor} Armour. They are already yours: switch them on before any level.`,
     items: { heart3: ['Heart+ ×3', '+1 heart for every hero, for 3 levels.'], meter3: ['Quick start ×3', 'Half a Mischief meter at the start of 3 levels.'], armor3: ['Armour ×3', 'A shield of 25% home strength for 3 levels.'], hourglass3: ['Hourglass ×3', '+3 turns to the 3-star par for 3 levels.'], hat_party: ['Party hat', 'A hat for the whole team, forever.'], hat_crown: ['Crown', 'A crown for the whole team, forever.'], hat_bow: ['Bow', 'A bow for the whole team, forever.'], rainbow: ['Rainbow yarn', 'Hero threads shimmer in rainbow colors, forever.'], hero_rex: ['Rex', 'A new hero: a rescue dog that heals every friend he touches.'], hero_possum: ['Opie', 'A legendary hero: an opossum that plays dead and gets up with all hearts instead of a knockout.'], hero_panda: ['Ember', 'A legendary hero: a red panda whose hits break through armour, shields and mirrors.'], hero_spark: ['Sparky', 'A new hero: her hits arc like lightning to the nearest enemy.'] },
     title: 'Second wind', desc: 'Continue the level: full home strength and every hero back on their feet.',
@@ -139,6 +167,8 @@ const TEXT = {
     heroGift: n => `🎁 Pawsling daje ci bohatera: ${n}! Otwórz grę, bohater czeka na liście bohaterów. Dodaj go do drużyny.`,
     harvestWin: (place, n, prize) => `🏆 Święto Dziękczynienia zakończone: zajmujesz ${place}. miejsce (${n} 🎃)! Nagroda: «${prize}». Czeka w sklepie wśród ozdób: załóż ją!`,
     wreaths: ['Złoty wieniec plonów', 'Srebrny wieniec', 'Brązowy wieniec'],
+    nyThanksGot: n => `🎁 ${n} składa ci świąteczne życzenia! Obojgu +20 prezentów w rankingu.`, nyWin: (place, n, prize, extra) => `🏆 Noworoczne wydarzenie zakończone: zajmujesz ${place}. miejsce (${n} 🎁)! Nagroda: «${prize}»${extra ? ' ' + extra : ''}. Czeka w sklepie wśród ozdób: załóż ją drużynie.`, nyBoost: (a, h) => `oraz 🛡 ${a} Pancerz i ⏳ ${h} Klepsydra`, nyPrizes: ['Złota gwiazda', 'Srebrna śnieżynka', 'Brązowa śnieżynka'],
+    nyCardTitle: '🎄 Noworoczne zaproszenie', nyCardDesc: 'Prezenty pod choinką, kalendarz adwentowy i Złota gwiazda', nyInvite: '🎄 W Pawsling święta! Zbieraj prezenty pod choinką, otwieraj kalendarz adwentowy i walcz o Złotą gwiazdę. Dołącz do mojej drużyny!',
     weekWin: (place, w, p) => `Tydzień nocnej zmiany zakończony: zajmujesz ${place}. miejsce (${w} fal)! Nagroda: ❤️ +${p.heart} Serce+, ⚡ +${p.meter} Szybki start i 🛡 +${p.armor} Pancerz. Już są twoje: włącz je przed dowolnym poziomem.`,
     items: { heart3: ['Serce+ ×3', '+1 serce dla każdego bohatera na 3 poziomy.'], meter3: ['Szybki start ×3', 'Pół paska psot na starcie 3 poziomów.'], armor3: ['Pancerz ×3', 'Tarcza na 25% wytrzymałości mieszkania na 3 poziomy.'], hourglass3: ['Klepsydra ×3', '+3 tury do normy na 3 gwiazdki na 3 poziomy.'], hat_party: ['Czapeczka imprezowa', 'Czapka dla całej drużyny, na zawsze.'], hat_crown: ['Korona', 'Korona dla całej drużyny, na zawsze.'], hat_bow: ['Kokardka', 'Kokardka dla całej drużyny, na zawsze.'], rainbow: ['Tęczowa włóczka', 'Nitki bohaterów mienią się tęczą, na zawsze.'], hero_rex: ['Reks', 'Nowy bohater: pies ratownik, który leczy przyjaciół, których dotknie.'], hero_possum: ['Opi', 'Legendarny bohater: opos, który udaje martwego i zamiast nokautu wstaje ze wszystkimi sercami.'], hero_panda: ['Ognik', 'Legendarny bohater: panda ruda, której cios przebija pancerz, tarcze i lustra.'], hero_spark: ['Iskra', 'Nowa bohaterka: jej ciosy przeskakują piorunem na najbliższego wroga.'] },
     title: 'Drugi oddech', desc: 'Kontynuuj poziom: pełna wytrzymałość mieszkania i wszyscy bohaterowie znów na nogach.',
@@ -158,6 +188,8 @@ const TEXT = {
     heroGift: n => `🎁 Pawsling schenkt dir einen Helden: ${n}! Öffne das Spiel, der Held wartet in der Heldenliste. Nimm ihn ins Team.`,
     harvestWin: (place, n, prize) => `🏆 Erntedank ist vorbei: Platz ${place} (${n} 🎃)! Dein Preis: «${prize}». Er liegt im Shop bei deinen Looks: setz ihn auf!`,
     wreaths: ['Goldener Erntekranz', 'Silberkranz', 'Bronzekranz'],
+    nyThanksGot: n => `🎁 ${n} schickt dir Feiertagsgrüße! Euch beiden +20 Geschenke in der Rangliste.`, nyWin: (place, n, prize, extra) => `🏆 Das Neujahrs-Event ist vorbei: Platz ${place} (${n} 🎁)! Dein Preis: «${prize}»${extra ? ' ' + extra : ''}. Er liegt im Shop bei deinen Looks: setz ihn deinem Team auf.`, nyBoost: (a, h) => `dazu 🛡 ${a} Panzer und ⏳ ${h} Sanduhr`, nyPrizes: ['Goldener Stern', 'Silberne Schneeflocke', 'Bronzene Schneeflocke'],
+    nyCardTitle: '🎄 Neujahrs-Einladung', nyCardDesc: 'Geschenke unterm Baum, ein Adventskalender und der Goldene Stern', nyInvite: '🎄 Bei Pawsling ist Feiertag! Sammle Geschenke unterm Baum, öffne den Adventskalender und kämpf um den Goldenen Stern. Komm in mein Team!',
     weekWin: (place, w, p) => `Die Nachtschicht-Woche ist vorbei: Platz ${place} (${w} Wellen)! Dein Preis: ❤️ +${p.heart} Herz+, ⚡ +${p.meter} Schnellstart und 🛡 +${p.armor} Panzer. Sie gehören schon dir: schalte sie vor jedem Level ein.`,
     items: { heart3: ['Herz+ ×3', '+1 Herz für jeden Helden, für 3 Level.'], meter3: ['Schnellstart ×3', 'Halbe Unfug-Leiste zu Beginn von 3 Leveln.'], armor3: ['Panzer ×3', 'Ein Schild von 25 % der Wohnungsstärke für 3 Level.'], hourglass3: ['Sanduhr ×3', '+3 Züge auf die 3-Sterne-Norm für 3 Level.'], hat_party: ['Partyhut', 'Ein Hut für das ganze Team, für immer.'], hat_crown: ['Krone', 'Eine Krone für das ganze Team, für immer.'], hat_bow: ['Schleife', 'Eine Schleife für das ganze Team, für immer.'], rainbow: ['Regenbogenwolle', 'Die Fäden der Helden schimmern in Regenbogenfarben, für immer.'], hero_rex: ['Rex', 'Ein neuer Held: ein Rettungshund, der jeden berührten Freund heilt.'], hero_possum: ['Opi', 'Ein legendärer Held: ein Opossum, das sich tot stellt und statt eines K.o. mit allen Herzen aufsteht.'], hero_panda: ['Glut', 'Ein legendärer Held: ein Roter Panda, dessen Treffer Panzer, Schilde und Spiegel durchschlagen.'], hero_spark: ['Funke', 'Eine neue Heldin: ihre Treffer springen als Blitz zum nächsten Gegner.'] },
     title: 'Zweite Luft', desc: 'Spiel weiter: volle Wohnungsstärke und alle Helden wieder auf den Beinen.',
@@ -177,6 +209,8 @@ const TEXT = {
     heroGift: n => `🎁 ¡Pawsling te regala un héroe: ${n}! Abre el juego, te espera en la lista de héroes. Añádelo a tu equipo.`,
     harvestWin: (place, n, prize) => `🏆 Terminó Acción de Gracias: quedaste en el puesto ${place} (${n} 🎃). Tu premio: «${prize}». Está en la tienda, en tus looks: ¡póntela!`,
     wreaths: ['Corona dorada de cosecha', 'Corona de plata', 'Corona de bronce'],
+    nyThanksGot: n => `🎁 ¡${n} te desea felices fiestas! +20 regalos en la clasificación para los dos.`, nyWin: (place, n, prize, extra) => `🏆 Terminó el evento de Año Nuevo: quedaste en el puesto ${place} (${n} 🎁). Tu premio: «${prize}»${extra ? ' ' + extra : ''}. Está en la tienda, en tus adornos: pónselo a tu equipo.`, nyBoost: (a, h) => `y además 🛡 ${a} Armadura y ⏳ ${h} Reloj de arena`, nyPrizes: ['Estrella dorada', 'Copo de plata', 'Copo de bronce'],
+    nyCardTitle: '🎄 Invitación de Año Nuevo', nyCardDesc: 'Regalos bajo el árbol, un calendario de Adviento y la Estrella dorada', nyInvite: '🎄 ¡Es fiesta en Pawsling! Recoge regalos bajo el árbol, abre el calendario de Adviento y compite por la Estrella dorada. ¡Únete a mi equipo!',
     weekWin: (place, w, p) => `Terminó la semana del turno de noche: quedaste en el puesto ${place} (${w} oleadas). Tu premio: ❤️ +${p.heart} Corazón+, ⚡ +${p.meter} Inicio rápido y 🛡 +${p.armor} Armadura. Ya son tuyos: actívalos antes de cualquier nivel.`,
     items: { heart3: ['Corazón+ ×3', '+1 corazón para cada héroe durante 3 niveles.'], meter3: ['Inicio rápido ×3', 'Media barra de travesura al empezar 3 niveles.'], armor3: ['Armadura ×3', 'Un escudo del 25 % de la resistencia del piso durante 3 niveles.'], hourglass3: ['Reloj de arena ×3', '+3 turnos al límite de 3 estrellas durante 3 niveles.'], hat_party: ['Gorro de fiesta', 'Un gorro para todo el equipo, para siempre.'], hat_crown: ['Corona', 'Una corona para todo el equipo, para siempre.'], hat_bow: ['Lazo', 'Un lazo para todo el equipo, para siempre.'], rainbow: ['Hilo arcoíris', 'Los hilos de los héroes brillan con los colores del arcoíris, para siempre.'], hero_rex: ['Rex', 'Un nuevo héroe: un perro de rescate que cura a cada amigo que toca.'], hero_possum: ['Opi', 'Un héroe legendario: una zarigüeya que se hace la muerta y se levanta con todos los corazones en vez de un K.O.'], hero_panda: ['Brasa', 'Un héroe legendario: un panda rojo cuyos golpes atraviesan armaduras, escudos y espejos.'], hero_spark: ['Chispa', 'Una nueva heroína: sus golpes saltan como un rayo al enemigo más cercano.'] },
     title: 'Segundo aliento', desc: 'Continúa el nivel: resistencia completa y todos los héroes de nuevo en pie.',
@@ -207,7 +241,7 @@ export default {
     const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(req.url), path = url.pathname;
-    if (req.method !== 'POST' || !['/board', '/invoice', '/inventory', '/use', '/daily', '/challenge', '/share', '/notify', '/raid', '/chest', '/album', '/quest', '/chal', '/subscribed', '/event', '/thanks', '/prefs', '/achieve', '/tg'].includes(path)) return json({ error: 'not found' }, 404);
+    if (req.method !== 'POST' || !['/board', '/invoice', '/inventory', '/use', '/daily', '/challenge', '/share', '/notify', '/raid', '/chest', '/album', '/quest', '/chal', '/subscribed', '/event', '/thanks', '/prefs', '/achieve', '/advent', '/tg'].includes(path)) return json({ error: 'not found' }, 404);
 
     if (path === '/tg') {
       // only Telegram knows the secret we gave it in setWebhook
@@ -323,8 +357,26 @@ export default {
       for (const id of [user.id, to]) await env.DB.prepare(`INSERT INTO harvest (ev, user_id, bonus, at) VALUES (?1, ?2, ?3, ?4)
         ON CONFLICT(ev, user_id) DO UPDATE SET bonus = bonus + excluded.bonus`).bind(hk, id, THANKS_BONUS, now).run();
       const fl = { lang: await langOf(env.DB, to) };
-      try { await tg(env, 'sendMessage', { chat_id: to, text: text(fl && fl.lang).thanksGot(displayName(user)) }); } catch (e) {}
+      const ft = text(fl && fl.lang), fs = seasonAt();
+      try { await tg(env, 'sendMessage', { chat_id: to, text: (fs && fs.s.id === 'newyear' ? ft.nyThanksGot : ft.thanksGot)(displayName(user)) }); } catch (e) {}
       return json({ ok: true });
+    }
+    if (path === '/advent') {
+      // one window a day while the event runs (the owner's preview counts apart); gifts go onto the event board
+      await ensureTables(env.DB);
+      const c = seasonAt(), key = harvestKey(env, user);
+      if (!c || !key || !c.s.advent) return json({ error: 'no advent' }, 400);
+      const day = utcDay();
+      const r = await env.DB.prepare(`INSERT INTO advent (ev, user_id, n, day) VALUES (?1, ?2, 1, ?3)
+        ON CONFLICT(ev, user_id) DO UPDATE SET n = advent.n + 1, day = excluded.day WHERE advent.day <> excluded.day AND advent.n < ?4`)
+        .bind(key, user.id, day, ADVENT_GIFTS.length).run();
+      const row = await env.DB.prepare('SELECT n FROM advent WHERE ev = ?1 AND user_id = ?2').bind(key, user.id).first();
+      if (!r.meta.changes) return json({ ok: false, n: row ? row.n : 0, total: ADVENT_GIFTS.length, items: await inventory(env.DB, user.id) });
+      const g = ADVENT_GIFTS[row.n - 1], { gifts, ...items } = g;
+      if (Object.keys(items).length) await grant(env.DB, user.id, items);
+      if (gifts) await env.DB.prepare(`INSERT INTO harvest (ev, user_id, bonus, at) VALUES (?1, ?2, ?3, ?4)
+        ON CONFLICT(ev, user_id) DO UPDATE SET bonus = bonus + excluded.bonus`).bind(key, user.id, gifts, Math.floor(Date.now() / 1000)).run();
+      return json({ ok: true, n: row.n, total: ADVENT_GIFTS.length, reward: g, items: await inventory(env.DB, user.id) });
     }
     if (path === '/achieve') {
       // an achievement pays once: a boss level on three stars (an Hourglass), a whole room on three stars (an Armour)
@@ -493,7 +545,10 @@ async function daily(env, user, body = {}) {
   const newsDone = !!await db.prepare('SELECT 1 AS x FROM subs WHERE user_id = ?1').bind(user.id).first();
   const st = await db.prepare('SELECT team, team_at, prefs, prefs_at FROM sync_state WHERE user_id = ?1').bind(user.id).first();
   const sync = st ? { team: st.team ? JSON.parse(st.team) : undefined, teamAt: st.team_at, prefs: st.prefs ? JSON.parse(st.prefs) : undefined } : null;
-  return { claimed, streak, run, bonus, chestAt: chest.ready_at * 1000, reward, gifted, challengeDone: !!row && row.challenge_day === today, invited: inv.n, bot: botName, preview: isAdmin(env, user), sync,
+  const ac = seasonAt(), ak = harvestKey(env, user);
+  const arow = ac && ak && ac.s.advent ? await db.prepare('SELECT n, day FROM advent WHERE ev = ?1 AND user_id = ?2').bind(ak, user.id).first() : null;
+  const advent = ac && ak && ac.s.advent ? { n: arow ? arow.n : 0, today: !!arow && arow.day === utcDay(), total: ADVENT_GIFTS.length } : null;
+  return { advent, claimed, streak, run, bonus, chestAt: chest.ready_at * 1000, reward, gifted, challengeDone: !!row && row.challenge_day === today, invited: inv.n, bot: botName, preview: isAdmin(env, user), sync,
     notify: !!(nrow && nrow.enabled), raid: raid ? { id: raid.id, room: raid.room, expires: raid.expires * 1000 } : null,
     items: await inventory(db, user.id), today, weekEnds: weekStart() + 7 * DAY, news: newsUrl ? news : null, newsDone };
 }
@@ -646,6 +701,7 @@ async function ensureTables(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS harvest (ev TEXT NOT NULL, user_id INTEGER NOT NULL, own INTEGER NOT NULL DEFAULT 0, bonus INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, PRIMARY KEY (ev, user_id))'),
     db.prepare('CREATE TABLE IF NOT EXISTS thanks (ev TEXT NOT NULL, from_id INTEGER NOT NULL, day TEXT NOT NULL, to_id INTEGER NOT NULL, PRIMARY KEY (ev, from_id, day))'),
     db.prepare('CREATE TABLE IF NOT EXISTS harvest_awards (ev TEXT PRIMARY KEY, at INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS advent (ev TEXT NOT NULL, user_id INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, day TEXT, PRIMARY KEY (ev, user_id))'),
     db.prepare('CREATE TABLE IF NOT EXISTS album (user_id INTEGER NOT NULL, card TEXT NOT NULL, PRIMARY KEY (user_id, card))'),
     db.prepare('CREATE TABLE IF NOT EXISTS quests (user_id INTEGER NOT NULL, week TEXT NOT NULL, quest TEXT NOT NULL, PRIMARY KEY (user_id, week, quest))'),
     db.prepare(`CREATE TABLE IF NOT EXISTS chal (week TEXT NOT NULL, user_id INTEGER NOT NULL, name TEXT NOT NULL, turns INTEGER NOT NULL,
@@ -703,6 +759,8 @@ async function inlineResults(env, from, query) {
   const code = Object.keys(TEXT).find(k => TEXT[k] === t) || 'en', hint = (INLINE_LANGS[code] || INLINE_LANGS.en).hint;
   const p = await env.DB.prepare('SELECT night, stars FROM players WHERE id = ?1').bind(uid).first();
   const out = [inviteCard(t, uid, t.invite, `invite-${uid}-${code}`)];
+  const ny = seasonAt();
+  if (ny && ny.s.id === 'newyear' && (ny.on || isAdmin(env, from))) out.unshift({ ...inviteCard(t, uid, t.nyInvite, `ny-${uid}-${code}`), title: t.nyCardTitle, description: t.nyCardDesc });
   if (p && (p.stars || p.night)) out.push({ ...inviteCard(t, uid, t.rec(p.stars, p.night), `record-${uid}-${code}`), title: t.recTitle, description: t.recDesc });
   out.push({ type: 'article', id: `text-${uid}-${code}`, title: t.textTitle, description: `${t.textDesc}\n${hint}`, thumbnail_url: ART + CARD_THUMB,
     input_message_content: { message_text: t.invite }, reply_markup: playKb(t, uid) });
@@ -1028,9 +1086,9 @@ async function friendsBoard(db, id) {
   const thanked = !!await db.prepare('SELECT 1 AS x FROM thanks WHERE from_id = ?1 AND day = ?2').bind(id, utcDay()).first();
   return { board: 'friends', friends: ids.length - 1, thanked, top: list.map((r, i) => ({ rank: i + 1, id: r.id === id ? undefined : r.id, name: r.name, value: r.stars, night: r.night, me: r.id === id, champ: champ.has(r.id) })), me: null };
 }
-// players who hold the gold harvest wreath get a trophy next to their name
+// players who hold the gold harvest wreath or the golden star get a trophy next to their name
 async function champions(db) {
-  const r = await db.prepare("SELECT user_id FROM inventory WHERE item = 'hat_wreath_gold' AND count > 0").all();
+  const r = await db.prepare("SELECT user_id FROM inventory WHERE item IN ('hat_wreath_gold', 'hat_star_gold') AND count > 0").all();
   return new Set(r.results.map(x => x.user_id));
 }
 // the harvest ranking: own pumpkins + thanks + for each friend who joined during the event 100 and 10% of their own
@@ -1046,26 +1104,34 @@ async function harvestRanking(db, key, from, to) {
 }
 async function harvestBoard(env, user) {
   await ensureTables(env.DB);
-  const [a, b] = harvestWindow(), key = harvestKey(env, user) || `thanksgiving-${new Date().getUTCFullYear()}`;
-  const list = await harvestRanking(env.DB, key, a, b), champ = await champions(env.DB), i = list.findIndex(r => r.id === user.id);
+  const c = seasonAt(), key = harvestKey(env, user) || (c && c.key);
+  if (!c || !key) return { board: 'harvest', top: [], me: null };
+  const a = c.a, b = c.b, list = await harvestRanking(env.DB, key, a, b), champ = await champions(env.DB), i = list.findIndex(r => r.id === user.id);
   return { board: 'harvest', endsAt: b, top: list.slice(0, 50).map((r, k) => ({ rank: k + 1, name: r.name, value: r.value, me: r.id === user.id, champ: champ.has(r.id) })),
     me: i >= 0 ? { rank: i + 1, value: list[i].value } : null };
 }
 // once the harvest is over: wreaths for the top places and a note to each winner
 async function awardHarvest(env) {
-  const now = Date.now(), y = new Date(now).getUTCFullYear(), [a, b] = harvestWindow(now);
-  if (now < b || now > b + 3 * DAY) return;
-  const db = env.DB, key = `thanksgiving-${y}`;
-  await ensureTables(db);
-  const done = await db.prepare('INSERT OR IGNORE INTO harvest_awards (ev, at) VALUES (?1, ?2)').bind(key, Math.floor(now / 1000)).run();
-  if (!done.meta.changes) return;
-  const list = await harvestRanking(db, key, a, b);
-  for (let i = 0; i < list.length && i < 20; i++) {
-    const r = list[i], tier = i === 0 ? 0 : i < 6 ? 1 : r.value >= BRONZE_MIN ? 2 : -1;
-    if (tier < 0) continue;
-    await grant(db, r.id, { [['hat_wreath_gold', 'hat_wreath_silver', 'hat_wreath_bronze'][tier]]: 1 });
-    const t = text(await langOf(db, r.id));
-    try { await tg(env, 'sendMessage', { chat_id: r.id, text: t.harvestWin(i + 1, r.value, t.wreaths[tier]) }); } catch (e) {}
+  const now = Date.now(), y = new Date(now).getUTCFullYear(), db = env.DB;
+  for (const s of SEASONS) for (const yy of [y - 1, y]) {
+    // an event that ended in the last three days gets its prizes once
+    const a = Date.UTC(yy, s.from[0], s.from[1]), b = Date.UTC(yy + (s.to[0] < s.from[0] ? 1 : 0), s.to[0], s.to[1]);
+    if (now < b || now > b + 3 * DAY) continue;
+    const key = `${s.id}-${yy}`;
+    await ensureTables(db);
+    const done = await db.prepare('INSERT OR IGNORE INTO harvest_awards (ev, at) VALUES (?1, ?2)').bind(key, Math.floor(now / 1000)).run();
+    if (!done.meta.changes) continue;
+    const list = await harvestRanking(db, key, a, b);
+    for (let i = 0; i < list.length && i < 20; i++) {
+      const r = list[i], tier = i === 0 ? 0 : i < 6 ? 1 : r.value >= BRONZE_MIN ? 2 : -1;
+      if (tier < 0) continue;
+      const extra = s.top3 && i < 3 ? s.top3[i] : null;
+      await grant(db, r.id, { [s.prizes[tier]]: 1, ...(extra || {}) });
+      const t = text(await langOf(db, r.id));
+      const msg = s.id === 'newyear' ? t.nyWin(i + 1, r.value, t.nyPrizes[tier], extra ? t.nyBoost(extra.armor, extra.hourglass) : '')
+        : t.harvestWin(i + 1, r.value, t.wreaths[tier]);
+      try { await tg(env, 'sendMessage', { chat_id: r.id, text: msg }); } catch (e) {}
+    }
   }
 }
 // a friend who was ahead and now is behind gets one note a day

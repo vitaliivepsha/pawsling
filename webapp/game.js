@@ -1532,7 +1532,7 @@ const I18N = {
     'item.hat_crown': 'Корона', 'itemd.hat_crown': 'Для всієї команди',
     'item.hat_bow': 'Бантик', 'itemd.hat_bow': 'Для всієї команди',
     'item.rainbow': 'Райдужна нитка', 'itemd.rainbow': 'Нитки переливаються веселкою',
-    'hero.spark.name': 'Іскра', 'hero.spark.skill': 'удар перескакує блискавкою на найближчого ворога', 'hero.spark.combo': 'Грозова хмара', secondWind: 'Друге дихання', secondWindSub: 'Повна міцність і всі герої на ногах', secondWindGo: 'Друге дихання!', almostWon: p => `Перемога була зовсім близько: роботам лишилося ${p}%!`, robotsLeft: p => `Роботам лишилося ${p}% міцності`, windFree: n => `безкоштовно${n > 1 ? ` (${n})` : ''}`, payWait: 'Відкриваю оплату…', payFailed: 'Оплата не пройшла. Спробуй ще раз', langAuto: 'Автоматично', turnOrder: 'Черга ходів · торкнися двох героїв, щоб поміняти їх місцями', evPopLeft: n => (n > 1 ? `Залишилось днів: ${n}` : 'Останній день!'), evPopBody: 'Святкові рівні й капелюх чекають! Картка події завжди вгорі мапи.', evPopLater: 'Пізніше', chPrize: n => `Нагорода: +1 ${n}`, gfx: 'Графіка', 'gfx.auto': 'Авто', 'gfx.high': 'Висока', 'gfx.low': 'Економна', 'gfxd.auto': 'Ефекти спрощуються, якщо телефон не встигає', 'gfxd.high': 'Повна чіткість і всі ефекти завжди', 'gfxd.low': 'Менша чіткість, без ефектів: для старих телефонів',
+    'hero.spark.name': 'Іскра', 'hero.spark.skill': 'удар перескакує блискавкою на найближчого ворога', 'hero.spark.combo': 'Грозова хмара', secondWind: 'Друге дихання', secondWindSub: 'Повна міцність і всі герої на ногах', secondWindGo: 'Друге дихання!', almostWon: p => `Перемога була зовсім близько: роботам лишилося ${p}%!`, robotsLeft: p => `Роботам лишилося ${p}% міцності`, windFree: n => `безкоштовно${n > 1 ? ` (${n})` : ''}`, payWait: 'Відкриваю оплату…', payFailed: 'Оплата не пройшла. Спробуй ще раз', langAuto: 'Автоматично', boardGifts: 'Подарунки', giftsInfo: '🎁 за кожного робота · +20 за привітання друга · +100 і 10% подарунків за нового друга', greetBtn: 'Вітаю!', advTitle: 'Адвент-календар', advInfo: n => `Щодня одне віконце з подарунком. Відкрий усі ${n} — і шапка ельфа твоя!`, advOpen: n => `Відкрити віконце ${n}`, advDone: 'Сьогоднішнє віконце вже відкрито. Завтра — наступне!', advAll: 'Усі віконця відкрито! Шапка ельфа твоя', advGot: p => `У віконці: ${p}`, advThanks: 'Чудово!', 'item.hat_star_gold': 'Золота зірка', 'itemd.hat_star_gold': '1 місце в рейтингу подарунків: єдина в грі', 'item.hat_snow_silver': 'Срібна сніжинка', 'itemd.hat_snow_silver': '2–6 місце в рейтингу подарунків', 'item.hat_snow_bronze': 'Бронзова сніжинка', 'itemd.hat_snow_bronze': '7–20 місце в рейтингу подарунків', 'item.hat_elf': 'Шапка ельфа', 'itemd.hat_elf': 'Усі віконця адвент-календаря', turnOrder: 'Черга ходів · торкнися двох героїв, щоб поміняти їх місцями', evPopLeft: n => (n > 1 ? `Залишилось днів: ${n}` : 'Останній день!'), evPopBody: 'Святкові рівні й капелюх чекають! Картка події завжди вгорі мапи.', evPopLater: 'Пізніше', chPrize: n => `Нагорода: +1 ${n}`, gfx: 'Графіка', 'gfx.auto': 'Авто', 'gfx.high': 'Висока', 'gfx.low': 'Економна', 'gfxd.auto': 'Ефекти спрощуються, якщо телефон не встигає', 'gfxd.high': 'Повна чіткість і всі ефекти завжди', 'gfxd.low': 'Менша чіткість, без ефектів: для старих телефонів',
     aria: 'Гра Pawsling. Потягни від героя назад і відпусти, щоб запустити його, як з рогатки.',
     board: 'Рейтинг', boardNight: 'Нічна зміна', boardStars: 'Зірки', boardFriends: 'Друзі', boardFriendsEmpty: 'Тут з\'являться друзі, яких ти запросиш, і той, хто запросив тебе. Змагайтеся за зірки й хвилі «Нічної зміни»!', boardYou: 'ти', boardEmpty: 'Поки що нікого. Займи перше місце!',
     boardLoading: 'Завантаження…', boardError: 'Не вдалося завантажити рейтинг. Перевір інтернет і спробуй ще.',
@@ -1692,7 +1692,7 @@ const I18N = {
     'item.hat_crown': 'Crown', 'itemd.hat_crown': 'For the whole team',
     'item.hat_bow': 'Bow', 'itemd.hat_bow': 'For the whole team',
     'item.rainbow': 'Rainbow yarn', 'itemd.rainbow': 'Threads shimmer like a rainbow',
-    'hero.spark.name': 'Sparky', 'hero.spark.skill': 'each hit arcs like lightning to the nearest enemy', 'hero.spark.combo': 'Thundercloud', secondWind: 'Second wind', secondWindSub: 'Full home strength, every hero back up', secondWindGo: 'Second wind!', almostWon: p => `So close: the robots had only ${p}% left!`, robotsLeft: p => `The robots have ${p}% of their strength left`, windFree: n => `free${n > 1 ? ` (${n})` : ''}`, payWait: 'Opening payment…', payFailed: 'Payment failed. Try again', langAuto: 'Automatic', turnOrder: 'Turn order · tap two heroes to swap them', evPopLeft: n => (n > 1 ? `${n} days left` : 'Last day!'), evPopBody: 'Festive levels and a hat are waiting! The event card is always at the top of the map.', evPopLater: 'Later', chPrize: n => `Reward: +1 ${n}`, gfx: 'Graphics', 'gfx.auto': 'Auto', 'gfx.high': 'High', 'gfx.low': 'Saver', 'gfxd.auto': 'Effects get simpler if the phone can\'t keep up', 'gfxd.high': 'Full sharpness and every effect, always', 'gfxd.low': 'Lower sharpness, no effects: for older phones',
+    'hero.spark.name': 'Sparky', 'hero.spark.skill': 'each hit arcs like lightning to the nearest enemy', 'hero.spark.combo': 'Thundercloud', secondWind: 'Second wind', secondWindSub: 'Full home strength, every hero back up', secondWindGo: 'Second wind!', almostWon: p => `So close: the robots had only ${p}% left!`, robotsLeft: p => `The robots have ${p}% of their strength left`, windFree: n => `free${n > 1 ? ` (${n})` : ''}`, payWait: 'Opening payment…', payFailed: 'Payment failed. Try again', langAuto: 'Automatic', boardGifts: 'Gifts', giftsInfo: '🎁 for every robot · +20 for greeting a friend · +100 and 10% of their gifts for a new friend', greetBtn: 'Greet!', advTitle: 'Advent calendar', advInfo: n => `A window with a gift every day. Open all ${n} and the elf hat is yours!`, advOpen: n => `Open window ${n}`, advDone: 'Today\'s window is open. The next one comes tomorrow!', advAll: 'Every window is open! The elf hat is yours', advGot: p => `In the window: ${p}`, advThanks: 'Great!', 'item.hat_star_gold': 'Golden star', 'itemd.hat_star_gold': '1st place on the gift board: one of a kind', 'item.hat_snow_silver': 'Silver snowflake', 'itemd.hat_snow_silver': '2nd–6th place on the gift board', 'item.hat_snow_bronze': 'Bronze snowflake', 'itemd.hat_snow_bronze': '7th–20th place on the gift board', 'item.hat_elf': 'Elf hat', 'itemd.hat_elf': 'Every window of the advent calendar', turnOrder: 'Turn order · tap two heroes to swap them', evPopLeft: n => (n > 1 ? `${n} days left` : 'Last day!'), evPopBody: 'Festive levels and a hat are waiting! The event card is always at the top of the map.', evPopLater: 'Later', chPrize: n => `Reward: +1 ${n}`, gfx: 'Graphics', 'gfx.auto': 'Auto', 'gfx.high': 'High', 'gfx.low': 'Saver', 'gfxd.auto': 'Effects get simpler if the phone can\'t keep up', 'gfxd.high': 'Full sharpness and every effect, always', 'gfxd.low': 'Lower sharpness, no effects: for older phones',
     aria: 'Pawsling. Pull back from a hero and let go to launch it like a slingshot.',
     board: 'Leaderboard', boardNight: 'Night Shift', boardStars: 'Stars', boardFriends: 'Friends', boardFriendsEmpty: 'Friends you invite, and whoever invited you, show up here. Race each other for stars and Night Shift waves!', boardYou: 'you', boardEmpty: 'Nobody here yet. Be the first!',
     boardLoading: 'Loading…', boardError: 'Could not load the leaderboard. Check your connection and try again.',
@@ -1852,7 +1852,7 @@ const I18N = {
     'item.hat_crown': 'Korona', 'itemd.hat_crown': 'Dla całej drużyny',
     'item.hat_bow': 'Kokardka', 'itemd.hat_bow': 'Dla całej drużyny',
     'item.rainbow': 'Tęczowa włóczka', 'itemd.rainbow': 'Nitki mienią się tęczą',
-    'hero.spark.name': 'Iskra', 'hero.spark.skill': 'każde trafienie przeskakuje piorunem na najbliższego wroga', 'hero.spark.combo': 'Chmura burzowa', secondWind: 'Drugi oddech', secondWindSub: 'Pełna wytrzymałość i wszyscy bohaterowie na nogach', secondWindGo: 'Drugi oddech!', almostWon: p => `Tak blisko: robotom zostało tylko ${p}%!`, robotsLeft: p => `Robotom zostało ${p}% wytrzymałości`, windFree: n => `za darmo${n > 1 ? ` (${n})` : ''}`, payWait: 'Otwieram płatność…', payFailed: 'Płatność nie powiodła się. Spróbuj ponownie', langAuto: 'Automatycznie', turnOrder: 'Kolejność ruchów · dotknij dwóch bohaterów, by zamienić ich miejscami', evPopLeft: n => (n > 1 ? `Zostało dni: ${n}` : 'Ostatni dzień!'), evPopBody: 'Świąteczne poziomy i czapka czekają! Karta wydarzenia jest zawsze na górze mapy.', evPopLater: 'Później', chPrize: n => `Nagroda: +1 ${n}`, gfx: 'Grafika', 'gfx.auto': 'Auto', 'gfx.high': 'Wysoka', 'gfx.low': 'Oszczędna', 'gfxd.auto': 'Efekty upraszczają się, gdy telefon nie nadąża', 'gfxd.high': 'Pełna ostrość i wszystkie efekty, zawsze', 'gfxd.low': 'Mniejsza ostrość, bez efektów: dla starszych telefonów',
+    'hero.spark.name': 'Iskra', 'hero.spark.skill': 'każde trafienie przeskakuje piorunem na najbliższego wroga', 'hero.spark.combo': 'Chmura burzowa', secondWind: 'Drugi oddech', secondWindSub: 'Pełna wytrzymałość i wszyscy bohaterowie na nogach', secondWindGo: 'Drugi oddech!', almostWon: p => `Tak blisko: robotom zostało tylko ${p}%!`, robotsLeft: p => `Robotom zostało ${p}% wytrzymałości`, windFree: n => `za darmo${n > 1 ? ` (${n})` : ''}`, payWait: 'Otwieram płatność…', payFailed: 'Płatność nie powiodła się. Spróbuj ponownie', langAuto: 'Automatycznie', boardGifts: 'Prezenty', giftsInfo: '🎁 za każdego robota · +20 za życzenia dla przyjaciela · +100 i 10% prezentów za nowego przyjaciela', greetBtn: 'Życzę!', advTitle: 'Kalendarz adwentowy', advInfo: n => `Codziennie jedno okienko z prezentem. Otwórz wszystkie ${n}, a czapka elfa jest twoja!`, advOpen: n => `Otwórz okienko ${n}`, advDone: 'Dzisiejsze okienko już otwarte. Jutro następne!', advAll: 'Wszystkie okienka otwarte! Czapka elfa jest twoja', advGot: p => `W okienku: ${p}`, advThanks: 'Super!', 'item.hat_star_gold': 'Złota gwiazda', 'itemd.hat_star_gold': '1. miejsce w rankingu prezentów: jedyna w grze', 'item.hat_snow_silver': 'Srebrna śnieżynka', 'itemd.hat_snow_silver': '2.–6. miejsce w rankingu prezentów', 'item.hat_snow_bronze': 'Brązowa śnieżynka', 'itemd.hat_snow_bronze': '7.–20. miejsce w rankingu prezentów', 'item.hat_elf': 'Czapka elfa', 'itemd.hat_elf': 'Wszystkie okienka kalendarza adwentowego', turnOrder: 'Kolejność ruchów · dotknij dwóch bohaterów, by zamienić ich miejscami', evPopLeft: n => (n > 1 ? `Zostało dni: ${n}` : 'Ostatni dzień!'), evPopBody: 'Świąteczne poziomy i czapka czekają! Karta wydarzenia jest zawsze na górze mapy.', evPopLater: 'Później', chPrize: n => `Nagroda: +1 ${n}`, gfx: 'Grafika', 'gfx.auto': 'Auto', 'gfx.high': 'Wysoka', 'gfx.low': 'Oszczędna', 'gfxd.auto': 'Efekty upraszczają się, gdy telefon nie nadąża', 'gfxd.high': 'Pełna ostrość i wszystkie efekty, zawsze', 'gfxd.low': 'Mniejsza ostrość, bez efektów: dla starszych telefonów',
     aria: 'Pawsling. Pociągnij od bohatera do tyłu i puść, żeby wystrzelić go jak z procy.',
     board: 'Ranking', boardNight: 'Nocna zmiana', boardStars: 'Gwiazdki', boardFriends: 'Znajomi', boardFriendsEmpty: 'Tu pojawią się znajomi, których zaprosisz, i osoba, która zaprosiła ciebie. Ścigajcie się o gwiazdki i fale Nocnej zmiany!', boardYou: 'ty', boardEmpty: 'Jeszcze nikogo tu nie ma. Bądź pierwszy!',
     boardLoading: 'Ładowanie…', boardError: 'Nie udało się wczytać rankingu. Sprawdź internet i spróbuj ponownie.',
@@ -2012,7 +2012,7 @@ const I18N = {
     'item.hat_crown': 'Krone', 'itemd.hat_crown': 'Für das ganze Team',
     'item.hat_bow': 'Schleife', 'itemd.hat_bow': 'Für das ganze Team',
     'item.rainbow': 'Regenbogenwolle', 'itemd.rainbow': 'Fäden schimmern wie ein Regenbogen',
-    'hero.spark.name': 'Funke', 'hero.spark.skill': 'jeder Treffer springt als Blitz auf den nächsten Gegner über', 'hero.spark.combo': 'Gewitterwolke', secondWind: 'Zweite Luft', secondWindSub: 'Volle Stärke und alle Helden wieder auf den Beinen', secondWindGo: 'Zweite Luft!', almostWon: p => `So knapp: die Roboter hatten nur noch ${p} %!`, robotsLeft: p => `Die Roboter haben noch ${p} % Stärke`, windFree: n => `gratis${n > 1 ? ` (${n})` : ''}`, payWait: 'Zahlung wird geöffnet…', payFailed: 'Zahlung fehlgeschlagen. Versuch es nochmal', langAuto: 'Automatisch', turnOrder: 'Zugreihenfolge · tippe zwei Helden an, um sie zu tauschen', evPopLeft: n => (n > 1 ? `Noch ${n} Tage` : 'Letzter Tag!'), evPopBody: 'Festliche Level und ein Hut warten! Die Event-Karte ist immer oben auf der Karte.', evPopLater: 'Später', chPrize: n => `Belohnung: +1 ${n}`, gfx: 'Grafik', 'gfx.auto': 'Auto', 'gfx.high': 'Hoch', 'gfx.low': 'Sparsam', 'gfxd.auto': 'Effekte werden einfacher, wenn das Handy nicht mitkommt', 'gfxd.high': 'Volle Schärfe und alle Effekte, immer', 'gfxd.low': 'Weniger Schärfe, keine Effekte: für ältere Handys',
+    'hero.spark.name': 'Funke', 'hero.spark.skill': 'jeder Treffer springt als Blitz auf den nächsten Gegner über', 'hero.spark.combo': 'Gewitterwolke', secondWind: 'Zweite Luft', secondWindSub: 'Volle Stärke und alle Helden wieder auf den Beinen', secondWindGo: 'Zweite Luft!', almostWon: p => `So knapp: die Roboter hatten nur noch ${p} %!`, robotsLeft: p => `Die Roboter haben noch ${p} % Stärke`, windFree: n => `gratis${n > 1 ? ` (${n})` : ''}`, payWait: 'Zahlung wird geöffnet…', payFailed: 'Zahlung fehlgeschlagen. Versuch es nochmal', langAuto: 'Automatisch', boardGifts: 'Geschenke', giftsInfo: '🎁 für jeden Roboter · +20 für einen Gruß an Freunde · +100 und 10% ihrer Geschenke für neue Freunde', greetBtn: 'Gruß!', advTitle: 'Adventskalender', advInfo: n => `Jeden Tag ein Fenster mit Geschenk. Öffne alle ${n}, und die Elfenmütze gehört dir!`, advOpen: n => `Fenster ${n} öffnen`, advDone: 'Das heutige Fenster ist offen. Morgen kommt das nächste!', advAll: 'Alle Fenster sind offen! Die Elfenmütze gehört dir', advGot: p => `Im Fenster: ${p}`, advThanks: 'Super!', 'item.hat_star_gold': 'Goldener Stern', 'itemd.hat_star_gold': 'Platz 1 der Geschenke-Rangliste: einzigartig', 'item.hat_snow_silver': 'Silberne Schneeflocke', 'itemd.hat_snow_silver': 'Platz 2–6 der Geschenke-Rangliste', 'item.hat_snow_bronze': 'Bronzene Schneeflocke', 'itemd.hat_snow_bronze': 'Platz 7–20 der Geschenke-Rangliste', 'item.hat_elf': 'Elfenmütze', 'itemd.hat_elf': 'Alle Fenster des Adventskalenders', turnOrder: 'Zugreihenfolge · tippe zwei Helden an, um sie zu tauschen', evPopLeft: n => (n > 1 ? `Noch ${n} Tage` : 'Letzter Tag!'), evPopBody: 'Festliche Level und ein Hut warten! Die Event-Karte ist immer oben auf der Karte.', evPopLater: 'Später', chPrize: n => `Belohnung: +1 ${n}`, gfx: 'Grafik', 'gfx.auto': 'Auto', 'gfx.high': 'Hoch', 'gfx.low': 'Sparsam', 'gfxd.auto': 'Effekte werden einfacher, wenn das Handy nicht mitkommt', 'gfxd.high': 'Volle Schärfe und alle Effekte, immer', 'gfxd.low': 'Weniger Schärfe, keine Effekte: für ältere Handys',
     aria: 'Pawsling. Zieh vom Helden zurück und lass los, um ihn wie mit einer Schleuder abzufeuern.',
     board: 'Rangliste', boardNight: 'Nachtschicht', boardStars: 'Sterne', boardFriends: 'Freunde', boardFriendsEmpty: 'Hier erscheinen Freunde, die du einlädst, und wer dich eingeladen hat. Messt euch bei Sternen und Wellen der Nachtschicht!', boardYou: 'du', boardEmpty: 'Noch niemand hier. Sei der Erste!',
     boardLoading: 'Wird geladen…', boardError: 'Rangliste konnte nicht geladen werden. Prüfe die Verbindung und versuch es nochmal.',
@@ -2172,7 +2172,7 @@ const I18N = {
     'item.hat_crown': 'Corona', 'itemd.hat_crown': 'Para todo el equipo',
     'item.hat_bow': 'Lazo', 'itemd.hat_bow': 'Para todo el equipo',
     'item.rainbow': 'Hilo arcoíris', 'itemd.rainbow': 'Los hilos brillan como un arcoíris',
-    'hero.spark.name': 'Chispa', 'hero.spark.skill': 'cada golpe salta como un rayo al enemigo más cercano', 'hero.spark.combo': 'Nube de tormenta', secondWind: 'Segundo aliento', secondWindSub: 'Resistencia completa y todos los héroes en pie', secondWindGo: '¡Segundo aliento!', almostWon: p => `¡Casi: a los robots solo les quedaba un ${p}%!`, robotsLeft: p => `A los robots les queda un ${p}% de fuerza`, windFree: n => `gratis${n > 1 ? ` (${n})` : ''}`, payWait: 'Abriendo el pago…', payFailed: 'El pago falló. Inténtalo de nuevo', langAuto: 'Automático', turnOrder: 'Orden de turnos · toca dos héroes para intercambiarlos', evPopLeft: n => (n > 1 ? `Quedan ${n} días` : '¡Último día!'), evPopBody: '¡Te esperan niveles festivos y un sombrero! La tarjeta del evento está siempre arriba del mapa.', evPopLater: 'Más tarde', chPrize: n => `Premio: +1 ${n}`, gfx: 'Gráficos', 'gfx.auto': 'Auto', 'gfx.high': 'Alta', 'gfx.low': 'Ahorro', 'gfxd.auto': 'Los efectos se simplifican si el móvil no da abasto', 'gfxd.high': 'Máxima nitidez y todos los efectos, siempre', 'gfxd.low': 'Menos nitidez y sin efectos: para móviles antiguos',
+    'hero.spark.name': 'Chispa', 'hero.spark.skill': 'cada golpe salta como un rayo al enemigo más cercano', 'hero.spark.combo': 'Nube de tormenta', secondWind: 'Segundo aliento', secondWindSub: 'Resistencia completa y todos los héroes en pie', secondWindGo: '¡Segundo aliento!', almostWon: p => `¡Casi: a los robots solo les quedaba un ${p}%!`, robotsLeft: p => `A los robots les queda un ${p}% de fuerza`, windFree: n => `gratis${n > 1 ? ` (${n})` : ''}`, payWait: 'Abriendo el pago…', payFailed: 'El pago falló. Inténtalo de nuevo', langAuto: 'Automático', boardGifts: 'Regalos', giftsInfo: '🎁 por cada robot · +20 por felicitar a un amigo · +100 y 10% de sus regalos por un amigo nuevo', greetBtn: '¡Felices!', advTitle: 'Calendario de Adviento', advInfo: n => `Cada día una ventana con regalo. Abre las ${n} y el gorro de elfo es tuyo.`, advOpen: n => `Abrir ventana ${n}`, advDone: 'La ventana de hoy ya está abierta. ¡Mañana la siguiente!', advAll: '¡Todas las ventanas abiertas! El gorro de elfo es tuyo', advGot: p => `En la ventana: ${p}`, advThanks: '¡Genial!', 'item.hat_star_gold': 'Estrella dorada', 'itemd.hat_star_gold': '1.er puesto en la clasificación de regalos: única', 'item.hat_snow_silver': 'Copo de plata', 'itemd.hat_snow_silver': 'Puestos 2–6 en la clasificación de regalos', 'item.hat_snow_bronze': 'Copo de bronce', 'itemd.hat_snow_bronze': 'Puestos 7–20 en la clasificación de regalos', 'item.hat_elf': 'Gorro de elfo', 'itemd.hat_elf': 'Todas las ventanas del calendario de Adviento', turnOrder: 'Orden de turnos · toca dos héroes para intercambiarlos', evPopLeft: n => (n > 1 ? `Quedan ${n} días` : '¡Último día!'), evPopBody: '¡Te esperan niveles festivos y un sombrero! La tarjeta del evento está siempre arriba del mapa.', evPopLater: 'Más tarde', chPrize: n => `Premio: +1 ${n}`, gfx: 'Gráficos', 'gfx.auto': 'Auto', 'gfx.high': 'Alta', 'gfx.low': 'Ahorro', 'gfxd.auto': 'Los efectos se simplifican si el móvil no da abasto', 'gfxd.high': 'Máxima nitidez y todos los efectos, siempre', 'gfxd.low': 'Menos nitidez y sin efectos: para móviles antiguos',
     aria: 'Pawsling. Tira hacia atrás desde un héroe y suelta para lanzarlo como con un tirachinas.',
     board: 'Clasificación', boardNight: 'Turno de noche', boardStars: 'Estrellas', boardFriends: 'Amigos', boardFriendsEmpty: 'Aquí aparecerán los amigos que invites y quien te invitó a ti. ¡Competid por estrellas y oleadas del Turno de noche!', boardYou: 'tú', boardEmpty: 'Aún no hay nadie. ¡Sé el primero!',
     boardLoading: 'Cargando…', boardError: 'No se pudo cargar la clasificación. Revisa la conexión e inténtalo de nuevo.',
@@ -6535,6 +6535,18 @@ function drawHat(kind, r) {
     ctx.fillStyle = bg; rr(-r * .12, -r * .23, r * .24, r * .2, r * .03); ctx.fill();
     ctx.fillStyle = '#4a3420'; rr(-r * .065, -r * .18, r * .13, r * .1, r * .02); ctx.fill();
     ctx.fillStyle = '#e8ecf2'; ctx.fillRect(-r * .015, -r * .19, r * .03, r * .12);
+  } else if (kind === 'star_gold' || kind === 'snow_silver' || kind === 'snow_bronze') {
+    // New Year's prizes: a golden star on a band, or a silver / bronze snowflake
+    const col = kind === 'star_gold' ? '#ffd166' : kind === 'snow_silver' ? '#e2e9f0' : '#d98e52';
+    ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = s * .08;
+    if (kind === 'star_gold') { star(0, -s * .25, s * .42, col); }
+    else { for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; ctx.beginPath(); ctx.moveTo(0, -s * .25); ctx.lineTo(Math.cos(a) * s * .4, -s * .25 + Math.sin(a) * s * .4); ctx.stroke(); } }
+    ctx.fillRect(-s * .5, s * .05, s, s * .1);
+  } else if (kind === 'elf') {
+    // an elf hat: a long green cone with a red band and a bell at the tip
+    ctx.fillStyle = '#2fbf71'; ctx.beginPath(); ctx.moveTo(-s * .45, s * .05); ctx.quadraticCurveTo(s * .1, -s * .5, s * .6, -s * .55); ctx.lineTo(s * .45, s * .05); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e5484d'; ctx.fillRect(-s * .5, -s * .02, s, s * .14);
+    ctx.fillStyle = '#ffd166'; circ(s * .62, -s * .55, s * .1);
   } else if (kind === 'wreath_gold' || kind === 'wreath_silver' || kind === 'wreath_bronze') {
     // a harvest wreath: two leafy branches sweep round the head from the back and meet at the front. Bronze is a
     // single row tied with a ribbon, silver adds an inner row and berries, gold is the fullest with berries, a star
@@ -10602,7 +10614,7 @@ function drawTexts() {
     const pop = RM ? 0 : Math.max(0, (t.life - t.max + .14) / .14);
     const fs = Math.round(t.size * (1 + pop * .6));
     ctx.font = `900 ${fs}px ${FD}`;
-    if (t.text.endsWith(' 🎃')) {
+    if (t.text.endsWith(' 🎃') || t.text.endsWith(' 🎁')) {
       // the harvest: '+1' and a little pumpkin that wobbles as it rises
       const txt = t.text.slice(0, -3), tw = ctx.measureText(txt).width, ps = fs * .5, al = ctx.textAlign;
       ctx.textAlign = 'center';
@@ -10611,7 +10623,7 @@ function drawTexts() {
       ctx.fillStyle = t.col; ctx.fillText(txt, x0, t.y);
       ctx.save(); ctx.translate(x0 + tw / 2 + 3 + ps, t.y); ctx.rotate(RM ? 0 : Math.sin(t.life * 14) * .25);
       ctx.fillStyle = '#15122a'; ctx.beginPath(); ctx.ellipse(0, 0, ps * 1.15, ps * .95, 0, 0, TAU); ctx.fill();
-      drawEventIcon('harvest', 0, 0, ps); ctx.restore();
+      drawEventIcon(t.text.endsWith(' 🎁') ? 'gift' : 'harvest', 0, 0, ps); ctx.restore();
       ctx.textAlign = al;
       continue;
     }
@@ -11174,7 +11186,7 @@ function drawBoardRow(r, y) {
       ctx.fillStyle = tg; rr(bx, y + 5, 62, 24, 12); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(bx + 5, y + 7, 52, 7, 4); ctx.fill();
     }
-    ctx.textAlign = 'center'; ctx.fillStyle = done ? '#5ce1c6' : '#2a1406'; fitFont(done ? '✓' : tr('thankBtn'), 54, 12, 900, FD); ctx.fillText(done ? '✓' : tr('thankBtn'), bx + 31, y + h / 2 + 1);
+    ctx.textAlign = 'center'; ctx.fillStyle = done ? '#5ce1c6' : '#2a1406'; fitFont(done ? '✓' : tr(evToken() === 'gift' ? 'greetBtn' : 'thankBtn'), 54, 12, 900, FD); ctx.fillText(done ? '✓' : tr(evToken() === 'gift' ? 'greetBtn' : 'thankBtn'), bx + 31, y + h / 2 + 1);
     if (!done) UI.push({ x: bx, y: y + 2, w: 62, h: 30, cb: () => thankFriend(r.id) });
   }
   const nm = r.name, cw = r.champ ? 24 : 0;
@@ -11186,7 +11198,7 @@ function drawBoardRow(r, y) {
     ctx.font = `900 15px ${FD}`; ctx.fillText(`⏱ ${r.value}`, x + w - 12, y + h / 2 + 1);
   } else if (tab === 'harvest') {
     ctx.font = `900 15px ${FD}`; ctx.fillText(String(r.value), x + w - 32, y + h / 2 + 1);
-    drawEventIcon('harvest', x + w - 17, y + h / 2 + 2, 8);
+    drawEventIcon(evToken(), x + w - 17, y + h / 2 + 2, 8);
   } else if (tab === 'stars' || tab === 'friends') {
     ctx.font = `900 15px ${FD}`; ctx.fillText(String(r.value), x + w - 30, y + h / 2 + 1);
     star(x + w - 16, y + h / 2, 7, '#ffc857');
@@ -11224,7 +11236,7 @@ function drawBoard() {
   iconBtn(12, 13, 'back', () => setScreen('map'));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffc857'; fitFont(tr('board'), W - 120, 30); ctx.fillText(tr('board'), W / 2, 32);
-  const tabs = [['week', 'boardWeek'], ['night', 'boardNight'], ['stars', 'boardStars'], ['friends', 'boardFriends']].concat(harvestKey() ? [['harvest', 'boardHarvest']] : []);
+  const tabs = [['week', 'boardWeek'], ['night', 'boardNight'], ['stars', 'boardStars'], ['friends', 'boardFriends']].concat(harvestKey() ? [['harvest', evToken() === 'gift' ? 'boardGifts' : 'boardHarvest']] : []);
   const tw = (W - 32 - (tabs.length - 1) * 6) / tabs.length;
   // one type size for every tab; a label too long for one line at 12px goes onto two lines
   const fitTab = (t, sz) => { ctx.font = `900 ${sz}px ${FD}`; return ctx.measureText(t).width <= tw - 12; };
@@ -11268,7 +11280,7 @@ function drawBoard() {
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffc857'; fitFont(head, W - 40, 13, 800, FB); ctx.fillText(head, W / 2, 140);
   }
   if (BOARD.tab === 'harvest') {
-    ctx.textAlign = 'center'; ctx.fillStyle = '#e0913a'; fitFont(tr('harvestInfo'), W - 40, 12, 800, FB); ctx.fillText(tr('harvestInfo'), W / 2, 140);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#e0913a'; const hi = tr(evToken() === 'gift' ? 'giftsInfo' : 'harvestInfo'); fitFont(hi, W - 40, 12, 800, FB); ctx.fillText(hi, W / 2, 140);
   }
   if (BOARD.note) { ctx.textAlign = 'center'; ctx.fillStyle = '#5ce1c6'; ctx.font = `800 13px ${FB}`; ctx.fillText(BOARD.note, W / 2, 722); }
   if (BOARD.tab === 'week' && d.endsAt) {
@@ -11953,7 +11965,7 @@ function drawShop() {
 
   // style: every hat on Mochi, and the rainbow yarn
   const looks = ['hat_party', 'hat_crown', 'hat_bow'].concat(EVENTS.filter(e => PROG.hats && PROG.hats[e.hat]).map(e => 'hat_' + e.hat),
-    ['hat_wreath_gold', 'hat_wreath_silver', 'hat_wreath_bronze'].filter(owns), ['rainbow']);
+    ['hat_wreath_gold', 'hat_wreath_silver', 'hat_wreath_bronze', 'hat_star_gold', 'hat_snow_silver', 'hat_snow_bronze', 'hat_elf'].filter(owns), ['rainbow']);
   shopSection(tr('shopLooks'), 484);
   const cols = 3, gw = (W - 32 - (cols - 1) * 10) / cols, rows = Math.ceil(looks.length / cols);
   const gh = Math.min(132, (H - 40 - 496) / rows - 10), mochi = HEROES[0];
@@ -12545,6 +12557,7 @@ async function loadDaily() {
     if (d.challengeDone && d.today) lsSet('pawsling-ch', d.today);
     if (d.items) setInv(d.items);
     applySync(d.sync || {});
+    DAILY.advent = d.advent || null;
     flushClaims();
     if (d.preview && lsGet('pawsling-preview') !== '1' && roomPending()) { lsSet('pawsling-preview', '1'); location.reload(); return; }
     if (d.gifted) DAILY.msg = tr('giftedMsg');
@@ -13410,7 +13423,7 @@ function drawHeroes() {
 const EVENTS = [
   { id: 'halloween', from: '10-15', to: '11-05', ch: 5, hat: 'pumpkin', col: '#ff8a3c', costume: 'pumpkin', bg: '#2a160c' },
   { id: 'thanksgiving', from: '11-20', to: '11-29', ch: 0, hat: 'pilgrim', col: '#e0913a', costume: 'pilgrim', bg: '#2a1a0c', harvest: true },
-  { id: 'newyear', from: '12-15', to: '01-10', ch: 2, hat: 'santa', col: '#e5484d', costume: 'santa', bg: '#0e1a2a' },
+  { id: 'newyear', from: '12-15', to: '01-10', ch: 2, hat: 'santa', col: '#e5484d', costume: 'santa', bg: '#0e1a2a', harvest: true, token: 'gift', advent: true },
 ];
 const EVENT_LEVELS = {
   halloween: [
@@ -13431,33 +13444,49 @@ const EVENT_LEVELS = {
     { par: 14, hpMul: 1.3, atkMul: 1.15, boss: .6, waves: [[['brush', 110, 300], ['split', 225, 180], ['brush', 340, 300]], [['boss', 225, 240], ['mop', 85, 430], ['mop', 365, 430]]] },
   ],
 };
-const THANKS_FROM = Date.UTC(2026, 10, 20);
-// the harvest: pumpkins count while Thanksgiving runs (in the owner's preview under a separate key, so the real board starts clean)
+// an event's current or next run: [start, the day after its last] in UTC
+function evRange(ev, ts = Date.now()) {
+  const y = new Date(ts).getUTCFullYear(), [fm, fd] = ev.from.split('-').map(Number), [tm, td] = ev.to.split('-').map(Number);
+  for (const yy of [y - 1, y, y + 1]) {
+    const a = Date.UTC(yy, fm - 1, fd), b = Date.UTC(yy + (ev.from > ev.to ? 1 : 0), tm - 1, td + 1);
+    if (ts < b) return [a, b];
+  }
+  return [0, 0];
+}
+// the owner previews the next event up to 45 days before it starts
+function previewEvent(ts = Date.now()) {
+  if (lsGet('pawsling-preview') !== '1') return null;
+  let best = null, bestA = Infinity;
+  for (const e of EVENTS) { const [a] = evRange(e, ts); if (a > ts && a - ts < 45 * 864e5 && a < bestA) { best = e; bestA = a; } }
+  return best;
+}
+const evToken = (ev = activeEvent()) => (ev && ev.token === 'gift' ? 'gift' : 'harvest');
+// the harvest: points count while a ranked event runs (in the owner's preview under the event's preview key)
 function harvestKey() {
   const ev = activeEvent();
   if (!ev || !ev.harvest) return null;
-  return evKey(ev) + (Date.now() < THANKS_FROM ? '-preview' : '');
+  return evKey(ev);
 }
 function harvestKill(e) {
   const k = harvestKey();
   if (!k) return;
   if (!PROG.harvest || PROG.harvest.k !== k) PROG.harvest = { k, n: 0 };
   PROG.harvest.n++;
-  ftext(e.x + 14, e.y - e.r - 6, '+1 🎃', '#e0913a', 12);
+  ftext(e.x + 14, e.y - e.r - 6, evToken() === 'gift' ? '+1 🎁' : '+1 🎃', evToken() === 'gift' ? '#e5484d' : '#e0913a', 12);
 }
 const harvestNow = () => { const k = harvestKey(); return k && PROG.harvest && PROG.harvest.k === k ? PROG.harvest.n : 0; };
 function activeEvent(ts = Date.now()) {
   if (DEV && window.__event) return EVENTS.find(e => e.id === window.__event) || null;
-  // the owner previews Thanksgiving before it starts
-  if (lsGet('pawsling-preview') === '1' && ts < THANKS_FROM) return EVENTS.find(e => e.id === 'thanksgiving');
   const md = new Date(ts).toISOString().slice(5, 10);
-  return EVENTS.find(e => (e.from <= e.to ? md >= e.from && md <= e.to : md >= e.from || md <= e.to)) || null;
+  return EVENTS.find(e => (e.from <= e.to ? md >= e.from && md <= e.to : md >= e.from || md <= e.to)) || previewEvent(ts);
 }
 // progress is kept per year, so next year's event starts fresh (its hat stays)
 function evKey(ev, ts = Date.now()) {
-  const d = new Date(ts), md = d.toISOString().slice(5, 10);
-  return `${ev.id}-${ev.from > ev.to && md <= ev.to ? d.getUTCFullYear() - 1 : d.getUTCFullYear()}`;
+  const [a] = evRange(ev, ts);
+  // before the start only the owner's preview gets here: its own key, so the real event starts clean
+  return `${ev.id}-${new Date(a).getUTCFullYear()}` + (ts < a ? '-preview' : '');
 }
+const evPreview = ev => evKey(ev).endsWith('-preview');
 const evDone = ev => Math.min(EVENT_LEVELS[ev.id].length, (PROG.ev && PROG.ev[evKey(ev)]) || 0);
 function startEventLevel(i) {
   const ev = activeEvent();
@@ -13481,7 +13510,7 @@ function eventWin() {
   const st = (PROG.evStars && PROG.evStars[k]) || [];
   st[G.lvl.evIdx] = Math.max(st[G.lvl.evIdx] || 0, G.stars);
   PROG.evStars = { ...(PROG.evStars || {}), [k]: st };
-  if (PROG.ev[k] >= n && !(PROG.hats && PROG.hats[ev.hat])) {
+  if (PROG.ev[k] >= n && !evPreview(ev) && !(PROG.hats && PROG.hats[ev.hat])) {
     PROG.hats = { ...(PROG.hats || {}), [ev.hat]: 1 };
     setHat(ev.hat); G.evHat = true;
   }
@@ -13491,12 +13520,19 @@ function eventWin() {
 // tells the server how far this year's event got, so the news channels can count who has the hat;
 // the progress itself stays here. Once per new level (also catches up wins from before the server counted)
 function reportEvent(ev = activeEvent()) {
-  if (!ev || !serverOn()) return;
+  if (!ev || !serverOn() || evPreview(ev)) return;
   const done = evDone(ev), sent = evKey(ev) + ':' + done;
   if (!done || lsGet('pawsling-evsent') === sent) return;
   api('/event', { id: ev.id, level: done }).then(() => lsSet('pawsling-evsent', sent)).catch(() => {});
 }
 function drawEventIcon(id, x, y, s) {
+  if (id === 'gift') {
+    // a present: a red box, a gold ribbon both ways, a bow on top
+    ctx.fillStyle = '#e5484d'; rr(x - s, y - s * .65, s * 2, s * 1.6, s * .2); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(x - s * .18, y - s * .65, s * .36, s * 1.6); ctx.fillRect(x - s, y - s * .05, s * 2, s * .3);
+    ctx.beginPath(); ctx.ellipse(x - s * .32, y - s * .82, s * .34, s * .2, -.5, 0, TAU); ctx.ellipse(x + s * .32, y - s * .82, s * .34, s * .2, .5, 0, TAU); ctx.fill();
+    return;
+  }
   if (id === 'thanksgiving') {
     s *= 1.2;
     // a pumpkin pie in a tin: a crimped golden crust, a woven lattice over the orange filling, a dollop of cream
@@ -13549,6 +13585,61 @@ function drawEventIcon(id, x, y, s) {
 }
 // ---------- the event reminder: once a day, over the map ----------
 let EVPOP = null;
+// the advent calendar: one window a day while the event runs (the server keeps count and pays), shown over the map
+let ADVPOP = null;
+const adventReady = () => { const ev = activeEvent(), a = DAILY.advent; return !!(ev && ev.advent && a && !a.today && a.n < a.total); };
+function openAdvent() { ADVPOP = { t0: T, busy: false, reward: null, msg: null }; }
+function takeAdvent() {
+  if (!ADVPOP || ADVPOP.busy) return;
+  if (!serverOn()) { ADVPOP.msg = tr('dailyTgOnly'); return; }
+  ADVPOP.busy = true;
+  api('/advent', {}).then(r => {
+    ADVPOP.busy = false;
+    if (r.items) setInv(r.items);
+    DAILY.advent = { n: r.n, total: r.total, today: true };
+    if (r.ok) { ADVPOP.reward = r.reward; Snd.play('zoom'); haptic('success'); BOARD.data.harvest = null; }
+    else ADVPOP.msg = tr('advDone');
+  }).catch(() => { ADVPOP.busy = false; ADVPOP.msg = tr('payFailed'); });
+}
+function adventPrize(g) {
+  const out = [];
+  if (g.heart) out.push(`+${g.heart} ${tr('boostHeart')}`);
+  if (g.meter) out.push(`+${g.meter} ${tr('boostMeter')}`);
+  if (g.wind) out.push(`+${g.wind} ${tr('secondWind')}`);
+  if (g.gifts) out.push(`+${g.gifts} 🎁`);
+  if (g.hat_elf) out.push(tr('item.hat_elf'));
+  return out.join(' · ');
+}
+function drawAdvent() {
+  const a = DAILY.advent || { n: 0, total: 20, today: false }, k = Math.min(1, (T - ADVPOP.t0) / .25);
+  UI = [];
+  ctx.fillStyle = `rgba(8,6,18,${.8 * k})`; ctx.fillRect(0, 0, W, H);
+  const x = 24, y = 150, cw = W - 48, ch = 430;
+  const g = ctx.createLinearGradient(x, y, x, y + ch); g.addColorStop(0, '#2a1020'); g.addColorStop(1, '#15122a');
+  ctx.fillStyle = g; rr(x, y, cw, ch, 22); ctx.fill();
+  ctx.strokeStyle = '#e5484d'; ctx.lineWidth = 3; rr(x, y, cw, ch, 22); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffd166'; fitFont(tr('advTitle'), cw - 40, 26); ctx.fillText(tr('advTitle'), W / 2, y + 36);
+  ctx.fillStyle = '#c9c2e6'; ctx.font = `800 13px ${FB}`;
+  splitLines(tr('advInfo', a.total), cw - 50).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, y + 66 + i * 17));
+  // the windows: five in a row
+  const cols = 5, gw = 56, gh = 46, gx0 = W / 2 - (cols * gw + (cols - 1) * 8) / 2;
+  for (let i = 0; i < a.total; i++) {
+    const cx = gx0 + (i % cols) * (gw + 8), cy = y + 104 + Math.floor(i / cols) * (gh + 8), open = i < a.n, next = i === a.n && !a.today;
+    ctx.fillStyle = open ? '#3a2240' : next ? '#e5484d' : '#231e44'; rr(cx, cy, gw, gh, 10); ctx.fill();
+    ctx.strokeStyle = next ? '#ffd166' : '#4a4278'; ctx.lineWidth = next ? 2.5 : 1.5; rr(cx, cy, gw, gh, 10); ctx.stroke();
+    if (open) { drawEventIcon('gift', cx + gw / 2, cy + gh / 2 + 3, 9); }
+    else { ctx.fillStyle = next ? '#fff' : '#8f88b5'; ctx.font = `900 16px ${FD}`; ctx.fillText(String(i + 1), cx + gw / 2, cy + gh / 2 + 1); }
+  }
+  const by = y + ch - 92, done = ADVPOP.reward ? adventPrize(ADVPOP.reward) : null;
+  ctx.fillStyle = done ? '#5ce1c6' : ADVPOP.msg ? '#ff8fb1' : '#f4efe6';
+  const line = done ? tr('advGot', done) : ADVPOP.msg || (a.n >= a.total ? tr('advAll') : a.today ? tr('advDone') : '');
+  if (line) { fitFont(line, cw - 40, 14, 800, FB); ctx.fillText(line, W / 2, by - 14); }
+  const close = () => { ADVPOP = null; };
+  if (!done && adventReady()) uiBtn(x + 24, by, cw - 48, 50, ADVPOP.busy ? tr('payWait') : tr('advOpen', a.n + 1), takeAdvent, true);
+  else uiBtn(x + 24, by, cw - 48, 50, tr('advThanks'), close, true);
+  uiBtn(x + 60, by + 58, cw - 120, 30, tr('evPopLater'), close, false);
+}
 // days left in an event, counting today (the last day says so)
 function evDaysLeft(ev, ts = Date.now()) {
   const d = new Date(ts), [m, dd] = ev.to.split('-').map(Number);
@@ -13622,7 +13713,7 @@ function drawEventPop() {
     const hv = harvestNow(), hb = BOARD.data && BOARD.data.harvest && BOARD.data.harvest.top, me = hb && hb.find(r => r.me);
     const ht = `${hv}` + (me ? `  ·  #${me.rank}` : '');
     ctx.font = `900 16px ${FD}`; const hw = ctx.measureText(ht).width + 40;
-    drawEventIcon('harvest', cx - hw / 2 + 12, ty + 1, 9);
+    drawEventIcon(evToken(ev), cx - hw / 2 + 12, ty + 1, 9);
     ctx.textAlign = 'left'; ctx.fillStyle = '#ffc857'; ctx.fillText(ht, cx - hw / 2 + 28, ty + 1); ctx.textAlign = 'center';
     ty += 30;
   }
@@ -13654,7 +13745,7 @@ function drawEventCard(ev, y) {
   const evs = (PROG.evStars && PROG.evStars[evKey(ev)]) || [], got = evs.reduce((a, v) => a + (v || 0), 0);
   if (got) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffc857'; ctx.font = `900 13px ${FD}`; ctx.fillText(`${got}/${n * 3}`, W - 92, y + 30); star(W - 82 + 2, y + 30, 7, '#ffc857'); }
   const sy = y - MAP.y;
-  if (sy + 88 > 0 && sy < MAP_VIEW) UI.push({ x: 12, y: sy, w: W - 24, h: 88, cb: () => prepEvent(done >= n ? 0 : done) }); // all done: play it again from the first level
+  if (sy + 88 > 0 && sy < MAP_VIEW) UI.push({ x: 12, y: sy, w: W - 24, h: 88, cb: () => (adventReady() ? openAdvent() : prepEvent(done >= n ? 0 : done)) }); // all done: play it again from the first level
 }
 function drawEventFx(id) {
   if (LOWFX) return;
@@ -14392,7 +14483,11 @@ function draw() {
   else drawMap();
   if (DETAIL && (SCREEN === 'shop' || SCREEN === 'heroes' || SCREEN === 'daily')) drawDetail();
   if (CHEST && SCREEN === 'map') drawChest();
-  if (SCREEN === 'map') { maybeEventPop(); if (EVPOP) drawEventPop(); }
+  if (SCREEN === 'map') {
+    maybeEventPop(); if (EVPOP) drawEventPop();
+    else if (!ADVPOP && !CHEST && adventReady() && lsGet('pawsling-advpop') !== new Date().toDateString()) { lsSet('pawsling-advpop', new Date().toDateString()); openAdvent(); }
+    if (ADVPOP && !EVPOP) drawAdvent();
+  }
 }
 
 // ---------- input ----------
@@ -14407,7 +14502,7 @@ cv.addEventListener('pointerdown', ev => {
   Snd.init(); Snd.resume();
   const p = toGame(ev);
   // on the map, a press becomes either a tap (on release) or a scroll
-  if (SCREEN === 'map' && p.y < MAP_VIEW && !CHEST && !EVPOP) {
+  if (SCREEN === 'map' && p.y < MAP_VIEW && !CHEST && !EVPOP && !ADVPOP) {
     mapDrag = { sy: p.y, y0: MAP.y, ly: p.y, lt: performance.now(), moved: false, p };
     MAP.v = 0;
     try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
