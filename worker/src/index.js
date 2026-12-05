@@ -774,7 +774,8 @@ async function inlineResults(env, from, query) {
   const p = await env.DB.prepare('SELECT night, stars FROM players WHERE id = ?1').bind(uid).first();
   const out = [inviteCard(t, uid, t.invite, `invite-${uid}-${code}`)];
   const ny = seasonAt();
-  if (ny && ny.s.id === 'newyear' && (ny.on || isAdmin(env, from))) out.unshift({ ...inviteCard(t, uid, t.nyInvite, `ny-${uid}-${code}`), title: t.nyCardTitle, description: t.nyCardDesc });
+  if (ny && ny.s.id === 'newyear' && (ny.on || isAdmin(env, from))) out.unshift({ ...inviteCard(t, uid, t.nyInvite, `ny-${uid}-${code}`), title: t.nyCardTitle, description: t.nyCardDesc,
+    photo_url: ART + 'invite-newyear-1280x720.jpg', thumbnail_url: ART + 'invite-newyear-640x360.jpg' });
   if (p && (p.stars || p.night)) out.push({ ...inviteCard(t, uid, t.rec(p.stars, p.night), `record-${uid}-${code}`), title: t.recTitle, description: t.recDesc });
   out.push({ type: 'article', id: `text-${uid}-${code}`, title: t.textTitle, description: `${t.textDesc}\n${hint}`, thumbnail_url: ART + CARD_THUMB,
     input_message_content: { message_text: t.invite }, reply_markup: playKb(t, uid) });
