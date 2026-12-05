@@ -1196,12 +1196,17 @@ function achNeed(kind, n) {
 // bosses in rooms 0..i: one a room, plus the mid-room ones
 const bossCount = i => i + 1 + Object.keys(CH_MID_BOSS).filter(k => Number(k) <= i).length;
 const CH_EVENTS = [{ id: 'halloween', from: '10-15', to: '11-05', room: 5 }, { id: 'thanksgiving', from: '11-20', to: '11-29', room: 0, gated: true },
-  { id: 'newyear', from: '12-15', to: '01-10', room: 2 }];
-// a gated event posts nothing in the channels until the owner's /chan <event> on (a row on-<event>-<year> under chat '*');
+  { id: 'newyear', from: '12-15', to: '01-10', room: 2, gated: true }];
+// a gated event posts nothing in the channels until the owner's /chan <event> on (a row on-<event>-<year> under chat '*',
+// the year the event's run started: New Year's switch from December still counts in January);
 // Thanksgiving also gets a daily harvest board at CH_HARVEST_HOUR and the winners the day after it ends
 const CH_HARVEST_HOUR = 18, CH_HARVEST_TOP = 5;
-const GATED_KINDS = { boosters: 'boosters', thanksgiving: 'thanksgiving', thanksgiving_end: 'thanksgiving', harvest: 'thanksgiving', harvest_result: 'thanksgiving' };
-const gateKey = (id, ts = Date.now()) => `on-${id}-${new Date(ts).getUTCFullYear()}`;
+const GATED_KINDS = { boosters: 'boosters', thanksgiving: 'thanksgiving', thanksgiving_end: 'thanksgiving', harvest: 'thanksgiving', harvest_result: 'thanksgiving',
+  newyear: 'newyear', newyear_end: 'newyear' };
+const gateKey = (id, ts = Date.now()) => {
+  const e = CH_EVENTS.find(x => x.id === id), y = new Date(ts).getUTCFullYear();
+  return `on-${id}-${e && e.from > e.to && utcDay(ts).slice(5) <= e.to ? y - 1 : y}`;
+};
 async function gateOpen(db, kind, ts = Date.now()) {
   const sched = CH_SCHEDULED.find(x => 'sched-' + x.id === kind), id = GATED_KINDS[kind] || (sched && sched.gate);
   return !id || !!await db.prepare("SELECT 1 AS x FROM channel_posts WHERE chat = '*' AND key = ?1").bind(gateKey(id, ts)).first();
@@ -1673,7 +1678,7 @@ async function channelCommand(env, m) {
   await ensureTables(db);
   await ensureBotName(env);
   if (arg[0] && GATED_KINDS[arg[0]] === arg[0]) {
-    // /chan thanksgiving on|off: let the event's posts go out (or stop them)
+    // /chan thanksgiving|newyear|boosters on|off: let the event's posts go out (or stop them)
     const key = gateKey(arg[0]);
     if (arg[1] === 'on') await db.prepare("INSERT OR IGNORE INTO channel_posts (chat, key, at) VALUES ('*', ?1, ?2)").bind(key, Math.floor(Date.now() / 1000)).run();
     else if (arg[1] === 'off') await db.prepare("DELETE FROM channel_posts WHERE chat = '*' AND key = ?1").bind(key).run();
@@ -1740,6 +1745,7 @@ async function channelCommand(env, m) {
       `\nучасників: ${n.ok ? n.result : '?'} · гілки: ${topics.length ? topics.join(', ') : 'ще не створені (/chan group)'}`);
   }
   lines.push(`\n🦃 День подяки: ${await gateOpen(db, 'thanksgiving') ? '✅ пости увімкнені' : '⏸ пости вимкнені (/chan thanksgiving on)'}`);
+  lines.push(`🎄 Новий рік: ${await gateOpen(db, 'newyear') ? '✅ пости увімкнені' : '⏸ пости вимкнені (/chan newyear on)'}`);
   lines.push(`🛡 Броня й Годинник: ${await gateOpen(db, 'boosters') ? '✅ пости увімкнені' : '⏸ пости вимкнені (/chan boosters on)'}`);
   // new players by where they came from
   const day = Math.floor(Date.now() / 1000) - 86400;
@@ -1747,7 +1753,7 @@ async function channelCommand(env, m) {
     GROUP BY src ORDER BY n DESC LIMIT 15`).bind(day, day - 6 * 86400).all();
   lines.push('\nНові гравці за джерелом (доба / 7 днів / усього):');
   lines.push(rows.results.length ? rows.results.map(r => `${r.src}: ${r.d1} / ${r.d7} / ${r.n}`).join('\n') : 'поки нікого');
-  lines.push('\n/chan preview — усі види постів мені\n/chan intro — привітальний пост у канали і закріпити\n/chan post new|group|week|chal|feed|halloween|newyear|halloween_end|newyear_end — опублікувати зараз\n/chan group — створити гілки в групі\n/chan thanksgiving on|off — увімкнути пости Дня подяки\n/chan boosters on|off — пости про Броню й Годинник');
+  lines.push('\n/chan preview — усі види постів мені\n/chan intro — привітальний пост у канали і закріпити\n/chan post new|group|week|chal|feed|halloween|newyear|halloween_end|newyear_end — опублікувати зараз\n/chan group — створити гілки в групі\n/chan thanksgiving on|off — увімкнути пости Дня подяки\n/chan newyear on|off — увімкнути пости Нового року\n/chan boosters on|off — пости про Броню й Годинник');
   return say(lines.join('\n'));
 }
 
