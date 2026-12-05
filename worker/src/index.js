@@ -1023,7 +1023,7 @@ async function sendRaid(env, uid, lang, maxRoom, heistKey = null) {
     ]);
   }
   const r = await tg(env, 'sendPhoto', {
-    chat_id: uid, photo: `https://vitaliivepsha.github.io/pawsling/promo/raid/raid-${room}.jpg`, caption: loot ? t.heist(loot, t.rooms[room]) : t.raid(t.rooms[room]),
+    chat_id: uid, photo: `https://vitaliivepsha.github.io/pawsling/promo/raid/${loot ? 'heist' : 'raid-' + room}.jpg`, caption: loot ? t.heist(loot, t.rooms[room]) : t.raid(t.rooms[room]),
     reply_markup: { inline_keyboard: [[{ text: loot ? t.heistBtn : t.raidBtn, url: `https://t.me/${botName}?startapp=raid_${id}` }]] },
   });
   if (r.ok) await env.DB.prepare('UPDATE notify SET last_raid = ?2 WHERE user_id = ?1').bind(uid, now).run();
