@@ -11107,11 +11107,19 @@ function drawHUD() {
   ctx.fillText(tr('turn', G.turn), W - 100, 24);
   const boss = G.enemies.find(e => e.type === 'boss' && e.alive);
   if (boss) {
-    const bx = 56, bw = W - 112;
+    // the boss bar ends before the help button and leaves room for the star goal: three stars and "≤ N" (or, on hard,
+    // an hourglass and the turns left), so the turn target stays visible on boss waves
+    const goal = !G.lvl.raid && !G.lvl.endless && !G.lvl.chal && G.li !== 0, bx = 56, bw = W - 100 - bx - (goal ? 66 : 0);
     ctx.fillStyle = '#2a2548'; rr(bx, 37, bw, 12, 6); ctx.fill();
     ctx.fillStyle = '#ff4d6d'; rr(bx, 37, Math.max(12, bw * boss.hp / boss.maxHp), 12, 6); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `900 10.5px ${FB}`; ctx.textAlign = 'center';
-    ctx.fillText(`${bossName(boss)} · ${boss.hp}`, W / 2, 44);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; fitFont(`${bossName(boss)} · ${boss.hp}`, bw - 10, 10.5, 900, FB);
+    ctx.fillText(`${bossName(boss)} · ${boss.hp}`, bx + bw / 2, 44);
+    if (goal) {
+      const gx = bx + bw + 8, n = G.hard ? Math.max(0, G.lvl.par - G.turn + 1) : G.lvl.par + (G.parBonus || 0);
+      if (G.hard) boostIcon('hourglass', gx + 7, 43, 7); else for (let q = 0; q < 3; q++) star(gx + 4 + q * 8, 43, 4.5, '#ffd166');
+      ctx.textAlign = 'left'; ctx.font = `800 12px ${FB}`; ctx.fillStyle = '#c9c2e6';
+      ctx.fillText(G.hard ? String(n) : `≤${n}`, gx + (G.hard ? 18 : 30), 44);
+    }
   } else {
     ctx.textAlign = 'left'; ctx.font = `700 11.5px ${FB}`; ctx.fillStyle = G.lvl.raid ? '#ff6b85' : '#8f88b5';
     if (G.lvl.raid) ctx.fillText(`${G.ch.name} · ${tr('raidLeft', mmss(G.lvl.raid.expires - Date.now()))}`, 56, 45); else
@@ -14125,7 +14133,7 @@ function drawAdvent() {
   if (ADVPOP.reward && ADVPOP.openAt == null) ADVPOP.openAt = T;
   UI = [];
   ctx.fillStyle = `rgba(8,6,18,${.82 * k})`; ctx.fillRect(0, 0, W, H);
-  const x = 24, y = 150, cw = W - 48, ch = 430;
+  const x = 24, y = 140, cw = W - 48, ch = 470;
   ctx.save(); ctx.globalAlpha = k;
   ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, cw, ch, 22); ctx.fill();
   const fg = ctx.createLinearGradient(x, y, x, y + ch); fg.addColorStop(0, '#7a3a20'); fg.addColorStop(1, '#4a2212');
@@ -14176,7 +14184,7 @@ function drawAdvent() {
       if (next) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx + gw / 2, cy + gh / 2, 44, '255,209,102', .25 + .12 * Math.sin(tt * 4)); ctx.restore(); }
     }
   }
-  const by = y + ch - 92, done = ADVPOP.reward ? adventPrize(ADVPOP.reward) : null;
+  const by = y + ch - 114, done = ADVPOP.reward ? adventPrize(ADVPOP.reward) : null;
   const line = done ? tr('advGot', done) : ADVPOP.msg || (a.n >= a.total ? tr('advAll') : a.today ? tr('advDone') : '');
   if (line) {
     fitFont(line, cw - 60, 14, 800, FB);
