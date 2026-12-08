@@ -14184,7 +14184,7 @@ function drawAdvent() {
       if (next) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx + gw / 2, cy + gh / 2, 44, '255,209,102', .25 + .12 * Math.sin(tt * 4)); ctx.restore(); }
     }
   }
-  const by = y + ch - 114, done = ADVPOP.reward ? adventPrize(ADVPOP.reward) : null;
+  const by = y + ch - 124, done = ADVPOP.reward ? adventPrize(ADVPOP.reward) : null;
   const line = done ? tr('advGot', done) : ADVPOP.msg || (a.n >= a.total ? tr('advAll') : a.today ? tr('advDone') : '');
   if (line) {
     fitFont(line, cw - 60, 14, 800, FB);
@@ -14195,9 +14195,10 @@ function drawAdvent() {
   }
   ctx.restore();
   const close = () => { ADVPOP = null; };
-  if (!done && adventReady()) uiBtn(x + 24, by, cw - 48, 50, ADVPOP.busy ? tr('payWait') : tr('advOpen', a.n + 1), takeAdvent, true);
-  else uiBtn(x + 24, by, cw - 48, 50, tr('advThanks'), close, true);
-  uiBtn(x + 60, by + 58, cw - 120, 30, tr('evPopLater'), close, false);
+  // two buttons of the same size, one under the other, with a clear gap
+  if (!done && adventReady()) uiBtn(x + 24, by, cw - 48, 44, ADVPOP.busy ? tr('payWait') : tr('advOpen', a.n + 1), takeAdvent, true);
+  else uiBtn(x + 24, by, cw - 48, 44, tr('advThanks'), close, true);
+  uiBtn(x + 24, by + 56, cw - 48, 44, tr('evPopLater'), close, false);
 }
 // days left in an event, counting today (the last day says so)
 function evDaysLeft(ev, ts = Date.now()) {
