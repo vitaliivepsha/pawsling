@@ -38,7 +38,7 @@ if (TG) {
     if (tgv('6.1')) {
       TG.setHeaderColor('#15122a');
       TG.setBackgroundColor('#110e22');
-      TG.BackButton.onClick(() => { if (SCREEN === 'game') goMap(); else if (SCREEN === 'howto') closeHowto(); else if (SCREEN === 'story') storyNext(true); else if (SCREEN === 'guide') closeGuide(); else if (DETAIL) closeDetail(); else if (['lang', 'board', 'shop', 'prep', 'daily', 'heroes'].includes(SCREEN)) setScreen('map'); });
+      TG.BackButton.onClick(() => { if (SCREEN === 'game') togglePause(); else if (SCREEN === 'howto') closeHowto(); else if (SCREEN === 'story') storyNext(true); else if (SCREEN === 'guide') closeGuide(); else if (DETAIL) closeDetail(); else if (['lang', 'board', 'shop', 'prep', 'daily', 'heroes'].includes(SCREEN)) setScreen('map'); });
     }
     if (tgv('7.7')) TG.disableVerticalSwipes();
     TG.onEvent('viewportChanged', resize);
@@ -1483,7 +1483,7 @@ const I18N = {
     vacWon: 'Роботи перемогли', winSub: (t, p) => `${t} ходів · для 3 зірок треба ${p}`, survived: w => `Протрималися: ${w}`,
     allKo: 'Усі герої в нокауті. Спробуй ще раз', waveTry: (a, b) => `Хвиля ${a} з ${b}. Спробуй ще раз`,
     'st.knots': 'Вузлів зав\'язано', 'st.lasers': 'Лазер спіймано', 'st.crits': 'Критів по сенсору', 'st.portals': 'Телепортів',
-    newBestLevel: 'Новий рекорд для цього рівня!', newBestNight: 'Новий рекорд нічної зміни!', again: 'Ще раз', map: 'Карта', next: 'Далі',
+    newBestLevel: 'Новий рекорд для цього рівня!', newBestNight: 'Новий рекорд нічної зміни!', again: 'Ще раз', restart: 'Почати заново', resume: 'Продовжити', paused: 'Пауза', map: 'Карта', next: 'Далі',
     toMap: 'До карти', allDone: 'Квартиру врятовано! Усі рівні пройдено', lang: 'Мова', settings: 'Налаштування',
     'st.0.0': 'Опівночі прокинулася вся техніка в квартирі, від пилососів до блендерів, і вирішила, що тут забагато котячої шерсті.',
     'st.0.1': 'Моя шерсть — моя справа! Команда, до бою!',
@@ -1645,7 +1645,7 @@ const I18N = {
     vacWon: 'The robots won', winSub: (t, p) => `${t} turns · 3 stars need ${p}`, survived: w => `Survived: ${w}`,
     allKo: 'All heroes knocked out. Try again', waveTry: (a, b) => `Wave ${a} of ${b}. Try again`,
     'st.knots': 'Knots tied', 'st.lasers': 'Lasers caught', 'st.crits': 'Sensor crits', 'st.portals': 'Teleports',
-    newBestLevel: 'New record for this level!', newBestNight: 'New Night Shift record!', again: 'Again', map: 'Map', next: 'Next',
+    newBestLevel: 'New record for this level!', newBestNight: 'New Night Shift record!', again: 'Again', restart: 'Start over', resume: 'Resume', paused: 'Paused', map: 'Map', next: 'Next',
     toMap: 'To the map', allDone: 'Home saved! All levels complete', lang: 'Language', settings: 'Settings',
     'st.0.0': 'At midnight every gadget in the flat woke up, from vacuums to blenders, and decided there was far too much cat hair.',
     'st.0.1': 'My fur, my business! Team, let\'s go!',
@@ -1807,7 +1807,7 @@ const I18N = {
     vacWon: 'Roboty wygrały', winSub: (t, p) => `${t} tur · na 3 gwiazdki: ${p}`, survived: w => `Przetrwane: ${w}`,
     allKo: 'Wszyscy bohaterowie znokautowani. Spróbuj jeszcze raz', waveTry: (a, b) => `Fala ${a} z ${b}. Spróbuj jeszcze raz`,
     'st.knots': 'Zawiązane supły', 'st.lasers': 'Złapane lasery', 'st.crits': 'Kryty w czujnik', 'st.portals': 'Teleporty',
-    newBestLevel: 'Nowy rekord tego poziomu!', newBestNight: 'Nowy rekord nocnej zmiany!', again: 'Jeszcze raz', map: 'Mapa', next: 'Dalej',
+    newBestLevel: 'Nowy rekord tego poziomu!', newBestNight: 'Nowy rekord nocnej zmiany!', again: 'Jeszcze raz', restart: 'Zacznij od nowa', resume: 'Wznów', paused: 'Pauza', map: 'Mapa', next: 'Dalej',
     toMap: 'Do mapy', allDone: 'Mieszkanie uratowane! Wszystkie poziomy ukończone', lang: 'Język', settings: 'Ustawienia',
     'st.0.0': 'O północy obudził się cały sprzęt w mieszkaniu, od odkurzaczy po blendery, i uznał, że jest tu za dużo kociej sierści.',
     'st.0.1': 'Moja sierść, moja sprawa! Drużyna, do boju!',
@@ -1969,7 +1969,7 @@ const I18N = {
     vacWon: 'Die Roboter haben gewonnen', winSub: (t, p) => `${t} Züge · 3 Sterne bei ${p}`, survived: w => `Überstanden: ${w}`,
     allKo: 'Alle Helden k.o. Versuch es nochmal', waveTry: (a, b) => `Welle ${a} von ${b}. Versuch es nochmal`,
     'st.knots': 'Geknüpfte Knoten', 'st.lasers': 'Laser gefangen', 'st.crits': 'Sensor-Krits', 'st.portals': 'Teleports',
-    newBestLevel: 'Neuer Rekord für dieses Level!', newBestNight: 'Neuer Nachtschicht-Rekord!', again: 'Nochmal', map: 'Karte', next: 'Weiter',
+    newBestLevel: 'Neuer Rekord für dieses Level!', newBestNight: 'Neuer Nachtschicht-Rekord!', again: 'Nochmal', restart: 'Neu starten', resume: 'Weiter', paused: 'Pause', map: 'Karte', next: 'Weiter',
     toMap: 'Zur Karte', allDone: 'Wohnung gerettet! Alle Level geschafft', lang: 'Sprache', settings: 'Einstellungen',
     'st.0.0': 'Um Mitternacht wachten alle Geräte in der Wohnung auf, vom Sauger bis zum Mixer, und beschlossen, dass es viel zu viele Katzenhaare gibt.',
     'st.0.1': 'Mein Fell, meine Sache! Team, los geht\'s!',
@@ -2131,7 +2131,7 @@ const I18N = {
     vacWon: 'Ganaron los robots', winSub: (t, p) => `${t} turnos · 3 estrellas con ${p}`, survived: w => `Resistido: ${w}`,
     allKo: 'Todos los héroes K.O. Inténtalo de nuevo', waveTry: (a, b) => `Oleada ${a} de ${b}. Inténtalo de nuevo`,
     'st.knots': 'Nudos atados', 'st.lasers': 'Láseres atrapados', 'st.crits': 'Críticos al sensor', 'st.portals': 'Teletransportes',
-    newBestLevel: '¡Nuevo récord en este nivel!', newBestNight: '¡Nuevo récord del turno de noche!', again: 'Otra vez', map: 'Mapa', next: 'Siguiente',
+    newBestLevel: '¡Nuevo récord en este nivel!', newBestNight: '¡Nuevo récord del turno de noche!', again: 'Otra vez', restart: 'Empezar de nuevo', resume: 'Seguir', paused: 'Pausa', map: 'Mapa', next: 'Siguiente',
     toMap: 'Al mapa', allDone: '¡Piso salvado! Todos los niveles completados', lang: 'Idioma', settings: 'Ajustes',
     'st.0.0': 'A medianoche despertaron todos los aparatos del piso, de las aspiradoras a las batidoras, y decidieron que había demasiado pelo de gato.',
     'st.0.1': '¡Mi pelo, mi asunto! ¡Equipo, al ataque!',
@@ -6133,7 +6133,7 @@ const onScreen = c => (c.vy > 0 ? c.y < H + 20 : c.y > -20);
 function update(dt) {
   if (SCREEN === 'map') updateMap(dt);
   if (SCREEN === 'guide') updateScroll(GUIDE, dt, gDrag);
-  if (SCREEN !== 'game' || !G) return;
+  if (SCREEN !== 'game' || !G || G.menu) return;
   const L = G.laser;
   if (L && !L.caught) { L.x = L.bx + Math.cos(T * 1.3) * 12; L.y = L.by + Math.sin(T * 1.7) * 10; }
   if (G.state === 'moving') { if (G.hitstop > 0) G.hitstop -= dt; else stepShot(dt); }
@@ -11116,8 +11116,39 @@ function drawTexts() {
 }
 
 // ---------- drawing: HUD ----------
+// the pause menu behind the back button: go on, start over (say, when three stars are out of reach) or leave
+const canRestart = () => !G.lvl.endless && !(G.lvl.raid && raidLeft() <= 0);
+// Telegram's back button and Escape open the menu, and close it again
+function togglePause() { if (!G) goMap(); else if (G.menu) G.menu = false; else openPause(); }
+function openPause() { if (G.state === 'win' || G.state === 'lose') goMap(); else { G.menu = true; drag = null; } }
+function restartRun() {
+  const l = G.lvl, li = G.li, hard = G.hard;
+  G.menu = false;
+  // like the end screen's "Again": an event level offers its boosters again, a hard level stays hard
+  if (l.event) prepEvent(l.evIdx);
+  else if (l.chal) startWeekChal();
+  else if (l.raid) startRaid();
+  else if (hard) { newRun(li); G.hard = true; setScreen('game'); setupWave(0); }
+  else startLevel(li, true);
+}
+function drawPause() {
+  UI = [];
+  UI.push({ x: 0, y: 0, w: W, h: H, cb: () => {} });
+  ctx.fillStyle = 'rgba(8,6,18,.82)'; ctx.fillRect(0, 0, W, H);
+  const rs = canRestart(), ph = 120 + (rs ? 3 : 2) * 64, py = 400 - ph / 2;
+  const cg = ctx.createLinearGradient(0, py, 0, py + ph);
+  cg.addColorStop(0, G.ch.hud); cg.addColorStop(1, '#15122a');
+  ctx.fillStyle = cg; rr(50, py, W - 100, ph, 24); ctx.fill();
+  ctx.strokeStyle = G.ch.col; ctx.lineWidth = 2.5; rr(50, py, W - 100, ph, 24); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = G.ch.col; fitFont(tr('paused'), W - 140, 28);
+  ctx.fillText(tr('paused'), W / 2, py + 46);
+  let y = py + 86;
+  uiBtn(80, y, W - 160, 52, tr('resume'), () => { G.menu = false; }, true); y += 64;
+  if (rs) { uiBtn(80, y, W - 160, 52, tr('restart'), restartRun, false); y += 64; }
+  uiBtn(80, y, W - 160, 52, tr('toMap'), goMap, false);
+}
 function drawHUD() {
-  iconBtn(12, 13, 'back', goMap);
+  iconBtn(12, 13, 'back', openPause);
   iconBtn(W - 46, 13, 'sound', () => Snd.toggle());
   iconBtn(W - 90, 13, 'help', () => openGuide(0));
   ctx.textBaseline = 'middle';
@@ -15123,6 +15154,7 @@ function drawGameScene() {
   drawBanner();
   drawBossIntro();
   if (G.state === 'foe') drawFoeCard();
+  if (G.menu) drawPause();
 }
 
 function draw() {
@@ -15242,7 +15274,7 @@ cv.addEventListener('wheel', ev => {
 }, { passive: false });
 cv.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && DETAIL) closeDetail();
-  else if (ev.key === 'Escape' && SCREEN === 'game') goMap();
+  else if (ev.key === 'Escape' && SCREEN === 'game') togglePause();
   else if (ev.key === 'Escape' && SCREEN === 'guide') closeGuide();
   if (SCREEN === 'howto' && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); closeHowto(); }
   if (SCREEN === 'game' && G && (ev.key === 'z' || ev.key === 'я') && G.state === 'aim' && G.meter >= 100) G.zoomArmed = !G.zoomArmed;
