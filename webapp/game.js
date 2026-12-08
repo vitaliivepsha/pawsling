@@ -5254,8 +5254,8 @@ function freeSpot(m) {
 }
 function spawnSnack() {
   const p = freeSpot(28);
-  const feast = G.lvl.event && G.lvl.event.id === 'thanksgiving';
-  G.snacks.push({ ...p, kind: feast ? (Math.random() < .5 ? 'pie' : 'corn') : Math.random() < .5 ? 'fish' : 'pizza', ph: Math.random() * 6, taken: false });
+  const feast = G.lvl.event && G.lvl.event.id === 'thanksgiving', ny = G.lvl.event && G.lvl.event.id === 'newyear';
+  G.snacks.push({ ...p, kind: feast ? (Math.random() < .5 ? 'pie' : 'corn') : ny ? (Math.random() < .5 ? 'ginger' : 'cane') : Math.random() < .5 ? 'fish' : 'pizza', ph: Math.random() * 6, taken: false });
 }
 function placeLaser() {
   const p = freeSpot(45);
@@ -5843,7 +5843,7 @@ function stepShot(dt) {
       }
       const bonus = h.kind === 'raccoon' ? 16 : 8;
       addMeter(bonus);
-      burst(sn.x, sn.y, sn.kind === 'fish' ? '#7ec8e3' : '#ffd166', 10, 120);
+      burst(sn.x, sn.y, sn.kind === 'fish' ? '#7ec8e3' : sn.kind === 'cane' ? '#ff6b7a' : sn.kind === 'ginger' ? '#e0a060' : '#ffd166', 10, 120);
       ftext(sn.x, sn.y - 18, tr('plusMischief', bonus), '#ff8fb1', 13);
       Snd.play('snack');
     }
@@ -10815,11 +10815,35 @@ function drawSnack(sn) {
   const t = RM ? 0 : T;
   ctx.save(); ctx.translate(sn.x, sn.y + Math.sin(t * 4 + sn.ph) * 2.5);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  glowAt(0, 0, 22, sn.kind === 'fish' ? '126,200,227' : sn.kind === 'pie' ? '255,150,60' : '255,209,102', .22); ctx.restore();
+  glowAt(0, 0, 22, sn.kind === 'fish' ? '126,200,227' : sn.kind === 'pie' || sn.kind === 'ginger' ? '255,150,60' : sn.kind === 'cane' ? '255,110,130' : '255,209,102', .22); ctx.restore();
   ctx.rotate(Math.sin(t * 2 + sn.ph) * .15);
   if (sn.kind === 'gift') { drawEventIcon('gift', 0, 0, 10); ctx.restore(); return; }
-  if (sn.kind === 'pie' || sn.kind === 'corn') ctx.scale(1.25, 1.25);
-  if (sn.kind === 'pie') {
+  if (sn.kind === 'pie' || sn.kind === 'corn' || sn.kind === 'ginger' || sn.kind === 'cane') ctx.scale(1.25, 1.25);
+  if (sn.kind === 'ginger') {
+    // a gingerbread cat: a round head with ears, stubby arms and legs, white icing squiggles, a smile and two buttons
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(1, 12, 10, 2.5, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#c0763a';
+    ctx.beginPath(); ctx.arc(0, -5, 6.5, 0, TAU); ctx.fill();
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * 6, -8); ctx.lineTo(sd * 6.5, -14); ctx.lineTo(sd * 2, -10); ctx.closePath(); ctx.fill(); }
+    rr(-5, 0, 10, 9, 4); ctx.fill();
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#c0763a'; ctx.lineWidth = 4.2;
+    ctx.beginPath(); ctx.moveTo(-4, 2); ctx.lineTo(-9.5, 5); ctx.moveTo(4, 2); ctx.lineTo(9.5, 5); ctx.moveTo(-3, 8); ctx.lineTo(-5, 12); ctx.moveTo(3, 8); ctx.lineTo(5, 12); ctx.stroke();
+    ctx.strokeStyle = '#fff8ec'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(-10, 3.8); ctx.lineTo(-8.5, 6.2); ctx.moveTo(10, 3.8); ctx.lineTo(8.5, 6.2); ctx.moveTo(-6.2, 11); ctx.lineTo(-3.8, 12.4); ctx.moveTo(6.2, 11); ctx.lineTo(3.8, 12.4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -4.2, 2.6, .3, Math.PI - .3); ctx.stroke();
+    ctx.fillStyle = '#3a1a0a'; circ(-2.4, -6.4, 1); circ(2.4, -6.4, 1);
+    ctx.fillStyle = '#e63946'; circ(0, 3, 1.3); ctx.fillStyle = '#2a9d8f'; circ(0, 6.4, 1.3);
+  } else if (sn.kind === 'cane') {
+    // a candy cane: a white hook striped in red, a glossy highlight and a little green bow
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(1, 12, 8, 2.5, 0, 0, TAU); ctx.fill();
+    ctx.save(); ctx.rotate(.25); ctx.lineCap = 'round';
+    const hook = () => { ctx.beginPath(); ctx.moveTo(2, 12); ctx.lineTo(2, -5); ctx.arc(-3, -5, 5, 0, Math.PI, true); };
+    ctx.strokeStyle = '#f8f8ff'; ctx.lineWidth = 5; hook(); ctx.stroke();
+    ctx.strokeStyle = '#e63946'; ctx.lineWidth = 5; ctx.setLineDash([2.6, 3.4]); hook(); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(1, 10); ctx.lineTo(1, -4); ctx.stroke();
+    ctx.fillStyle = '#2a9d8f'; ctx.beginPath(); ctx.ellipse(-.5, 2, 3, 1.8, -.5, 0, TAU); ctx.ellipse(4.5, 2, 3, 1.8, .5, 0, TAU); ctx.fill(); circ(2, 2, 1.2);
+    ctx.restore();
+  } else if (sn.kind === 'pie') {
     // a slice of pumpkin pie: a golden crimped crust edge, orange filling and a curl of whipped cream
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(1, 9, 12, 3, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = '#9a5a1e'; ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(10, 6); ctx.lineTo(10, 1); ctx.lineTo(-12, 1); ctx.closePath(); ctx.fill();
@@ -14311,6 +14335,13 @@ function drawEventFx(id) {
   if (LOWFX) return;
   const t = RM ? 0 : T;
   if (id === 'newyear') {
+    // the garland's bulbs and the little tree's lights twinkle in turn, the tree's star glows warm
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    NYROOM.bulbs.forEach(([x, y], k) => glowAt(x, y, 13, ['255,80,90', '255,209,102', '80,200,240', '120,220,140'][k % 4], RM || (k + Math.floor(t * 2.5)) % 3 ? .55 : .12));
+    const [tx, tb] = NYROOM.tree;
+    for (let k = 0; k < 7; k++) { const tier = k % 3, y0 = [tb - 16, tb - 38, tb - 58][tier], w0 = [20, 14, 8][tier], bx = tx + ((k * .618) % 1 * 2 - 1) * w0; if (RM || (k + Math.floor(t * 3)) % 3) glowAt(bx, y0, 6, ['255,209,102', '255,80,90', '80,200,240'][k % 3], .9); }
+    glowAt(tx, tb - 80, 22, '255,209,102', .45 + .15 * Math.sin(t * 2)); glowAt(tx, tb - 40, 60, '255,170,90', .12);
+    ctx.restore();
     ctx.fillStyle = 'rgba(255,255,255,.8)';
     for (let k = 0; k < 40; k++) {
       const x = frac(k * .618 + Math.sin(t * .3 + k) * .02) * W, y = TOP + frac(k * .37 + t * .05 * (1 + k % 3 * .3)) * (BOT - TOP);
@@ -14919,9 +14950,72 @@ function drawGame() {
   underlay(G.endKey, drawGameScene);
   UI = []; drawEnd();
 }
+// the New Year event dresses the bedroom up for the holidays: a cached layer of decorations over the room, plus the
+// twinkle in drawEventFx. Only for the event's levels; the bedroom's own levels stay as they are
+const NYROOM = { tree: [38, BOT - 14], bulbs: [] };
+for (let k = 0; k < 16; k++) { const x = 14 + k * 28.2; NYROOM.bulbs.push([x, TOP + 50 + Math.sin(x / 38) * 6 + 7]); }
+let NYDECOR = null;
+function nyDecor() {
+  if (NYDECOR) return NYDECOR;
+  NYDECOR = layer(b => {
+    // the quilt turns festive: red and green squares with little white stars
+    for (let x = 0, i = 0; x < W; x += 30, i++) for (let y = TOP, j = 0; y < TOP + 44; y += 22, j++) {
+      b.fillStyle = (i + j) % 2 ? 'rgba(190,40,55,.55)' : 'rgba(40,130,80,.45)'; b.fillRect(x, y, 30, 22);
+      if ((i + j) % 3 === 0) star(x + 15, y + 11, 4, 'rgba(255,255,255,.55)', null, b);
+    }
+    b.fillStyle = 'rgba(190,40,55,.55)'; for (let x = 0; x < W; x += 15) { b.beginPath(); b.arc(x + 7.5, TOP + 44, 7.5, 0, Math.PI); b.fill(); }
+    // frost creeping in from the side walls
+    for (const sd of [0, 1]) {
+      const fx = sd ? W : 0, fg = b.createLinearGradient(fx, 0, sd ? W - 46 : 46, 0); fg.addColorStop(0, 'rgba(210,235,255,.22)'); fg.addColorStop(1, 'rgba(210,235,255,0)');
+      b.fillStyle = fg; b.fillRect(sd ? W - 46 : 0, TOP + 52, 46, BOT - TOP - 52);
+      b.strokeStyle = 'rgba(225,242,255,.3)'; b.lineWidth = 1.2; b.lineCap = 'round';
+      for (let k = 0; k < 8; k++) {
+        const y0 = TOP + 100 + k * 66, px = sd ? W - 12 - (k % 2) * 14 : 12 + (k % 2) * 14, r0 = 4 + (k % 3) * 1.5;
+        for (let q = 0; q < 3; q++) { const a = q * Math.PI / 3; b.beginPath(); b.moveTo(px - Math.cos(a) * r0, y0 - Math.sin(a) * r0); b.lineTo(px + Math.cos(a) * r0, y0 + Math.sin(a) * r0); b.stroke(); }
+      }
+    }
+    // stockings hung from the foot of the bed
+    for (const [x, c1] of [[76, '#d62f3f'], [W - 76, '#2a9d8f']]) {
+      b.fillStyle = 'rgba(0,0,0,.3)'; b.fillRect(x - 8, TOP + 52, 18, 4);
+      b.fillStyle = c1; b.beginPath(); b.moveTo(x - 8, TOP + 50); b.lineTo(x + 8, TOP + 50); b.lineTo(x + 8, TOP + 72); b.quadraticCurveTo(x + 8, TOP + 82, x - 3, TOP + 82); b.lineTo(x - 12, TOP + 82); b.quadraticCurveTo(x - 18, TOP + 75, x - 8, TOP + 70); b.closePath(); b.fill();
+      b.fillStyle = '#f4f8ff'; rr(x - 10, TOP + 47, 20, 7, 3, b); b.fill();
+      b.fillStyle = 'rgba(255,255,255,.55)'; for (let q = 0; q < 2; q++) b.fillRect(x - 5, TOP + 60 + q * 7, 10, 2);
+    }
+    // the garland's wire along the foot of the bed
+    b.strokeStyle = '#1f5a34'; b.lineWidth = 2.5; b.beginPath(); for (let x = 0; x <= W; x += 6) b.lineTo(x, TOP + 50 + Math.sin(x / 38) * 6); b.stroke();
+    NYROOM.bulbs.forEach(([x, y], k) => { b.fillStyle = '#2a2a2a'; b.fillRect(x - 2, y - 7, 4, 4); b.fillStyle = ['#e63946', '#ffd166', '#4cc9f0', '#7bd389'][k % 4]; b.beginPath(); b.ellipse(x, y, 3.5, 5, 0, 0, TAU); b.fill(); });
+    // a wreath of stars around the rug
+    for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; star(225 + Math.cos(a) * 150, 390 + Math.sin(a) * 170, k % 2 ? 4 : 6, k % 2 ? 'rgba(255,209,102,.35)' : 'rgba(230,57,70,.4)', null, b); }
+    // a little tree in the corner with presents, over the night light
+    const [tx, tb] = NYROOM.tree;
+    b.fillStyle = 'rgba(0,0,0,.35)'; b.beginPath(); b.ellipse(tx + 4, tb + 4, 36, 8, 0, 0, TAU); b.fill();
+    b.fillStyle = '#c0303a'; rr(tx - 12, tb - 12, 24, 12, 3, b); b.fill();
+    for (const [w0, y0, h0] of [[54, tb - 10, 34], [42, tb - 32, 30], [28, tb - 52, 26]]) {
+      const tg = b.createLinearGradient(tx - w0 / 2, 0, tx + w0 / 2, 0); tg.addColorStop(0, '#155a34'); tg.addColorStop(.5, '#2fa060'); tg.addColorStop(1, '#124a2a');
+      b.fillStyle = tg; b.beginPath(); b.moveTo(tx, y0 - h0); b.lineTo(tx + w0 / 2, y0); b.quadraticCurveTo(tx, y0 + 5, tx - w0 / 2, y0); b.closePath(); b.fill();
+      b.fillStyle = 'rgba(255,255,255,.75)'; b.beginPath(); b.moveTo(tx - w0 / 2, y0); b.quadraticCurveTo(tx, y0 + 5, tx + w0 / 2, y0); b.quadraticCurveTo(tx, y0 + 2, tx - w0 / 2, y0); b.fill();
+    }
+    b.strokeStyle = '#ffd166'; b.lineWidth = 1.5; for (const [y0, w0] of [[tb - 20, 20], [tb - 42, 14]]) { b.beginPath(); b.moveTo(tx - w0, y0 - 3); b.quadraticCurveTo(tx, y0 + 4, tx + w0, y0 - 5); b.stroke(); }
+    star(tx, tb - 80, 7, '#ffd166', '#c98a1a', b);
+    for (const [gx, gw, gh, c1, c2] of [[tx + 30, 16, 13, '#e63946', '#ffd166'], [tx + 48, 12, 10, '#4cc9f0', '#f4f8ff'], [tx - 26, 12, 10, '#ffd166', '#e63946']]) {
+      const gy = tb + 2 - gh; b.fillStyle = c1; b.fillRect(gx - gw / 2, gy, gw, gh); b.fillStyle = c2; b.fillRect(gx - 1.5, gy, 3, gh); b.fillRect(gx - gw / 2, gy + gh / 2 - 1.5, gw, 3);
+      b.beginPath(); b.ellipse(gx - 3, gy - 1.5, 3, 2, -.5, 0, TAU); b.ellipse(gx + 3, gy - 1.5, 3, 2, .5, 0, TAU); b.fill();
+    }
+    // a candy cane leaning by the slippers
+    b.save(); b.translate(W - 22, BOT - 60); b.rotate(-.15); b.lineCap = 'round';
+    b.strokeStyle = '#f4f8ff'; b.lineWidth = 6; b.beginPath(); b.moveTo(0, 46); b.lineTo(0, 6); b.arc(-8, 6, 8, 0, Math.PI, true); b.stroke();
+    b.strokeStyle = '#e63946'; b.lineWidth = 6; b.setLineDash([4, 5]); b.beginPath(); b.moveTo(0, 46); b.lineTo(0, 6); b.arc(-8, 6, 8, 0, Math.PI, true); b.stroke(); b.setLineDash([]);
+    b.restore();
+    // a warm tint over the whole room
+    const wg = b.createRadialGradient(W / 2, (TOP + BOT) / 2, 80, W / 2, (TOP + BOT) / 2, 480); wg.addColorStop(0, 'rgba(255,170,90,.05)'); wg.addColorStop(1, 'rgba(255,140,60,.12)');
+    b.fillStyle = wg; b.fillRect(0, TOP, W, BOT - TOP);
+  });
+  return NYDECOR;
+}
 function drawGameScene() {
   const c = G.lvl.ch;
   ctx.drawImage(bg(c), 0, 0, W, H);
+  if (G.lvl.event && G.lvl.event.id === 'newyear') ctx.drawImage(nyDecor(), 0, 0, W, H);
   if (COMIC) comicPaper();
   const sh = RM ? 0 : G.shake;
   ctx.save();
