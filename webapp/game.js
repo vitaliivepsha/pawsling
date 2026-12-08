@@ -5038,6 +5038,8 @@ function iconBtn(x, y, kind, cb) {
   ctx.fillStyle = '#f4efe6'; ctx.strokeStyle = '#f4efe6'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
   if (kind === 'back') {
     ctx.beginPath(); ctx.moveTo(cx + 3, cy - 7); ctx.lineTo(cx - 4, cy); ctx.lineTo(cx + 3, cy + 7); ctx.stroke();
+  } else if (kind === 'close') {
+    ctx.beginPath(); ctx.moveTo(cx - 6, cy - 6); ctx.lineTo(cx + 6, cy + 6); ctx.moveTo(cx + 6, cy - 6); ctx.lineTo(cx - 6, cy + 6); ctx.stroke();
   } else if (kind === 'gear') {
     // eight square teeth round a wheel with a hole
     ctx.fillStyle = '#c9c2e6'; ctx.beginPath();
@@ -11148,7 +11150,7 @@ function drawPause() {
   uiBtn(80, y, W - 160, 52, tr('toMap'), goMap, false);
 }
 function drawHUD() {
-  iconBtn(12, 13, 'back', openPause);
+  iconBtn(12, 13, 'close', openPause);
   iconBtn(W - 46, 13, 'sound', () => Snd.toggle());
   iconBtn(W - 90, 13, 'help', () => openGuide(0));
   ctx.textBaseline = 'middle';
