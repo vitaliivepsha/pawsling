@@ -6576,7 +6576,7 @@ const BOSS_TOP = { 11: 1.66, 12: 1.32, 13: 1.38, 14: 1.36, 15: 1.2, 16: 1.3, 17:
 function drawBossIntro() {
   const I = G.intro;
   if (!I || G.state !== 'bossintro') return;
-  const t = I.t, c = G.lvl.ch, ch = G.ch, e = I.boss;
+  const t = I.t, ch = G.ch, e = I.boss;
   const fadeOut = Math.min(1, (INTRO_LEN - t) / .3), a = Math.min(1, t / .25, fadeOut);
   const ease = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
   ctx.save();
@@ -6622,7 +6622,7 @@ function drawBossIntro() {
     ctx.shadowColor = bc; ctx.shadowBlur = 18;
     ctx.fillStyle = bc; fitFont(bossName(e), W - 50, 32); ctx.fillText(bossName(e), 0, 0);
     ctx.restore();
-    const [title, quote] = tr('bossTitles')[c % tr('bossTitles').length];
+    const [title, quote] = tr('bossTitles')[e.kind == null ? 6 : e.kind];
     ctx.fillStyle = ch.col; fitFont(`«${title}»`, W - 60, 18); ctx.fillText(`«${title}»`, W / 2, 438);
     ctx.fillStyle = '#c9c2e6'; ctx.font = `italic 800 14px ${FB}`; fitFont(`„${quote}“`, W - 60, 14, 'italic 800', FB); ctx.fillText(`„${quote}“`, W / 2, 463);
   }
