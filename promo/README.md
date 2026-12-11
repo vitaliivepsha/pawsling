@@ -28,19 +28,19 @@ Everything needed to list the game in Telegram's app catalog and in other catalo
 **Tagline (EN, ≤ 30):** Slingshot cats vs rebel robots
 **Tagline (UK):** Коти з рогатки проти роботів
 
-**Short description (EN, ≤ 120):** Launch cats & raccoons like a slingshot and save the flat from rebel robots! 150 levels, 28 bosses. Free to play.
+**Short description (EN, ≤ 120):** Launch cats & raccoons like a slingshot and save the flat from rebel robots! 159 levels, 30 bosses. Free to play.
 
-**Short description (UK):** Запускай котів і єнотів, як з рогатки, і рятуй квартиру від збунтованої техніки! 150 рівнів, 28 босів. Безкоштовно.
+**Short description (UK):** Запускай котів і єнотів, як з рогатки, і рятуй квартиру від збунтованої техніки! 159 рівнів, 30 босів. Безкоштовно.
 
 **Description (EN):**
-Pull back, aim and launch your heroes like a slingshot. Bounce off walls, pierce through robots, cross your yarn to tie exploding knots and beat 28 wild robot bosses across 150 levels, from the kitchen to the ice rink.
+Pull back, aim and launch your heroes like a slingshot. Bounce off walls, pierce through robots, cross your yarn to tie exploding knots and beat 30 wild robot bosses across 159 levels, from the kitchen to the snowy yard.
 - 7 heroes with superpowers that level up
 - Night Shift: endless waves and a weekly tournament with prizes
 - Daily bonus, daily challenges and story comics
 - 5 languages: English, Ukrainian, Polish, German, Spanish
 
 **Опис (UK):**
-Тягни, цілься й запускай героїв, як з рогатки. Відбивайся від стін, прошивай роботів наскрізь, перетинай нитки, щоб в'язати вибухові вузли, і перемагай 28 шалених босів у 150 рівнях, від кухні до ковзанки.
+Тягни, цілься й запускай героїв, як з рогатки. Відбивайся від стін, прошивай роботів наскрізь, перетинай нитки, щоб в'язати вибухові вузли, і перемагай 30 шалених босів у 159 рівнях, від кухні до засніженого двору.
 - 7 героїв із суперсилами, які прокачуються
 - «Нічна зміна»: нескінченні хвилі й турнір тижня з призами
 - Щоденний бонус, завдання дня й комікси

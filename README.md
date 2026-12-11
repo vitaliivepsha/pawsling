@@ -12,8 +12,8 @@ worker/             the leaderboard: a Cloudflare Worker with a D1 database
 
 ## Gameplay
 
-- 150 levels in 24 rooms, each room ends with a boss: Kitchen, Living room, Bedroom (4 levels each),
-  Bathroom, Balcony, Attic, Garage, Basement, Roof, Garden, Server room, Stairwell, Warehouse, Factory, Lab, Space station, Polar station, Underwater base, Power plant, Subway (6 levels each), Fun park, Junkyard, Stadium, Ice rink (9 levels each). The map scrolls.
+- 159 levels in 25 rooms, each room ends with a boss: Kitchen, Living room, Bedroom (4 levels each),
+  Bathroom, Balcony, Attic, Garage, Basement, Roof, Garden, Server room, Stairwell, Warehouse, Factory, Lab, Space station, Polar station, Underwater base, Power plant, Subway (6 levels each), Fun park, Junkyard, Stadium, Ice rink, Snowy yard (9 levels each). The map scrolls.
 - The basement mixes every enemy type (toughness ×3.39) and ends with the Web-Spinner: after each
   attack it webs the hero it hit, who skips their next turn unless an ally frees them with a shot.
 - The roof (toughness ×4.06) adds magnets that pull heroes in and bend their shots, and ends with
@@ -87,6 +87,10 @@ worker/             the leaderboard: a Cloudflare Worker with a D1 database
   heroes slide further on the ice; hockey bots send back a hero that hits them from the front and take half the damage;
   resurfacers lay strips of fresh ice that speed up a hero crossing them. Mid-boss on level 146: the Gloss Resurfacer wipes every
   thread and lays two strips. Boss on level 150: The Wall Goalie guards a side with its pad (a quarter of the damage) and moves it after attacking.
+- The snowy yard (room 25, levels 151-159) opened on Friday 11 December 2026 at 09:00 Kyiv, the same way. Nine levels:
+  snowdrifts slow a hero down; snowball bots throw snowballs that grow new drifts. Mid-boss on level 155: the Blizzard Plough
+  piles the snow into a wall of drifts with one gap. Boss on level 159: Morozko the Snowman loses a ball at two thirds and
+  at one third of its toughness, and each ball rolls off as a new snowball bot.
   The last level is always the finale, and the weekly challenge keeps a fixed count of 19 rooms (CHAL_ROOMS).
 - Weekly challenge (from level 12, on the Daily screen's week tab): one level a week, the same for
   everyone, in a room from the balcony on with two modifiers from the newer rooms (blizzard, acid,
