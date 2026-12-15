@@ -2307,7 +2307,8 @@ function mergeProg(a, b) {
   r.evStars = { ...(a.evStars || {}) };
   for (const k in (b.evStars || {})) { const x = r.evStars[k] || [], y = b.evStars[k]; r.evStars[k] = y.map((v, i) => Math.max(v || 0, x[i] || 0)).concat(x.slice(y.length)); }
   const ha = a.harvest, hb = b.harvest;
-  r.harvest = ha && hb ? (ha.k === hb.k ? { k: ha.k, n: Math.max(ha.n, hb.n) } : ha.k.endsWith('-preview') ? hb : ha) : ha || hb;
+  let hcur = null; try { hcur = harvestKey(); } catch (e) {} // at boot the event table may not be ready yet
+  r.harvest = ha && hb ? (ha.k === hb.k ? { k: ha.k, n: Math.max(ha.n, hb.n) } : hb.k === hcur ? hb : ha.k === hcur ? ha : ha.k.endsWith('-preview') ? hb : ha) : ha || hb;
   // the player's settings: the latest change wins, the same way
   const pa = a.prefs || {}, pb = b.prefs || {};
   if (a.prefs || b.prefs) r.prefs = (pb.at || 0) > (pa.at || 0) ? pb : pa.at ? pa : { ...pb, ...pa };
@@ -14276,6 +14277,8 @@ function maybeEventPop() {
   if (evDone(ev) >= EVENT_LEVELS[ev.id].length && !ev.harvest) return;
   lsSet('pawsling-evpop', key);
   EVPOP = { ev, t0: T };
+  // the board counts the bonuses too (advent, greetings, friends, Grabby's sack): fetch it for the count and the place
+  if (ev.harvest && boardAvailable()) boardPost({ board: 'harvest' }).then(d => { BOARD.data.harvest = d; }).catch(() => {});
 }
 function drawEventPop() {
   // the once-a-day event reminder, festive and the same for every event: rays and sparkles in the event's colour, the
@@ -14327,8 +14330,8 @@ function drawEventPop() {
   ctx.fillStyle = '#c9c2e6'; fitFont(tr('evSub', done, n), cw - 40, 13, 800, FB); ctx.fillText(tr('evSub', done, n), cx, dy + 24);
   let ty = y + 296;
   if (ev.harvest) {
-    const hv = harvestNow(), hb = BOARD.data && BOARD.data.harvest && BOARD.data.harvest.top, me = hb && hb.find(r => r.me);
-    const ht = `${hv}` + (me ? `  ·  #${me.rank}` : '');
+    const hb = BOARD.data && BOARD.data.harvest && BOARD.data.harvest.top, me = hb && hb.find(r => r.me);
+    const hv = Math.max(harvestNow(), me ? me.value || 0 : 0), ht = `${hv}` + (me ? `  ·  #${me.rank}` : '');
     ctx.font = `900 16px ${FD}`; const hw = ctx.measureText(ht).width + 40;
     drawEventIcon(evToken(ev), cx - hw / 2 + 12, ty + 1, 9);
     ctx.textAlign = 'left'; ctx.fillStyle = '#ffc857'; ctx.fillText(ht, cx - hw / 2 + 28, ty + 1); ctx.textAlign = 'center';
