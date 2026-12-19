@@ -357,7 +357,11 @@ export default {
       if (!hk || !Number.isInteger(to) || to === user.id) return json({ error: 'bad thanks' }, 400);
       if (!(await friendIds(env.DB, user.id)).includes(to)) return json({ error: 'not a friend' }, 400);
       const r = await env.DB.prepare('INSERT OR IGNORE INTO thanks (ev, from_id, day, to_id) VALUES (?1, ?2, ?3, ?4)').bind(hk, user.id, utcDay(), to).run();
-      if (!r.meta.changes) return json({ ok: false });
+      if (!r.meta.changes) {
+        // someone was thanked today already (maybe on another device): say who, for the tick
+        const was = await env.DB.prepare('SELECT to_id FROM thanks WHERE ev = ?1 AND from_id = ?2 AND day = ?3').bind(hk, user.id, utcDay()).first();
+        return json({ ok: false, to: was ? was.to_id : null });
+      }
       const now = Math.floor(Date.now() / 1000);
       for (const id of [user.id, to]) await env.DB.prepare(`INSERT INTO harvest (ev, user_id, bonus, at) VALUES (?1, ?2, ?3, ?4)
         ON CONFLICT(ev, user_id) DO UPDATE SET bonus = bonus + excluded.bonus`).bind(hk, id, THANKS_BONUS, now).run();
@@ -1130,8 +1134,8 @@ async function friendsBoard(db, id) {
   const rows = await db.prepare(`SELECT id, name, stars, night FROM players WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
   const list = rows.results.sort((a, b) => b.stars - a.stars || b.night - a.night), champ = await champions(db);
   // friends see each other's ids so they can thank each other at Thanksgiving; thanked: already thanked someone today
-  const thanked = !!await db.prepare('SELECT 1 AS x FROM thanks WHERE from_id = ?1 AND day = ?2').bind(id, utcDay()).first();
-  return { board: 'friends', friends: ids.length - 1, thanked, top: list.map((r, i) => ({ rank: i + 1, id: r.id === id ? undefined : r.id, name: r.name, value: r.stars, night: r.night, me: r.id === id, champ: champ.has(r.id) })), me: null };
+  const tr = await db.prepare('SELECT to_id FROM thanks WHERE from_id = ?1 AND day = ?2').bind(id, utcDay()).first(), thanked = !!tr;
+  return { board: 'friends', friends: ids.length - 1, thanked, thankedTo: tr ? tr.to_id : null, top: list.map((r, i) => ({ rank: i + 1, id: r.id === id ? undefined : r.id, name: r.name, value: r.stars, night: r.night, me: r.id === id, champ: champ.has(r.id) })), me: null };
 }
 // players who hold the gold harvest wreath or the golden star get a trophy next to their name
 async function champions(db) {

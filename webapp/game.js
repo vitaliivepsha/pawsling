@@ -1551,7 +1551,7 @@ const I18N = {
     'st.arc15.1': 'Тоді летимо туди. Коти завжди мріяли про космос.',
     'st.end.1': 'А крихти під диваном — це вже традиція.',
     storySkip: 'Пропустити', storyTap: 'торкнись, щоб продовжити',
-    'ev.halloween': 'Хелловін', 'ev.newyear': 'Новий рік', 'ev.thanksgiving': 'День подяки', boardHarvest: 'Урожай', harvestInfo: '🎃 за кожного робота · +20 за подяку другу · +100 і 10% урожаю за нового друга', thankBtn: 'Дякую', thanked: 'Подяку надіслано: вам обом +20 🎃', thankedAlready: 'Сьогодні подяку вже надіслано, завтра знову можна', evSub: (d, n) => `Подія: ${d}/${n} рівнів · нагорода — капелюх`, evLevel: (e, n) => `${e} · ${n}/3`,
+    'ev.halloween': 'Хелловін', 'ev.newyear': 'Новий рік', 'ev.thanksgiving': 'День подяки', boardHarvest: 'Урожай', harvestInfo: '🎃 за кожного робота · +20 за подяку другу · +100 і 10% урожаю за нового друга', thankBtn: 'Дякую', thanked: 'Подяку надіслано: вам обом +20 🎃', greeted: 'Привітання надіслано: вам обом +20 🎁', greetedAlready: 'Сьогодні привітання вже надіслано, завтра знову можна', thankedAlready: 'Сьогодні подяку вже надіслано, завтра знову можна', evSub: (d, n) => `Подія: ${d}/${n} рівнів · нагорода — капелюх`, evLevel: (e, n) => `${e} · ${n}/3`,
     evDone: 'Рівень події пройдено!', evHat: 'Новий капелюх для команди!',
     'item.hat_pumpkin': 'Гарбузовий капелюх', 'itemd.hat_pumpkin': 'Нагорода Хелловіну', 'item.hat_pilgrim': 'Капелюх пілігрима', 'itemd.hat_pilgrim': 'Нагорода Дня подяки', 'item.hat_wreath_gold': 'Золотий вінок урожаю', 'itemd.hat_wreath_gold': '1 місце в рейтингу врожаю: єдиний у грі', 'item.hat_wreath_silver': 'Срібний вінок', 'itemd.hat_wreath_silver': '2–6 місця в рейтингу врожаю', 'item.hat_wreath_bronze': 'Бронзовий вінок', 'itemd.hat_wreath_bronze': '7–20 місця в рейтингу врожаю', 'item.hat_santa': 'Новорічна шапка', 'itemd.hat_santa': 'Нагорода Нового року',
     'hero.rex.name': 'Рекс', 'hero.rex.skill': 'зачеплені друзі отримують +1 серце', 'hero.rex.combo': 'Рятувальна місія',
@@ -1713,7 +1713,7 @@ const I18N = {
     'st.arc15.1': 'Then we fly up there. Cats have always dreamed of space.',
     'st.end.1': 'The crumbs under the couch stay, though. It\'s tradition.',
     storySkip: 'Skip', storyTap: 'tap to continue',
-    'ev.halloween': 'Halloween', 'ev.newyear': 'New Year', 'ev.thanksgiving': 'Thanksgiving', boardHarvest: 'Harvest', harvestInfo: '🎃 for every robot · +20 for thanking a friend · +100 and 10% of their harvest for a new friend', thankBtn: 'Thanks', thanked: 'Thanks sent: +20 🎃 for you both', thankedAlready: 'You already thanked someone today, try again tomorrow', evSub: (d, n) => `Event: ${d}/${n} levels · reward: a hat`, evLevel: (e, n) => `${e} · ${n}/3`,
+    'ev.halloween': 'Halloween', 'ev.newyear': 'New Year', 'ev.thanksgiving': 'Thanksgiving', boardHarvest: 'Harvest', harvestInfo: '🎃 for every robot · +20 for thanking a friend · +100 and 10% of their harvest for a new friend', thankBtn: 'Thanks', thanked: 'Thanks sent: +20 🎃 for you both', greeted: 'Greeting sent: +20 🎁 for you both', greetedAlready: 'You already greeted someone today, try again tomorrow', thankedAlready: 'You already thanked someone today, try again tomorrow', evSub: (d, n) => `Event: ${d}/${n} levels · reward: a hat`, evLevel: (e, n) => `${e} · ${n}/3`,
     evDone: 'Event level complete!', evHat: 'A new hat for the team!',
     'item.hat_pumpkin': 'Pumpkin hat', 'itemd.hat_pumpkin': 'Halloween reward', 'item.hat_pilgrim': 'Pilgrim hat', 'itemd.hat_pilgrim': 'Thanksgiving reward', 'item.hat_wreath_gold': 'Golden harvest wreath', 'itemd.hat_wreath_gold': '1st place on the harvest board: one of a kind', 'item.hat_wreath_silver': 'Silver wreath', 'itemd.hat_wreath_silver': '2nd-6th place on the harvest board', 'item.hat_wreath_bronze': 'Bronze wreath', 'itemd.hat_wreath_bronze': '7th-20th place on the harvest board', 'item.hat_santa': 'Santa hat', 'itemd.hat_santa': 'New Year reward',
     'hero.rex.name': 'Rex', 'hero.rex.skill': 'allies he touches get +1 heart', 'hero.rex.combo': 'Rescue mission',
@@ -1875,7 +1875,7 @@ const I18N = {
     'st.arc15.1': 'To lecimy tam. Koty zawsze marzyły o kosmosie.',
     'st.end.1': 'A okruchy pod kanapą to już tradycja.',
     storySkip: 'Pomiń', storyTap: 'dotknij, aby kontynuować',
-    'ev.halloween': 'Halloween', 'ev.newyear': 'Nowy Rok', 'ev.thanksgiving': 'Święto Dziękczynienia', boardHarvest: 'Plony', harvestInfo: '🎃 za każdego robota · +20 za podziękowanie znajomemu · +100 i 10% plonów nowego znajomego', thankBtn: 'Dzięki', thanked: 'Podziękowanie wysłane: obojgu +20 🎃', thankedAlready: 'Dziś już komuś podziękowano, jutro znowu można', evSub: (d, n) => `Wydarzenie: ${d}/${n} poziomów · nagroda: czapka`, evLevel: (e, n) => `${e} · ${n}/3`,
+    'ev.halloween': 'Halloween', 'ev.newyear': 'Nowy Rok', 'ev.thanksgiving': 'Święto Dziękczynienia', boardHarvest: 'Plony', harvestInfo: '🎃 za każdego robota · +20 za podziękowanie znajomemu · +100 i 10% plonów nowego znajomego', thankBtn: 'Dzięki', thanked: 'Podziękowanie wysłane: obojgu +20 🎃', greeted: 'Życzenia wysłane: obojgu +20 🎁', greetedAlready: 'Dziś życzenia już wysłane, jutro znowu można', thankedAlready: 'Dziś już komuś podziękowano, jutro znowu można', evSub: (d, n) => `Wydarzenie: ${d}/${n} poziomów · nagroda: czapka`, evLevel: (e, n) => `${e} · ${n}/3`,
     evDone: 'Poziom wydarzenia ukończony!', evHat: 'Nowa czapka dla drużyny!',
     'item.hat_pumpkin': 'Dyniowa czapka', 'itemd.hat_pumpkin': 'Nagroda z Halloween', 'item.hat_pilgrim': 'Kapelusz pielgrzyma', 'itemd.hat_pilgrim': 'Nagroda ze Święta Dziękczynienia', 'item.hat_wreath_gold': 'Złoty wieniec plonów', 'itemd.hat_wreath_gold': '1. miejsce w rankingu plonów: jedyny w grze', 'item.hat_wreath_silver': 'Srebrny wieniec', 'itemd.hat_wreath_silver': 'Miejsca 2–6 w rankingu plonów', 'item.hat_wreath_bronze': 'Brązowy wieniec', 'itemd.hat_wreath_bronze': 'Miejsca 7–20 w rankingu plonów', 'item.hat_santa': 'Czapka Mikołaja', 'itemd.hat_santa': 'Nagroda noworoczna',
     'hero.rex.name': 'Reks', 'hero.rex.skill': 'dotknięci przyjaciele dostają +1 serce', 'hero.rex.combo': 'Misja ratunkowa',
@@ -2037,7 +2037,7 @@ const I18N = {
     'st.arc15.1': 'Dann fliegen wir hin. Katzen haben schon immer vom Weltall geträumt.',
     'st.end.1': 'Die Krümel unterm Sofa bleiben aber. Tradition.',
     storySkip: 'Überspringen', storyTap: 'tippen zum Fortfahren',
-    'ev.halloween': 'Halloween', 'ev.newyear': 'Neujahr', 'ev.thanksgiving': 'Erntedankfest', boardHarvest: 'Ernte', harvestInfo: '🎃 für jeden Roboter · +20 fürs Danken · +100 und 10% der Ernte für einen neuen Freund', thankBtn: 'Danke', thanked: 'Dank gesendet: euch beiden +20 🎃', thankedAlready: 'Heute wurde schon gedankt, morgen geht es wieder', evSub: (d, n) => `Event: ${d}/${n} Level · Preis: ein Hut`, evLevel: (e, n) => `${e} · ${n}/3`,
+    'ev.halloween': 'Halloween', 'ev.newyear': 'Neujahr', 'ev.thanksgiving': 'Erntedankfest', boardHarvest: 'Ernte', harvestInfo: '🎃 für jeden Roboter · +20 fürs Danken · +100 und 10% der Ernte für einen neuen Freund', thankBtn: 'Danke', thanked: 'Dank gesendet: euch beiden +20 🎃', greeted: 'Gruß gesendet: euch beiden +20 🎁', greetedAlready: 'Heute wurde schon gegrüßt, morgen geht es wieder', thankedAlready: 'Heute wurde schon gedankt, morgen geht es wieder', evSub: (d, n) => `Event: ${d}/${n} Level · Preis: ein Hut`, evLevel: (e, n) => `${e} · ${n}/3`,
     evDone: 'Event-Level geschafft!', evHat: 'Ein neuer Hut fürs Team!',
     'item.hat_pumpkin': 'Kürbishut', 'itemd.hat_pumpkin': 'Halloween-Preis', 'item.hat_pilgrim': 'Pilgerhut', 'itemd.hat_pilgrim': 'Erntedank-Preis', 'item.hat_wreath_gold': 'Goldener Erntekranz', 'itemd.hat_wreath_gold': 'Platz 1 der Ernte-Rangliste: einmalig im Spiel', 'item.hat_wreath_silver': 'Silberkranz', 'itemd.hat_wreath_silver': 'Plätze 2–6 der Ernte-Rangliste', 'item.hat_wreath_bronze': 'Bronzekranz', 'itemd.hat_wreath_bronze': 'Plätze 7–20 der Ernte-Rangliste', 'item.hat_santa': 'Weihnachtsmütze', 'itemd.hat_santa': 'Neujahrspreis',
     'hero.rex.name': 'Rex', 'hero.rex.skill': 'berührte Freunde bekommen +1 Herz', 'hero.rex.combo': 'Rettungseinsatz',
@@ -2199,7 +2199,7 @@ const I18N = {
     'st.arc15.1': 'Pues volamos allí. Los gatos siempre han soñado con el espacio.',
     'st.end.1': 'Las migas bajo el sofá se quedan. Es tradición.',
     storySkip: 'Saltar', storyTap: 'toca para continuar',
-    'ev.halloween': 'Halloween', 'ev.newyear': 'Año Nuevo', 'ev.thanksgiving': 'Acción de Gracias', boardHarvest: 'Cosecha', harvestInfo: '🎃 por cada robot · +20 por dar las gracias · +100 y 10% de su cosecha por un amigo nuevo', thankBtn: 'Gracias', thanked: 'Gracias enviadas: +20 🎃 para los dos', thankedAlready: 'Hoy ya diste las gracias, mañana se puede otra vez', evSub: (d, n) => `Evento: ${d}/${n} niveles · premio: un sombrero`, evLevel: (e, n) => `${e} · ${n}/3`,
+    'ev.halloween': 'Halloween', 'ev.newyear': 'Año Nuevo', 'ev.thanksgiving': 'Acción de Gracias', boardHarvest: 'Cosecha', harvestInfo: '🎃 por cada robot · +20 por dar las gracias · +100 y 10% de su cosecha por un amigo nuevo', thankBtn: 'Gracias', thanked: 'Gracias enviadas: +20 🎃 para los dos', greeted: 'Felicitación enviada: +20 🎁 para los dos', greetedAlready: 'Hoy ya felicitaste a alguien, mañana se puede otra vez', thankedAlready: 'Hoy ya diste las gracias, mañana se puede otra vez', evSub: (d, n) => `Evento: ${d}/${n} niveles · premio: un sombrero`, evLevel: (e, n) => `${e} · ${n}/3`,
     evDone: '¡Nivel del evento completado!', evHat: '¡Un sombrero nuevo para el equipo!',
     'item.hat_pumpkin': 'Sombrero de calabaza', 'itemd.hat_pumpkin': 'Premio de Halloween', 'item.hat_pilgrim': 'Sombrero de peregrino', 'itemd.hat_pilgrim': 'Premio de Acción de Gracias', 'item.hat_wreath_gold': 'Corona dorada de cosecha', 'itemd.hat_wreath_gold': '1.er puesto en la cosecha: única en el juego', 'item.hat_wreath_silver': 'Corona de plata', 'itemd.hat_wreath_silver': 'Puestos 2–6 en la cosecha', 'item.hat_wreath_bronze': 'Corona de bronce', 'itemd.hat_wreath_bronze': 'Puestos 7–20 en la cosecha', 'item.hat_santa': 'Gorro de Papá Noel', 'itemd.hat_santa': 'Premio de Año Nuevo',
     'hero.rex.name': 'Rex', 'hero.rex.skill': 'los aliados que toca reciben +1 corazón', 'hero.rex.combo': 'Misión de rescate',
@@ -11686,7 +11686,7 @@ async function openBoard(tab) {
   try {
     const d = await boardPost({ board: tab });
     BOARD.data[tab] = d;
-    if (tab === 'friends') BOARD.thanked = !!d.thanked;
+    if (tab === 'friends') { BOARD.thanked = !!d.thanked; BOARD.thankedTo = d.thankedTo || null; }
     if (BOARD.tab === tab) BOARD.status = 'ok';
   } catch (e) { if (BOARD.tab === tab && !BOARD.data[tab]) BOARD.status = 'error'; }
 }
@@ -11709,8 +11709,8 @@ function drawBoardRow(r, y) {
   } else {
     ctx.fillStyle = '#8f88b5'; fitFont(String(r.rank), 38, 13); ctx.fillText(String(r.rank), x + 22, y + h / 2 + 1);
   }
-  // Thanksgiving: a friend can be thanked once a day (+20 pumpkins each)
-  const thank = tab === 'friends' && r.id && !r.me && harvestKey();
+  // a ranked event: one friend a day can be thanked or greeted (+20 each); then only that friend keeps a tick
+  const thank = tab === 'friends' && r.id && !r.me && harvestKey() && (!BOARD.thanked || BOARD.thankedTo === r.id);
   if (thank) {
     const bx = x + w - 196, done = BOARD.thanked;
     if (done) { ctx.fillStyle = '#2a2548'; rr(bx, y + 5, 62, 24, 12); ctx.fill(); ctx.strokeStyle = 'rgba(92,225,198,.5)'; ctx.lineWidth = 1.5; rr(bx, y + 5, 62, 24, 12); ctx.stroke(); }
@@ -11759,8 +11759,12 @@ function trophyIcon(x, y, s) {
 }
 function thankFriend(id) {
   if (!serverOn() || BOARD.thanked) return;
-  BOARD.thanked = true;
-  api('/thanks', { to: id }).then(d => { BOARD.note = tr(d.ok ? 'thanked' : 'thankedAlready'); BOARD.data.harvest = null; }).catch(() => { BOARD.thanked = false; });
+  BOARD.thanked = true; BOARD.thankedTo = id;
+  const gift = evToken() === 'gift';
+  api('/thanks', { to: id }).then(d => {
+    if (!d.ok) BOARD.thankedTo = d.to || null;
+    BOARD.note = tr(gift ? (d.ok ? 'greeted' : 'greetedAlready') : d.ok ? 'thanked' : 'thankedAlready'); BOARD.data.harvest = null;
+  }).catch(() => { BOARD.thanked = false; BOARD.thankedTo = null; });
 }
 function drawBoard() {
   ctx.fillStyle = '#110e22'; ctx.fillRect(0, 0, W, H);
