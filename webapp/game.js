@@ -14178,6 +14178,67 @@ function maybeMissPop() {
   lsSet('pawsling-missed', String(m.id));
   MISSPOP = { m, t0: T };
 }
+// Grabby legging it across a snowy night: the ground runs past under him, with his footprints and the presents that
+// fell out of the sack left behind
+function missHeistScene(x, y, w, h) {
+  const tt = RM ? 0 : T, gy = y + 132, run = tt * 62;
+  const sky = ctx.createLinearGradient(0, y, 0, gy); sky.addColorStop(0, '#101b40'); sky.addColorStop(1, '#3d5488');
+  ctx.fillStyle = sky; ctx.fillRect(x, y, w, h);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x + w - 62, y + 42, 60, '255,243,196', .35); ctx.restore();
+  ctx.fillStyle = '#fff3c4'; circ(x + w - 62, y + 42, 18); ctx.fillStyle = 'rgba(214,190,130,.45)'; circ(x + w - 68, y + 38, 4); circ(x + w - 56, y + 48, 3);
+  for (let q = 0; q < 12; q++) { ctx.fillStyle = `rgba(255,255,255,${.35 + .3 * Math.sin(tt * 2 + q * 1.9)})`; circ(x + 14 + frac(q * .618) * (w - 28), y + 14 + frac(q * .37) * 62, 1 + q % 2 * .4); }
+  // far hills and firs drift by slowly
+  ctx.fillStyle = '#7d93c4'; ctx.beginPath(); ctx.moveTo(x, gy); for (let q = 0; q <= w; q += 12) ctx.lineTo(x + q, gy - 26 - Math.sin((q - run * .15) / 46) * 10); ctx.lineTo(x + w, gy); ctx.closePath(); ctx.fill();
+  for (let q = 0; q < 6; q++) {
+    const span = w + 80, tx = x - 40 + frac(q / 6 + .05 * (q % 2) + run * .35 / span) * span, s = 26 + q % 3 * 8;
+    ctx.fillStyle = '#23406a'; for (let j = 0; j < 3; j++) { const ty = gy + 4 - j * s * .36, tw = s * (.46 - j * .1); ctx.beginPath(); ctx.moveTo(tx, ty - s * .62); ctx.lineTo(tx + tw, ty); ctx.lineTo(tx - tw, ty); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = 'rgba(235,243,255,.85)'; ctx.beginPath(); ctx.moveTo(tx, gy + 4 - s * 1.34); ctx.lineTo(tx + s * .13, gy + 4 - s * 1.04); ctx.lineTo(tx - s * .13, gy + 4 - s * 1.04); ctx.closePath(); ctx.fill();
+  }
+  const sn = ctx.createLinearGradient(0, gy - 6, 0, y + h); sn.addColorStop(0, '#f4f8ff'); sn.addColorStop(1, '#aebfe2');
+  ctx.fillStyle = sn; ctx.fillRect(x, gy, w, h); ctx.beginPath(); ctx.ellipse(x + w * .5, gy + 4, w * .62, 11, 0, 0, TAU); ctx.fill();
+  // what he leaves behind, sliding away to the right: footprints and dropped presents
+  const hx = x + 118, trail = x + w + 30 - hx;
+  for (let q = 0; q < 12; q++) { const u = frac(q / 12 + run / trail); ctx.fillStyle = `rgba(90,115,170,${.55 * (1 - u * .6)})`; ctx.beginPath(); ctx.ellipse(hx + u * trail, gy + 12 + q % 2 * 8, 6, 3, 0, 0, TAU); ctx.fill(); }
+  for (let q = 0; q < 3; q++) {
+    const u = frac(q / 3 + .42 + run / trail), px = hx + 34 + u * trail, up = Math.max(0, 1 - u * 6);
+    ctx.fillStyle = 'rgba(70,90,140,.3)'; ctx.beginPath(); ctx.ellipse(px, gy + 16, 13, 4, 0, 0, TAU); ctx.fill();
+    ctx.save(); ctx.translate(px, gy + 5 - up * 34); ctx.rotate((q - 1) * .3 + up * 1.6); drawEventIcon('gift', 0, 0, 11); ctx.restore();
+  }
+  // the runaway himself: leaning into it, hopping, snow kicked up behind
+  const hop = RM ? .5 : Math.abs(Math.sin(tt * 7));
+  ctx.fillStyle = `rgba(70,90,140,${.4 - hop * .18})`; ctx.beginPath(); ctx.ellipse(hx, gy + 14, 34 - hop * 8, 6, 0, 0, TAU); ctx.fill();
+  for (let q = 0; q < 6; q++) { const u = RM ? q / 6 : frac(tt * 1.7 + q / 6); ctx.fillStyle = `rgba(255,255,255,${.85 * (1 - u)})`; circ(hx + 24 + u * 46, gy + 10 - Math.sin(u * Math.PI) * (8 + q % 3 * 7), 5 - u * 3); }
+  ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  for (let q = 0; q < 3; q++) { const l = 16 + (RM ? 8 : frac(tt * 2.3 + q * .4) * 16); ctx.beginPath(); ctx.moveTo(hx + 88, gy - 58 + q * 18); ctx.lineTo(hx + 88 + l, gy - 58 + q * 18); ctx.stroke(); }
+  ctx.save(); ctx.translate(hx, gy - 24 - hop * 12); ctx.rotate(-.13); drawFoe('thief', 0, 0, 40); ctx.restore();
+  // falling snow, carried along with the ground
+  if (!LOWFX) { ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let q = 0; q < 22; q++) circ(x + frac(q * .618 + tt * .09) * w, y + frac(q * .37 + tt * .13 * (1 + q % 3 * .3)) * h, 1 + q % 3 * .6); }
+}
+// the raid is over: the room with its lights low, the siren gone out, the last robots rolling off through the dust
+function missRaidScene(x, y, w, h, room) {
+  const tt = RM ? 0 : T, gy = y + 128, cx = x + w / 2, ch = CHAPTERS[room] || CHAPTERS[0];
+  ctx.fillStyle = ch.hud; ctx.fillRect(x, y, w, h);
+  const th = roomThumb(CHAPTERS[room] ? room : 0);
+  if (th) ctx.drawImage(th, 0, 60 * th.k, W * th.k, W * h / w * th.k, x, y, w, h);
+  const sh = ctx.createLinearGradient(0, y, 0, y + h); sh.addColorStop(0, 'rgba(60,10,30,.55)'); sh.addColorStop(1, 'rgba(30,12,36,.25)');
+  ctx.fillStyle = sh; ctx.fillRect(x, y, w, h);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, gy - 10, 110, '255,120,90', .14); ctx.restore();
+  // two robots on their way out, a puff of dust behind each
+  for (const [type, sd, r, sp] of [['vac', -1, 24, 5], ['spray', 1, 22, 6]]) {
+    const bx = cx + sd * (112 + (RM ? 0 : Math.sin(tt * .9 + sd) * 8)), by = gy - 6 - (RM ? 0 : Math.abs(Math.sin(tt * sp)) * 3);
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(bx, gy + r * .8, r, 5, 0, 0, TAU); ctx.fill();
+    for (let q = 0; q < 4; q++) { const u = RM ? q / 4 : frac(tt * .9 + q / 4); ctx.fillStyle = `rgba(214,196,214,${.4 * (1 - u)})`; circ(bx - sd * (r + 4 + u * 30), gy + r * .6 - u * 12, 3 + u * 6); }
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(sd * .1); drawFoe(type, 0, 0, r); ctx.restore();
+  }
+  // the siren, switched off: a dull dome, a crack of light across the glass, a wisp of smoke
+  const s = 40, sy = gy - 8;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(cx, sy + s * .6, s, 7, 0, 0, TAU); ctx.fill();
+  const dg = ctx.createLinearGradient(cx - s * .6, 0, cx + s * .6, 0); dg.addColorStop(0, '#8a3a4c'); dg.addColorStop(.4, '#b05a6a'); dg.addColorStop(1, '#5e2433');
+  ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(cx, sy, s * .6, Math.PI, 0); ctx.lineTo(cx + s * .6, sy + s * .2); ctx.lineTo(cx - s * .6, sy + s * .2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, sy, s * .44, Math.PI * 1.15, Math.PI * 1.45); ctx.stroke();
+  ctx.fillStyle = '#3a3462'; rr(cx - s * .8, sy + s * .2, s * 1.6, s * .35, s * .1); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(cx - s * .74, sy + s * .24, s * 1.48, s * .1, 2); ctx.fill();
+  for (let q = 0; q < 5; q++) { const u = RM ? q / 5 : frac(tt * .28 + q / 5); ctx.fillStyle = `rgba(226,214,236,${.34 * Math.sin(u * Math.PI)})`; circ(cx + Math.sin(u * 5 + q) * 7, sy - s * .62 - u * 52, 4 + u * 8); }
+}
 function drawMissPop() {
   const { m } = MISSPOP, room = CHAPTERS[m.room] || CHAPTERS[0], col = m.loot ? '#ffd166' : '#ff6b85';
   const k = RM ? 1 : Math.min(1, (T - MISSPOP.t0) / .35), sc = RM ? 1 : .85 + .15 * easeOutBack(k);
@@ -14185,13 +14246,23 @@ function drawMissPop() {
   ctx.fillStyle = `rgba(8,6,18,${.82 * k})`; ctx.fillRect(0, 0, W, H);
   const x = 34, y = 200, cw = W - 68, ch = 320, cx = W / 2;
   ctx.save(); ctx.globalAlpha = k; ctx.translate(cx, y + ch / 2); ctx.scale(sc, sc); ctx.translate(-cx, -(y + ch / 2));
-  const g = ctx.createLinearGradient(0, y, 0, y + ch); g.addColorStop(0, m.loot ? '#1f4a1a' : '#4a0f1c'); g.addColorStop(1, '#15122a');
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, cw, ch, 24); ctx.fill();
+  const g = ctx.createLinearGradient(0, y, 0, y + ch); g.addColorStop(0, m.loot ? '#1f4a1a' : '#4a0f1c'); g.addColorStop(.6, '#1d1938'); g.addColorStop(1, '#15122a');
   ctx.fillStyle = g; rr(x, y, cw, ch, 24); ctx.fill();
-  ctx.strokeStyle = col; ctx.lineWidth = 2.5; rr(x, y, cw, ch, 24); ctx.stroke();
-  if (m.loot) drawFoe('thief', cx, y + 86, 46); else sirenIcon(cx, y + 92, 40);
+  // the picture fills the top of the card, down to the ribbon
+  ctx.save(); rr(x, y, cw, ch, 24); ctx.clip(); ctx.beginPath(); ctx.rect(x, y, cw, 172); ctx.clip();
+  if (m.loot) missHeistScene(x, y, cw, 172); else missRaidScene(x, y, cw, 172, m.room);
+  ctx.restore();
+  ctx.strokeStyle = col; ctx.lineWidth = 3; rr(x, y, cw, ch, 24); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1.5; rr(x + 5, y + 5, cw - 10, ch - 10, 20); ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const title = tr(m.loot ? 'heistMiss' : 'raidMiss'), body = m.loot ? tr('heistMissBody', m.loot) : tr('raidMissBody', room.name);
-  ctx.fillStyle = col; fitFont(title, cw - 40, 26); ctx.fillText(title, cx, y + 176);
+  // the title on a ribbon, like the event reminder's
+  fitFont(title, cw - 96, 24);
+  const nw = Math.min(cw - 44, ctx.measureText(title).width + 44), ry = y + 172;
+  ctx.fillStyle = m.loot ? '#8a6420' : '#8a2038'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + sd * (nw / 2 - 4), ry - 12); ctx.lineTo(cx + sd * (nw / 2 + 16), ry - 12); ctx.lineTo(cx + sd * (nw / 2 + 8), ry + 4); ctx.lineTo(cx + sd * (nw / 2 + 16), ry + 20); ctx.lineTo(cx + sd * (nw / 2 - 4), ry + 20); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = col; rr(cx - nw / 2, ry - 18, nw, 36, 8); ctx.fill();
+  ctx.fillStyle = '#15122a'; ctx.fillText(title, cx, ry + 1);
   ctx.fillStyle = '#f4efe6'; ctx.font = `800 15px ${FB}`;
   splitLines(body, cw - 48).forEach((ln, q) => ctx.fillText(ln, cx, y + 212 + q * 21));
   ctx.restore();
