@@ -516,6 +516,9 @@ async function daily(env, user, body = {}) {
     .bind(user.id, now, clampTz(body.tz), clampRoom(body.room), String(body.lang || '').slice(0, 5)).run();
   const nrow = await db.prepare('SELECT enabled, lang FROM notify WHERE user_id = ?1').bind(user.id).first();
   const raid = await db.prepare('SELECT r.id, r.room, r.expires, (SELECT loot FROM heist_loot WHERE raid_id = r.id) AS loot FROM raids r WHERE r.user_id = ?1 AND r.done IS NULL AND r.expires > ?2 ORDER BY r.id DESC LIMIT 1').bind(user.id, now).first();
+  // the latest alert of the last two days, when its time ran out: the game tells about it once
+  const last = raid ? null : await db.prepare('SELECT r.id, r.room, r.expires, r.done, (SELECT loot FROM heist_loot WHERE raid_id = r.id) AS loot FROM raids r WHERE r.user_id = ?1 ORDER BY r.id DESC LIMIT 1').bind(user.id).first();
+  const missed = last && !last.done && last.expires > now - 2 * 86400 ? { id: last.id, room: last.room, loot: last.loot || 0 } : null;
   await db.prepare('INSERT OR IGNORE INTO chests (user_id, ready_at) VALUES (?1, ?2)').bind(user.id, now).run();
   const chest = await db.prepare('SELECT ready_at FROM chests WHERE user_id = ?1').bind(user.id).first();
   const today = utcDay(), yesterday = utcDay(Date.now() - DAY);
@@ -566,7 +569,7 @@ async function daily(env, user, body = {}) {
   const arow = ac && ak && ac.s.advent ? await db.prepare('SELECT n, day FROM advent WHERE ev = ?1 AND user_id = ?2').bind(ak, user.id).first() : null;
   const advent = ac && ak && ac.s.advent ? { n: arow ? arow.n : 0, today: !!arow && arow.day === utcDay(), total: ADVENT_GIFTS.length } : null;
   return { advent, claimed, streak, run, bonus, chestAt: chest.ready_at * 1000, reward, gifted, challengeDone: !!row && row.challenge_day === today, invited: inv.n, bot: botName, preview: isAdmin(env, user), sync,
-    notify: !!(nrow && nrow.enabled), raid: raid ? { id: raid.id, room: raid.room, expires: raid.expires * 1000, loot: raid.loot || 0 } : null,
+    notify: !!(nrow && nrow.enabled), raid: raid ? { id: raid.id, room: raid.room, expires: raid.expires * 1000, loot: raid.loot || 0 } : null, missed,
     items: await inventory(db, user.id), today, weekEnds: weekStart() + 7 * DAY, news: newsUrl ? news : null, newsDone };
 }
 // an invited player has won the first room: the inviter's gift, once per invited player
