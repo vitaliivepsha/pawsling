@@ -12184,7 +12184,30 @@ function drawBoard() {
   const msg = t => { ctx.textAlign = 'center'; ctx.fillStyle = '#c9c2e6'; ctx.font = `800 15px ${FB}`; wrap(t, W / 2, 330, W - 90, 22); };
   if (BOARD.status === 'tgOnly') { msg(tr('boardTgOnly')); return; }
   if (!d) {
-    msg(tr(BOARD.status === 'error' ? 'boardError' : 'boardLoading'));
+    const err = BOARD.status === 'error', t = RM ? 0 : T, cy = 240;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, cy, 120, err ? '255,107,129' : '255,200,87', .14); ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(W / 2, cy + 40, 70, 9, 0, 0, TAU); ctx.fill();
+    if (err) {
+      // the cable came out: a sad hero holds the unplugged end, the plug lies apart with a little spark
+      drawHero(HEROES[0], W / 2 - 22, cy + 6, 36, null, { mood: 'sad', look: [.6, .3], hat: false });
+      ctx.strokeStyle = '#8c84b8'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(W / 2 + 10, cy + 26); ctx.bezierCurveTo(W / 2 + 30, cy + 46, W / 2 + 46, cy + 30, W / 2 + 56, cy + 34); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W / 2 + 120, cy + 34); ctx.bezierCurveTo(W / 2 + 104, cy + 44, W / 2 + 92, cy + 30, W / 2 + 80, cy + 34); ctx.stroke();
+      ctx.fillStyle = '#c9c2e6'; rr(W / 2 + 54, cy + 28, 12, 12, 3); ctx.fill();
+      ctx.fillStyle = '#6b6394'; ctx.fillRect(W / 2 + 66, cy + 30, 5, 2.5); ctx.fillRect(W / 2 + 66, cy + 35.5, 5, 2.5);
+      ctx.fillStyle = '#c9c2e6'; rr(W / 2 + 76, cy + 28, 8, 12, 3); ctx.fill();
+      if (frac(t * .8) < .5) { star(W / 2 + 73, cy + 22, 5, '#ffd166'); }
+    } else {
+      // loading: a yarn ball rolls back and forth and a hero follows it with its eyes
+      const bx = W / 2 + Math.sin(t * 2.2) * 70, rot = -Math.cos(t * 2.2) * 2;
+      drawHero(HEROES[0], W / 2, cy - 14 + Math.abs(Math.sin(t * 4.4)) * -4, 34, null, { look: [Math.sin(t * 2.2), .6], hat: false });
+      ctx.save(); ctx.translate(bx, cy + 30); ctx.rotate(rot);
+      ctx.fillStyle = '#ff6b81'; circ(0, 0, 11);
+      ctx.strokeStyle = '#c94a62'; ctx.lineWidth = 1.6; for (const a of [-.6, 0, .6]) { ctx.beginPath(); ctx.ellipse(0, 0, 11, 4.5, a + 1.2, 0, TAU); ctx.stroke(); }
+      ctx.restore();
+      ctx.fillStyle = '#ffc857'; for (let k = 0; k < 3; k++) { ctx.globalAlpha = .35 + .65 * Math.max(0, Math.sin(t * 6 - k * .9)); circ(W / 2 - 14 + k * 14, cy + 66, 4); } ctx.globalAlpha = 1;
+    }
+    msg(tr(err ? 'boardError' : 'boardLoading'));
     if (BOARD.status === 'error') uiBtn(75, 736, W - 150, 46, tr('boardRetry'), () => openBoard(BOARD.tab), false);
     return;
   }
