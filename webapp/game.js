@@ -11489,13 +11489,45 @@ function drawPause() {
   UI = [];
   UI.push({ x: 0, y: 0, w: W, h: H, cb: () => {} });
   ctx.fillStyle = 'rgba(8,6,18,.82)'; ctx.fillRect(0, 0, W, H);
-  const rs = canRestart(), ph = 120 + (rs ? 3 : 2) * 64, py = 400 - ph / 2;
+  const rs = canRestart(), ph = 120 + (rs ? 3 : 2) * 64, py = 400 - ph / 2, t = RM ? 0 : T, rgb = hexRgb(G.ch.col);
+  // the room's colour glows behind the card, a few motes hang still in the air
+  glowAt(W / 2, 400, 260, rgb, .16);
+  for (let k = 0; k < 14; k++) {
+    const mx = 30 + frac(k * .618) * (W - 60), my = py - 90 + frac(k * .41) * (ph + 180);
+    if (mx > 44 && mx < W - 44 && my > py - 10 && my < py + ph + 10) continue;
+    ctx.globalAlpha = .25 + .25 * Math.sin(t * 1.5 + k); star(mx, my, 2 + (k % 3) * 1.4, G.ch.col); ctx.globalAlpha = 1;
+  }
+  // two of the team peek over the top of the card, waiting for the game to go on
+  const peek = (G.heroes || []).slice(0, 2);
+  peek.forEach((h, i) => {
+    const hx = i ? W - 104 : 104, bob = Math.sin(t * 2 + i * 2) * 2;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, py + 4); ctx.clip();
+    drawHero(h, hx, py - 4 + bob, 30, null, { look: [i ? -.5 : .5, .3], hat: false });
+    ctx.restore();
+  });
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
   const cg = ctx.createLinearGradient(0, py, 0, py + ph);
   cg.addColorStop(0, G.ch.hud); cg.addColorStop(1, '#15122a');
-  ctx.fillStyle = cg; rr(50, py, W - 100, ph, 24); ctx.fill();
+  ctx.fillStyle = cg; rr(50, py, W - 100, ph, 24); ctx.fill(); ctx.restore();
+  // a soft sheen on top and a thin inner frame
+  const sh = ctx.createLinearGradient(0, py, 0, py + 70); sh.addColorStop(0, 'rgba(255,255,255,.10)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sh; rr(52, py + 2, W - 104, 70, 22); ctx.fill();
   ctx.strokeStyle = G.ch.col; ctx.lineWidth = 2.5; rr(50, py, W - 100, ph, 24); ctx.stroke();
+  ctx.strokeStyle = `rgba(${rgb},.25)`; ctx.lineWidth = 1; rr(58, py + 8, W - 116, ph - 16, 18); ctx.stroke();
+  // their paws hang over the edge
+  peek.forEach((h, i) => {
+    const hx = i ? W - 104 : 104;
+    ctx.fillStyle = h.fur; ctx.strokeStyle = h.yarn; ctx.lineWidth = 1.5;
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(hx + s * 16, py + 2, 8.5, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  });
+  // the pause badge on the top edge
+  ctx.fillStyle = '#15122a'; circ(W / 2, py, 21); ctx.fillStyle = G.ch.col; circ(W / 2, py, 18);
+  ctx.fillStyle = '#15122a'; rr(W / 2 - 8, py - 8, 5.5, 16, 2); ctx.fill(); rr(W / 2 + 2.5, py - 8, 5.5, 16, 2); ctx.fill();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = G.ch.col; fitFont(tr('paused'), W - 140, 28);
   ctx.fillText(tr('paused'), W / 2, py + 46);
+  // small diamonds either side of the title
+  const tw = Math.min(W - 140, ctx.measureText(tr('paused')).width) / 2 + 16;
+  for (const s of [-1, 1]) { ctx.save(); ctx.translate(W / 2 + s * tw, py + 46); ctx.rotate(Math.PI / 4); ctx.fillStyle = `rgba(${rgb},.7)`; ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore(); }
   let y = py + 86;
   uiBtn(80, y, W - 160, 52, tr('resume'), () => { G.menu = false; }, true); y += 64;
   if (rs) { uiBtn(80, y, W - 160, 52, tr('restart'), restartRun, false); y += 64; }
