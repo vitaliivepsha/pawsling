@@ -4724,12 +4724,14 @@ function roomFestive(b, ch) {
   // a festive living room: damask wallpaper over panelling, a frosty window with curtains onto a snowy night, a brick
   // fireplace with a mantel garland, candles and stockings, a big decorated tree with presents in the corner, a garland
   // of lights along the top, and a warm parquet floor with a round rug
-  const R = seeded(2612), fl = TOP + 214;
-  const wg = b.createLinearGradient(0, TOP, 0, fl); wg.addColorStop(0, '#6a1e26'); wg.addColorStop(1, '#4a141a');
+  const R = seeded(2612), fl = TOP + 214, C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  const paw = (x, y, k, f, q = 0) => { b.save(); b.translate(x, y); b.rotate(q); b.scale(k, k); E(0, 1.6, 4.6, 3.8, f); for (const [dx, dy] of [[-5, -2.6], [-1.8, -5.3], [1.8, -5.3], [5, -2.6]]) C(dx, dy, 1.7, f); b.restore(); };
+  const ears = (x, y, w, h, f) => { b.fillStyle = f; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(x + m * w, y); b.lineTo(x + m * w * .92, y - h); b.lineTo(x + m * w * .22, y); b.closePath(); b.fill(); } };
+  const wg = b.createLinearGradient(0, TOP, 0, fl); wg.addColorStop(0, '#7d2630'); wg.addColorStop(1, '#651d27');
   b.fillStyle = wg; b.fillRect(0, TOP, W, fl - TOP);
   b.fillStyle = 'rgba(255,209,102,.07)';
-  for (let x = 15, k = 0; x < W; x += 34, k++) for (let y = TOP + 20 + (k % 2) * 22; y < fl - 30; y += 44) { b.beginPath(); b.moveTo(x, y - 10); b.quadraticCurveTo(x + 8, y, x, y + 10); b.quadraticCurveTo(x - 8, y, x, y - 10); b.fill(); }
-  b.fillStyle = '#3a1014'; b.fillRect(0, fl - 46, W, 46); b.fillStyle = 'rgba(255,209,102,.25)'; b.fillRect(0, fl - 48, W, 3);
+  for (let x = 15, k = 0; x < W; x += 34, k++) for (let y = TOP + 20 + (k % 2) * 22; y < fl - 30; y += 44) { b.beginPath(); b.moveTo(x, y - 10); b.quadraticCurveTo(x + 8, y, x, y + 10); b.quadraticCurveTo(x - 8, y, x, y - 10); b.fill(); if (k % 2) paw(x, y + 23, .95, 'rgba(255,209,102,.13)'); }
+  b.fillStyle = '#5a2a22'; b.fillRect(0, fl - 46, W, 46); b.fillStyle = 'rgba(255,209,102,.25)'; b.fillRect(0, fl - 48, W, 3);
   b.strokeStyle = 'rgba(0,0,0,.25)'; b.lineWidth = 1.5; for (let x = 10; x < W; x += 56) { b.strokeRect(x, fl - 40, 46, 32); }
   // the window onto a snowy night
   const [wx, wy, ww, wh] = FEST.win;
@@ -4738,6 +4740,7 @@ function roomFestive(b, ch) {
   b.fillStyle = sg; b.fillRect(wx, wy, ww, wh);
   b.fillStyle = 'rgba(240,246,255,.9)'; b.beginPath(); b.moveTo(wx, wy + wh); for (let x = 0; x <= ww; x += 12) b.lineTo(wx + x, wy + wh - 10 - Math.sin(x * .3) * 5); b.lineTo(wx + ww, wy + wh); b.fill();
   b.fillStyle = '#1c2c4a'; for (const [tx, ts] of [[wx + 22, 1], [wx + 62, .8]]) { b.beginPath(); b.moveTo(tx, wy + wh - 50 * ts); b.lineTo(tx + 14 * ts, wy + wh - 10); b.lineTo(tx - 14 * ts, wy + wh - 10); b.closePath(); b.fill(); }
+  { const x = wx + 74, y = wy + wh - 14; C(x, y - 2, 12, '#e4edfa'); C(x, y - 19, 8.6, '#f4f8ff'); ears(x, y - 23, 8.4, 9, '#f4f8ff'); C(x - 3, y - 20, 1.2, '#1c2c4a'); C(x + 3, y - 20, 1.2, '#1c2c4a'); E(x, y - 17, 1.8, 1.2, '#ff8a3c'); b.fillStyle = '#e63946'; rr(x - 8, y - 13, 16, 4, 2, b); b.fill(); b.fillRect(x + 3, y - 11, 4, 9); }
   b.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 14; k++) circ2(b, wx + R() * ww, wy + R() * (wh - 20), .8 + R());
   b.fillStyle = '#5a2a1a'; b.fillRect(wx + ww / 2 - 2, wy, 4, wh); b.fillRect(wx, wy + wh / 2 - 2, ww, 4);
   for (const [cx, cy] of [[wx, wy], [wx + ww, wy], [wx, wy + wh], [wx + ww, wy + wh]]) { const fg = b.createRadialGradient(cx, cy, 0, cx, cy, 18); fg.addColorStop(0, 'rgba(235,245,255,.6)'); fg.addColorStop(1, 'rgba(235,245,255,0)'); b.fillStyle = fg; b.fillRect(cx - 18, cy - 18, 36, 36); }
@@ -4746,7 +4749,7 @@ function roomFestive(b, ch) {
   b.fillStyle = '#ffd166'; b.fillRect(wx - 20, wy - 18, ww + 40, 5);
   // the fireplace
   const [fx, fy] = FEST.fire;
-  b.fillStyle = '#7a3424'; b.fillRect(fx - 90, TOP + 96, 180, fl - TOP - 96);
+  b.fillStyle = '#94452f'; b.fillRect(fx - 90, TOP + 96, 180, fl - TOP - 96); for (let k = 0; k < 40; k++) { b.fillStyle = k % 2 ? 'rgba(255,190,140,.13)' : 'rgba(50,10,5,.16)'; const j = R() * 9 | 0; b.fillRect(fx - 90 + (j % 2) * 14 + (R() * 6 | 0) * 28, TOP + 104 + j * 12, 28, 12); }
   b.strokeStyle = 'rgba(0,0,0,.25)'; b.lineWidth = 1;
   for (let y = TOP + 104, k = 0; y < fl; y += 12, k++) { b.beginPath(); b.moveTo(fx - 90, y); b.lineTo(fx + 90, y); b.stroke(); for (let x = fx - 90 + (k % 2) * 14; x < fx + 90; x += 28) { b.beginPath(); b.moveTo(x, y - 12); b.lineTo(x, y); b.stroke(); } }
   const hg = b.createRadialGradient(fx, fy + 20, 4, fx, fy + 10, 70); hg.addColorStop(0, '#5a1a0a'); hg.addColorStop(1, '#1a0806');
@@ -4756,12 +4759,15 @@ function roomFestive(b, ch) {
   // the mantel garland
   for (let x = fx - 100; x <= fx + 100; x += 7) { b.fillStyle = x % 2 ? '#1f6a3a' : '#2f8a4a'; b.beginPath(); b.ellipse(x, TOP + 92 + Math.sin(x * .2) * 2, 7, 4, R() * 2, 0, TAU); b.fill(); }
   for (let x = fx - 90; x <= fx + 90; x += 30) { b.fillStyle = '#e63946'; circ2(b, x, TOP + 94, 2.5); }
+  // over the mantel: a portrait of the family, a cat asleep between the candles
+  { const y = TOP + 54; b.fillStyle = '#c98a2a'; rr(fx - 34, y - 21, 68, 42, 4, b); b.fill(); b.fillStyle = '#ffe08a'; b.fillRect(fx - 32, y - 19, 64, 1.6); b.fillStyle = '#35506a'; b.fillRect(fx - 29, y - 16, 58, 32); ears(fx, y - 20, 18, 9, '#c98a2a'); b.save(); b.beginPath(); b.rect(fx - 29, y - 16, 58, 32); b.clip(); for (const [x, r, c] of [[-16, 9, '#e9a254'], [16, 9, '#8f98a4'], [0, 7, '#f0e2c8']]) { const yy = y + (r > 8 ? 3 : 7); E(fx + x, yy + 13, r + 2, 9, c); C(fx + x, yy, r, c); ears(fx + x, yy - 4, r, r, c); C(fx + x - 3, yy - 1, 1.2, '#241418'); C(fx + x + 3, yy - 1, 1.2, '#241418'); E(fx + x, yy + 2, 1.4, 1, '#c8606a'); } b.restore(); }
+  { const x = fx + 4, y = TOP + 82; E(x, y, 19, 8.5, '#6e6480'); C(x - 16, y - 2, 7, '#6e6480'); ears(x - 16, y - 5.5, 7, 7.5, '#6e6480'); b.strokeStyle = '#6e6480'; b.lineWidth = 4.6; b.lineCap = 'round'; b.beginPath(); b.moveTo(x + 15, y + 3); b.quadraticCurveTo(x + 31, y + 7, x + 27, y + 19); b.stroke(); b.strokeStyle = '#231c30'; b.lineWidth = 1.1; for (const u of [-19, -13.4]) { b.beginPath(); b.arc(x + u, y - 2, 1.8, .2, Math.PI - .2); b.stroke(); } b.fillStyle = 'rgba(255,255,255,.12)'; b.beginPath(); b.ellipse(x + 2, y - 4, 13, 3, 0, 0, TAU); b.fill(); b.lineCap = 'butt'; }
   // candles on the mantel
   for (const [cx, cy] of FEST.candles) { b.fillStyle = '#f4efe6'; b.fillRect(cx - 4, cy - 2, 8, 12); b.fillStyle = '#ffd166'; b.fillRect(cx - 6, cy + 8, 12, 3); }
   // stockings
   for (const [x, c] of [[fx - 62, '#e63946'], [fx, '#2a9d8f'], [fx + 62, '#e63946']]) {
     b.fillStyle = c; b.beginPath(); b.moveTo(x - 9, TOP + 104); b.lineTo(x + 9, TOP + 104); b.lineTo(x + 9, TOP + 130); b.quadraticCurveTo(x + 9, TOP + 142, x - 4, TOP + 142); b.lineTo(x - 14, TOP + 142); b.quadraticCurveTo(x - 20, TOP + 134, x - 9, TOP + 128); b.closePath(); b.fill();
-    b.fillStyle = '#f4f8ff'; b.fillRect(x - 11, TOP + 102, 22, 7); b.fillStyle = 'rgba(255,255,255,.6)'; for (let q = 0; q < 3; q++) b.fillRect(x - 6, TOP + 114 + q * 6, 12, 2);
+    b.fillStyle = '#f4f8ff'; b.fillRect(x - 11, TOP + 102, 22, 7); b.fillStyle = 'rgba(255,255,255,.6)'; paw(x, TOP + 120, .95, '#f4f8ff');
   }
   // the tree in the corner
   const [tx, tb] = FEST.tree;
@@ -4774,6 +4780,7 @@ function roomFestive(b, ch) {
   b.strokeStyle = '#ffd166'; b.lineWidth = 2; for (const [y0, w0] of [[tb - 30, 44], [tb - 70, 34], [tb - 106, 24]]) { b.beginPath(); b.moveTo(tx - w0, y0 - 4); b.quadraticCurveTo(tx, y0 + 6, tx + w0, y0 - 8); b.stroke(); }
   const baub = ['#e63946', '#4cc9f0', '#ffd166', '#c77dff'];
   for (let k = 0; k < 12; k++) { const tier = k % 4, y0 = [tb - 22, tb - 62, tb - 98, tb - 128][tier], w0 = [42, 32, 22, 12][tier]; const bx = tx + ((k * .618) % 1 * 2 - 1) * w0; b.fillStyle = baub[k % 4]; circ2(b, bx, y0 + (k % 3) * 3, 3.5); b.fillStyle = 'rgba(255,255,255,.6)'; circ2(b, bx - 1, y0 + (k % 3) * 3 - 1, 1); }
+  for (const [x, y, c, d] of [[-24, -27, '#f4f8ff', '#2a3a5a'], [22, -60, '#ffd166', '#6a4410'], [-9, -92, '#ff9f8a', '#5a1a1a'], [31, -21, '#e63946', '#ffe8e0']]) { b.strokeStyle = '#c98a2a'; b.lineWidth = 1; b.beginPath(); b.moveTo(tx + x, tb + y - 11); b.lineTo(tx + x, tb + y - 5); b.stroke(); C(tx + x, tb + y, 6, c); ears(tx + x, tb + y - 3, 5.6, 6, c); C(tx + x - 2, tb + y - .5, .9, d); C(tx + x + 2, tb + y - .5, .9, d); E(tx + x, tb + y + 1.8, 1, .7, d); }
   star(tx, tb - 172, 10, '#ffd166', '#c98a1a', b);
   // presents under the tree
   for (const [gx, gw, gh, c1, c2] of [[tx - 46, 26, 20, '#e63946', '#ffd166'], [tx - 18, 22, 16, '#2a9d8f', '#f4f8ff'], [tx + 14, 28, 22, '#ffd166', '#e63946'], [tx + 40, 18, 14, '#c77dff', '#ffd166']]) {
@@ -4781,16 +4788,25 @@ function roomFestive(b, ch) {
     b.beginPath(); b.ellipse(gx - 4, gy - 2, 4, 2.5, -.5, 0, TAU); b.ellipse(gx + 4, gy - 2, 4, 2.5, .5, 0, TAU); b.fill();
   }
   // the floor: warm parquet, a round rug
-  const pg = b.createLinearGradient(0, fl, 0, BOT); pg.addColorStop(0, '#7a4a2a'); pg.addColorStop(1, '#5a3418');
-  b.fillStyle = pg; b.fillRect(0, fl, W, BOT - fl);
-  b.strokeStyle = 'rgba(0,0,0,.18)'; b.lineWidth = 1;
-  for (let y = fl, k = 0; y < BOT; y += 22, k++) { b.beginPath(); b.moveTo(0, y); b.lineTo(W, y); b.stroke(); for (let x = (k % 2) * 40; x < W; x += 80) { b.beginPath(); b.moveTo(x, y); b.lineTo(x, y + 22); b.stroke(); } }
-  b.fillStyle = 'rgba(255,220,170,.06)'; for (let y = fl + 2; y < BOT; y += 44) b.fillRect(0, y, W, 6);
-  const rg = b.createRadialGradient(225, BOT - 170, 10, 225, BOT - 170, 210); rg.addColorStop(0, 'rgba(200,40,50,.55)'); rg.addColorStop(1, 'rgba(140,20,30,.45)');
-  b.fillStyle = rg; b.beginPath(); b.ellipse(225, BOT - 170, 205, 92, 0, 0, TAU); b.fill();
-  b.strokeStyle = 'rgba(255,209,102,.45)'; b.lineWidth = 4; b.beginPath(); b.ellipse(225, BOT - 170, 190, 82, 0, 0, TAU); b.stroke();
-  b.strokeStyle = 'rgba(255,209,102,.25)'; b.lineWidth = 2; b.beginPath(); b.ellipse(225, BOT - 170, 150, 60, 0, 0, TAU); b.stroke();
-  b.fillStyle = 'rgba(255,209,102,.25)'; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; star(225 + Math.cos(a) * 170, BOT - 170 + Math.sin(a) * 71, 5, 'rgba(255,209,102,.35)', null, b); }
+  const pg = b.createLinearGradient(0, fl, 0, BOT); pg.addColorStop(0, '#a8703f'); pg.addColorStop(.5, '#946036'); pg.addColorStop(1, '#7a4c2a'); b.fillStyle = pg; b.fillRect(0, fl, W, BOT - fl);
+  // herringbone parquet: every block a little different, lit edges, grain
+  b.save(); b.beginPath(); b.rect(0, fl, W, BOT - fl); b.clip(); for (let c = -1; c < 11; c++) for (let y = fl - 50, k = 0; y < BOT + 30; y += 21, k++) { const x = c * 44, d = c % 2 ? -1 : 1, v = R(), dy = d * 13; b.fillStyle = v < .5 ? `rgba(60,25,8,${.05 + v * .3})` : `rgba(255,205,140,${(v - .5) * .24})`; b.beginPath(); b.moveTo(x, y + 13 - dy); b.lineTo(x + 44, y + 13 + dy); b.lineTo(x + 44, y + 34 + dy); b.lineTo(x, y + 34 - dy); b.closePath(); b.fill(); b.strokeStyle = 'rgba(55,24,8,.34)'; b.lineWidth = 1; b.stroke(); b.strokeStyle = 'rgba(255,220,165,.15)'; b.beginPath(); b.moveTo(x + 1, y + 14.4 - dy); b.lineTo(x + 43, y + 14.4 + dy); b.stroke(); b.strokeStyle = 'rgba(70,32,10,.13)'; for (const q of [8, 14]) { b.beginPath(); b.moveTo(x + 5 + v * 8, y + 13 + q - dy * .7); b.lineTo(x + 32 + v * 8, y + 13 + q + dy * .5); b.stroke(); } } b.restore();
+  b.fillStyle = 'rgba(30,8,6,.4)'; b.fillRect(0, fl, W, 4); const fp = b.createRadialGradient(fx, fl, 8, fx, fl + 10, 170); fp.addColorStop(0, 'rgba(255,165,70,.42)'); fp.addColorStop(1, 'rgba(255,165,70,0)'); b.fillStyle = fp; b.fillRect(fx - 170, fl, 340, 180); b.fillStyle = '#6a5a54'; rr(fx - 66, fl - 3, 132, 11, 3, b); b.fill(); b.fillStyle = 'rgba(255,215,170,.35)'; b.fillRect(fx - 64, fl - 2, 128, 2);
+  // a round knitted rug: a cat with antlers and a red nose, a ring of firs, snowflakes and paws; green and blue so the red presents of the game stand out
+  const ry = 442; E(228, ry + 6, 126, 124, 'rgba(40,14,6,.3)'); b.strokeStyle = 'rgba(236,214,180,.6)'; b.lineWidth = 2.4; for (let k = 0; k < 72; k++) { const q = k * TAU / 72; b.beginPath(); b.moveTo(225 + Math.cos(q) * 119, ry + Math.sin(q) * 119); b.lineTo(225 + Math.cos(q + .02) * 128, ry + Math.sin(q + .02) * 128); b.stroke(); } C(225, ry, 121, '#2c5145'); C(225, ry, 112, '#c9a988'); C(225, ry, 108, '#3b6455'); C(225, ry, 80, '#c9a988'); C(225, ry, 76.5, '#3d4d6b');
+  b.save(); b.translate(225, ry); b.lineCap = 'round'; b.lineJoin = 'round'; b.strokeStyle = 'rgba(255,240,215,.07)'; b.lineWidth = 1; for (let r = 5; r < 120; r += 5) { b.beginPath(); b.arc(0, 0, r, 0, TAU); b.stroke(); }
+  for (let k = 0; k < 18; k++) { b.save(); b.rotate(k * TAU / 18); b.translate(0, -94); if (k % 3 === 0) { b.fillStyle = 'rgba(150,185,140,.6)'; for (const [y, w] of [[-3, 6], [3, 8], [9, 10]]) { b.beginPath(); b.moveTo(0, y - 8); b.lineTo(w, y); b.lineTo(-w, y); b.closePath(); b.fill(); } } else if (k % 3 === 1) paw(0, 1, 1.25, 'rgba(240,215,180,.55)'); else { b.strokeStyle = 'rgba(240,225,205,.55)'; b.lineWidth = 1.8; for (let q = 0; q < 3; q++) { b.rotate(Math.PI / 3); b.beginPath(); b.moveTo(0, -8); b.lineTo(0, 8); b.stroke(); } } b.restore(); }
+  const cr = '#b3987a', ink = 'rgba(52,30,22,.8)'; b.strokeStyle = '#8a6a48'; b.lineWidth = 6; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(m * 13, -28); b.quadraticCurveTo(m * 16, -46, m * 34, -58); b.moveTo(m * 17, -42); b.lineTo(m * 9, -57); b.moveTo(m * 25, -52); b.lineTo(m * 42, -44); b.stroke(); }
+  b.fillStyle = cr; b.beginPath(); b.moveTo(-42, 10); b.lineTo(-45, -36); b.lineTo(-22, -24); b.quadraticCurveTo(0, -30, 22, -24); b.lineTo(45, -36); b.lineTo(42, 10); b.quadraticCurveTo(38, 42, 0, 44); b.quadraticCurveTo(-38, 42, -42, 10); b.closePath(); b.fill(); for (const m of [-1, 1]) { b.fillStyle = '#9c6a5c'; b.beginPath(); b.moveTo(m * 39, -14); b.lineTo(m * 40, -28); b.lineTo(m * 28, -20); b.closePath(); b.fill(); E(m * 17, 3, 4.4, 6.2, ink); E(m * 28, 15, 6, 3.6, 'rgba(180,90,80,.4)'); b.strokeStyle = ink; b.lineWidth = 2; b.beginPath(); b.arc(m * 4.6, 23, 4.6, .3, Math.PI - .3); b.stroke(); for (const d of [-1, 1]) { b.beginPath(); b.moveTo(m * 26, 21 + d * 3); b.lineTo(m * 42, 19 + d * 6); b.stroke(); } } C(0, 15, 6, '#a83a3c'); C(-1.8, 13, 1.7, 'rgba(255,230,220,.6)'); b.fillStyle = '#8c3338'; rr(-29, 40, 58, 10, 5, b); b.fill(); C(0, 51, 6, '#c09a4c'); b.fillStyle = ink; b.fillRect(-3.4, 52, 6.8, 1.6); b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 14px ${FD}`; b.fillStyle = 'rgba(235,215,180,.65)'; b.fillText('26', 0, 66); b.restore();
+  // specks of glitter and pine needles, floury paw prints from the kitchen
+  for (let k = 0; k < 70; k++) { const x = R() * W, y = fl + 14 + R() * (BOT - fl - 20); if (Math.hypot(x - 225, y - ry) < 130) continue; b.fillStyle = ['rgba(255,220,130,.5)', 'rgba(60,100,55,.5)', 'rgba(255,245,235,.4)'][k % 3]; b.save(); b.translate(x, y); b.rotate(R() * 3); b.fillRect(-2, -.6, k % 3 === 1 ? 6 : 1.8, k % 3 === 1 ? 1 : 1.8); b.restore(); }
+  for (let k = 0; k < 8; k++) paw(434 - k * 11 - (k % 2) * 8, 548 + k * 7 - (k % 2) * 8, 1.05, `rgba(255,240,220,${.42 - k * .03})`, -2.1);
+  // bottom corners: an armchair with a plaid, a small table with milk and gingerbread for the guest
+  b.save(); b.translate(34, BOT - 38); E(2, 33, 35, 6, 'rgba(35,12,5,.45)'); b.fillStyle = '#4a2a18'; b.fillRect(-25, 24, 7, 10); b.fillRect(20, 24, 7, 10); ears(1, -30, 21, 11, '#2f6f62'); b.fillStyle = '#2f6f62'; rr(-23, -35, 48, 58, 13, b); b.fill(); b.fillStyle = 'rgba(255,255,255,.12)'; rr(-18, -31, 38, 6, 3, b); b.fill(); for (const [x, y] of [[-9, -17], [11, -17], [1, -7]]) C(x, y, 1.8, '#1d4a41'); b.fillStyle = '#3d8a79'; rr(-22, 4, 46, 15, 6, b); b.fill(); for (const x of [-30, 20]) { b.fillStyle = '#37806f'; rr(x, -5, 13, 32, 6, b); b.fill(); } b.save(); b.beginPath(); b.rect(1, -36, 18, 48); b.clip(); b.fillStyle = '#c9493f'; b.fillRect(1, -36, 18, 48); b.fillStyle = 'rgba(255,235,200,.55)'; for (const y of [-29, -17, -5, 7]) b.fillRect(1, y, 18, 2.4); b.fillRect(6, -36, 2, 48); b.fillRect(13, -36, 2, 48); b.restore(); b.restore();
+  b.save(); b.translate(W - 38, BOT - 34); E(0, 29, 30, 5, 'rgba(35,12,5,.45)'); b.fillStyle = '#5a3420'; b.fillRect(-4, 0, 8, 26); rr(-15, 23, 30, 6, 3, b); b.fill(); E(0, 0, 31, 8.5, '#6a3f26'); E(0, -2, 31, 8.5, '#a8693c'); E(0, -2.6, 25, 6, '#f1e6d6'); b.fillStyle = 'rgba(240,248,255,.92)'; rr(-20, -27, 14, 24, 3, b); b.fill(); b.fillStyle = 'rgba(150,175,205,.4)'; b.fillRect(-20, -27, 14, 5); paw(-13, -12, .8, '#c9493f'); E(12, -4, 14, 4.4, '#d8e4ea'); for (const [x, y] of [[5, -10], [17, -11]]) { C(x, y, 6, '#b8713a'); ears(x, y - 3, 5.6, 5.6, '#b8713a'); C(x - 2, y - 1, .9, '#fff6e6'); C(x + 2, y - 1, .9, '#fff6e6'); b.strokeStyle = '#fff6e6'; b.lineWidth = 1; b.beginPath(); b.arc(x, y + 1, 2.4, .3, Math.PI - .3); b.stroke(); } b.restore();
+  // on the floor: a toy drum with sticks, a gingerbread house
+  b.save(); b.translate(134, BOT - 34); E(2, 19, 24, 5, 'rgba(35,12,5,.42)'); b.fillStyle = '#2f63a8'; b.fillRect(-19, -8, 38, 24); E(0, 16, 19, 6, '#2f63a8'); b.strokeStyle = '#ffe3a0'; b.lineWidth = 1.7; b.beginPath(); for (let k = 0; k <= 6; k++) b.lineTo(-19 + k * 6.33, k % 2 ? 17 : -3); b.stroke(); b.strokeStyle = '#d9a441'; b.lineWidth = 3.4; b.beginPath(); b.ellipse(0, 15, 19, 6, 0, 0, Math.PI); b.stroke(); E(0, -8, 20, 7, '#d9a441'); E(0, -9, 17.4, 5.4, '#f8efdf'); paw(0, -9, .85, 'rgba(201,73,63,.75)'); for (const [q, x] of [[.5, -4], [-.65, 6]]) { b.save(); b.translate(x, -13); b.rotate(q); b.fillStyle = '#c98a4e'; b.fillRect(-20, -1.4, 34, 2.8); C(-20, 0, 3.4, '#e8b878'); b.restore(); } b.restore();
+  b.save(); b.translate(298, BOT - 34); E(1, 18, 26, 5, 'rgba(35,12,5,.42)'); E(0, 15, 25, 5.4, '#f4f0ea'); b.fillStyle = '#b8713a'; b.fillRect(-17, -9, 34, 23); b.beginPath(); b.moveTo(-17, -9); b.lineTo(0, -27); b.lineTo(17, -9); b.closePath(); b.fill(); b.strokeStyle = '#fff6ec'; b.lineWidth = 5; b.lineCap = 'round'; b.lineJoin = 'round'; b.beginPath(); b.moveTo(-21, -7); b.lineTo(0, -29); b.lineTo(21, -7); b.stroke(); for (const [x, y, c] of [[-13, -15, '#e63946'], [-6, -22.5, '#2a9d8f'], [6, -22.5, '#ffd166'], [13, -15, '#c77dff']]) C(x, y, 2.5, c); b.fillStyle = '#6a3a1c'; rr(-5, -1, 10, 15, 5, b); b.fill(); ears(0, 1, 5, 5, '#6a3a1c'); C(3, 7, 1, '#ffd166'); for (const x of [-11.5, 11.5]) { b.fillStyle = '#ffdf8a'; b.fillRect(x - 3.4, -3, 6.8, 7); b.strokeStyle = '#fff6ec'; b.lineWidth = 1.3; b.strokeRect(x - 3.4, -3, 6.8, 7); } C(0, -14, 3.2, '#ffd9e0'); b.restore(); b.lineCap = 'butt'; b.lineJoin = 'miter';
   // the garland's wire along the top (the bulbs are lit in the live layer)
   b.strokeStyle = 'rgba(30,60,40,.9)'; b.lineWidth = 2.5;
   b.beginPath(); for (let x = 0; x <= W; x += 10) b.lineTo(x, TOP + 22 + Math.sin(x / 45) * 10); b.stroke();
