@@ -12717,21 +12717,69 @@ function underlay(key, paint) {
   UNDER = { key, pic };
 }
 function dropUnderlay() { if (UNDER) { UNDER.pic.width = UNDER.pic.height = 0; UNDER = null; } }
+// the prep screen's stage: a wide window onto the level's room, the team on the left faces the level's robots on the
+// right (the ones not met yet stay a question mark). Picked Heart+, Armour and the challenge's crown show on the team's side
+function drawPrepStage(c, pev, col) {
+  const x = 22, y = 54, w = W - 44, h = 118, t = RM ? 0 : T, fy = y + h - 14;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, w, h, 22); ctx.fill();
+  ctx.save(); rr(x, y, w, h, 22); ctx.clip();
+  ctx.fillStyle = '#15122a'; ctx.fillRect(x, y, w, h);
+  if (c != null) {
+    const sy = TOP + 30, sh = W * h / w;
+    drawRoomPart(c, 0, sy, W, sh, x, y, w, h);
+    if (pev && pev.id === 'newyear') ctx.drawImage(nyDecor(), 0, sy * 2, W * 2, sh * 2, x, y, w, h);
+  } else for (let k = 0; k < 40; k++) { ctx.globalAlpha = .5 + .5 * Math.sin(t * 2 + k); star(x + frac(k * .618) * w, y + frac(k * .37) * (h - 30), 1.8, '#fff3c4'); ctx.globalAlpha = 1; }
+  ctx.fillStyle = 'rgba(14,11,32,.3)'; ctx.fillRect(x, y, w, h);
+  // the sides' own light: gold behind the team, red behind the robots
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  glowAt(x + 90, fy, 130, '255,200,87', .24); glowAt(x + w - 70, fy, 120, '255,77,109', .26); ctx.restore();
+  const fg = ctx.createLinearGradient(0, y + h - 40, 0, y + h); fg.addColorStop(0, 'rgba(10,8,24,0)'); fg.addColorStop(1, 'rgba(10,8,24,.75)');
+  ctx.fillStyle = fg; ctx.fillRect(x, y + h - 40, w, 40);
+  const shade = (sx, r) => { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(sx, fy + 1, r, 5, 0, 0, TAU); ctx.fill(); };
+  // robots
+  const lv = pev ? EVENT_LEVELS[pev.id][PREP.ev] : PREP.li >= 0 ? LEVELS[PREP.li] : null;
+  let foes = [...new Set(((lv && lv.waves) || []).flat().map(e => e[0]))].filter(q => q !== 'boss' && ENEMY_DRAW[q]).slice(0, 3);
+  if (!foes.length) foes = ['vac'];
+  foes.forEach((q, i) => {
+    const ex = x + w - 38 - i * 51, ey = fy - 23 - Math.abs(Math.sin(t * 2.6 + i * 1.3)) * 4;
+    shade(ex, 22);
+    if (foeKnown(q)) { drawFoe(q, ex, ey, 22); return; }
+    ctx.fillStyle = '#1d1838'; circ(ex, ey, 21); ctx.strokeStyle = '#ff6b85'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(ex, ey, 21, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#ff8fb1'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 18px ${FD}`; ctx.fillText('?', ex, ey + 1);
+  });
+  // the team
+  const team = teamDefs(), n = team.length, step = n > 4 ? 40 : 47, r = 25;
+  for (let i = n - 1; i >= 0; i--) {
+    const hx = x + 38 + i * step, hy = fy - r * .92 - Math.abs(Math.sin(t * 3 + i * .9)) * 2.5;
+    shade(hx, 23);
+    drawHero(team[i], hx, hy, r, null, { look: [1, -.05], ...(PREP.hard ? { hat: 'crown' } : {}) });
+  }
+  if (PREP.heart) for (let i = 0; i < n; i++) {
+    const hx = x + 38 + i * step, hy = fy - 54 - (PREP.hard ? 14 : 4) + Math.sin(t * 4 + i) * 1.5;
+    heart(hx, hy, 8, '#15122a'); heart(hx, hy, 6.5, '#ff5d7a');
+  }
+  if (PREP.armor) {
+    // Armour guards the home: one dome over the whole team
+    const dx = x + 38 + (n - 1) * step / 2, dr = (n - 1) * step / 2 + 36, dh = 84;
+    const dg = ctx.createLinearGradient(0, fy - dh, 0, fy); dg.addColorStop(0, 'rgba(110,195,255,.30)'); dg.addColorStop(1, 'rgba(110,195,255,.05)');
+    ctx.beginPath(); ctx.ellipse(dx, fy + 4, dr, dh, 0, Math.PI, TAU); ctx.closePath(); ctx.fillStyle = dg; ctx.fill();
+    ctx.strokeStyle = `rgba(159,220,255,${.75 + .2 * Math.sin(t * 3)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(dx, fy + 4, dr, dh, 0, Math.PI, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(dx, fy + 4, dr - 7, dh - 7, 0, Math.PI * 1.2, Math.PI * 1.36); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = col; ctx.lineWidth = 2.5; rr(x, y, w, h, 22); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; rr(x + 5, y + 5, w - 10, h - 10, 18); ctx.stroke();
+  // the room's badge on the top edge
+  ctx.fillStyle = '#15122a'; circ(W / 2, y, 24); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(W / 2, y, 23, 0, TAU); ctx.stroke();
+  if (pev) drawEventIcon(pev.id, W / 2, y, 14); else if (c != null) chIcon(c, W / 2, y, 24, col); else moonIcon(W / 2, y, 13);
+}
 function drawPrep() {
   underlay(PREP, drawMap); UI = [];
   const pev = PREP.ev != null ? activeEvent() : null;
   const c = pev ? pev.ch : PREP.li < 0 ? null : LEVELS[PREP.li].ch, ch = c == null ? null : CHAPTERS[c], col = pev ? pev.col : ch ? ch.col : '#9fa8ff';
   ctx.fillStyle = 'rgba(12,10,26,.94)'; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, 150, 260, hexRgb(col), .16); ctx.restore();
-  // a window onto the level's room
-  const wx = W / 2 - 92, wy = 92, ww = 184, wh = 76;
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(wx, wy + 5, ww, wh, 18); ctx.fill();
-  ctx.save(); rr(wx, wy, ww, wh, 18); ctx.clip();
-  if (c != null) { drawRoomPart(c, 130, 300, 184, 76, wx, wy, ww, wh); ctx.fillStyle = 'rgba(12,10,26,.35)'; ctx.fillRect(wx, wy, ww, wh); }
-  else { ctx.fillStyle = '#15122a'; ctx.fillRect(wx, wy, ww, wh); for (let k = 0; k < 14; k++) star(wx + 10 + (k * 37) % (ww - 20), wy + 8 + (k * 23) % (wh - 16), 1.6, '#fff3c4'); }
-  ctx.restore();
-  ctx.strokeStyle = col; ctx.lineWidth = 2.5; rr(wx, wy, ww, wh, 18); ctx.stroke();
-  if (pev) drawEventIcon(pev.id, W / 2, wy + wh / 2, 22); else if (c != null) chIcon(c, W / 2, wy + wh / 2, 34, col); else moonIcon(W / 2, wy + wh / 2, 22);
+  drawPrepStage(c, pev, col);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffc857';
   const title = pev ? `${tr('ev.' + pev.id)} · ${PREP.ev + 1}/${EVENT_LEVELS[pev.id].length}` : PREP.li < 0 ? tr('night') : tr('levelRoom', PREP.li + 1, ch.name);
   fitFont(title, W - 60, 26); ctx.fillText(title, W / 2, 200);
