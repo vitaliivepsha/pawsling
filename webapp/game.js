@@ -1625,6 +1625,8 @@ const I18N = {
     'combod.homa': 'п\'ять горіхів б\'ють випадкових ворогів, по 150.',
     'iteml.heart3': 'Увімкни перед рівнем на екрані підсилень: кожен герой отримає +1 серце й витримає на один удар більше. У наборі 3 штуки, одна на рівень.',
     'iteml.meter3': 'Рівень починається з половиною шкали «Бешкету», тож «Тигидик» (постріл з подвійною силою) лише за кілька влучань. У наборі 3 штуки, одна на рівень.',
+    'iteml.armor3': 'Увімкни перед рівнем на екрані підсилень: щит бере на себе перші удари по квартирі, поки не витратить чверть її міцності. У наборі 3 штуки, одна на рівень.',
+    'iteml.hourglass3': 'Увімкни перед рівнем на екрані підсилень: на три зірки буде на 3 ходи більше. У складному режимі не діє. У наборі 3 штуки, одна на рівень.',
     'iteml.hat': 'Прикраса для всієї команди: її носить кожен герой у кожному рівні. Купується назавжди, вдягнути чи зняти можна будь-коли.',
     'iteml.hatEvent': 'Нагорода сезонної події, у магазині її не купиш. Носить уся команда, вдягнути чи зняти можна будь-коли.',
     'iteml.rainbow': 'Нитки, які герої лишають за собою, переливаються всіма кольорами веселки. Лише для краси: на шкоду не впливає. Купується назавжди, вмикається й вимикається будь-коли.',
@@ -1789,6 +1791,8 @@ const I18N = {
     'combod.homa': 'five nuts hit random enemies for 150 each.',
     'iteml.heart3': 'Switch it on before a level on the boosters screen: every hero gets +1 heart and survives one more hit. 3 in a pack, one per level.',
     'iteml.meter3': 'The level starts with the Mischief meter half full, so Zoomies (a shot with double power) is only a few hits away. 3 in a pack, one per level.',
+    'iteml.armor3': 'Switch it on before a level on the boosters screen: the shield takes the first hits on your home, up to a quarter of its strength. 3 in a pack, one per level.',
+    'iteml.hourglass3': 'Switch it on before a level on the boosters screen: you get 3 more turns to earn three stars. Does not work in hard mode. 3 in a pack, one per level.',
     'iteml.hat': 'A look for the whole team: every hero wears it in every level. Yours forever, put it on or take it off any time.',
     'iteml.hatEvent': 'A seasonal event reward, not sold in the shop. The whole team wears it; put it on or take it off any time.',
     'iteml.rainbow': 'The yarn your heroes leave behind shimmers in every colour of the rainbow. Just for looks: it doesn\'t change damage. Yours forever, switch it on or off any time.',
@@ -1953,6 +1957,8 @@ const I18N = {
     'combod.homa': 'pięć orzechów trafia losowych wrogów, po 150.',
     'iteml.heart3': 'Włącz przed poziomem na ekranie wzmocnień: każdy bohater dostaje +1 serce i wytrzyma o jeden cios więcej. 3 sztuki w zestawie, jedna na poziom.',
     'iteml.meter3': 'Poziom zaczyna się z paskiem Psot w połowie pełnym, więc Szał (strzał z podwójną siłą) jest tylko kilka trafień dalej. 3 sztuki w zestawie, jedna na poziom.',
+    'iteml.armor3': 'Włącz przed poziomem na ekranie wzmocnień: tarcza przyjmuje pierwsze ciosy w mieszkanie, do jednej czwartej jego wytrzymałości. 3 sztuki w zestawie, jedna na poziom.',
+    'iteml.hourglass3': 'Włącz przed poziomem na ekranie wzmocnień: masz 3 tury więcej na zdobycie trzech gwiazdek. Nie działa w trybie trudnym. 3 sztuki w zestawie, jedna na poziom.',
     'iteml.hat': 'Ozdoba dla całej drużyny: nosi ją każdy bohater na każdym poziomie. Twoja na zawsze, załóż lub zdejmij w dowolnej chwili.',
     'iteml.hatEvent': 'Nagroda z wydarzenia sezonowego, nie do kupienia w sklepie. Nosi ją cała drużyna, załóż lub zdejmij w dowolnej chwili.',
     'iteml.rainbow': 'Nitki, które bohaterowie zostawiają za sobą, mienią się wszystkimi kolorami tęczy. Tylko dla urody: nie zmienia obrażeń. Twoja na zawsze, włącz lub wyłącz w dowolnej chwili.',
@@ -2117,6 +2123,8 @@ const I18N = {
     'combod.homa': 'fünf Nüsse treffen zufällige Gegner, je 150.',
     'iteml.heart3': 'Vor dem Level auf dem Booster-Bildschirm einschalten: Jeder Held bekommt +1 Herz und hält einen Treffer mehr aus. 3 Stück im Paket, eins pro Level.',
     'iteml.meter3': 'Das Level beginnt mit halb voller Unfug-Leiste, also ist Flitzen (ein Schuss mit doppelter Kraft) nur ein paar Treffer entfernt. 3 Stück im Paket, eins pro Level.',
+    'iteml.armor3': 'Vor dem Level auf dem Booster-Bildschirm einschalten: Der Schild fängt die ersten Treffer auf die Wohnung ab, bis zu einem Viertel ihrer Stärke. 3 Stück im Paket, eins pro Level.',
+    'iteml.hourglass3': 'Vor dem Level auf dem Booster-Bildschirm einschalten: Du hast 3 Züge mehr für drei Sterne. Wirkt nicht im schweren Modus. 3 Stück im Paket, eins pro Level.',
     'iteml.hat': 'Ein Look für das ganze Team: Jeder Held trägt ihn in jedem Level. Gehört dir für immer, jederzeit an- oder ablegen.',
     'iteml.hatEvent': 'Eine Belohnung aus einem saisonalen Event, nicht im Shop erhältlich. Das ganze Team trägt sie, jederzeit an- oder ablegen.',
     'iteml.rainbow': 'Das Garn, das deine Helden hinterlassen, schimmert in allen Regenbogenfarben. Nur für die Optik: Es ändert keinen Schaden. Gehört dir für immer, jederzeit ein- oder ausschalten.',
@@ -2281,6 +2289,8 @@ const I18N = {
     'combod.homa': 'cinco nueces golpean a enemigos al azar, 150 cada una.',
     'iteml.heart3': 'Actívalo antes de un nivel en la pantalla de potenciadores: cada héroe recibe +1 corazón y aguanta un golpe más. 3 en el paquete, uno por nivel.',
     'iteml.meter3': 'El nivel empieza con la barra de Travesura a la mitad, así que los Zoomies (un disparo con el doble de fuerza) están a pocos golpes. 3 en el paquete, uno por nivel.',
+    'iteml.armor3': 'Actívalo antes de un nivel en la pantalla de potenciadores: el escudo recibe los primeros golpes al piso, hasta un cuarto de su resistencia. 3 en el paquete, uno por nivel.',
+    'iteml.hourglass3': 'Actívalo antes de un nivel en la pantalla de potenciadores: tienes 3 turnos más para conseguir tres estrellas. No funciona en el modo difícil. 3 en el paquete, uno por nivel.',
     'iteml.hat': 'Un look para todo el equipo: cada héroe lo lleva en cada nivel. Tuyo para siempre, póntelo o quítatelo cuando quieras.',
     'iteml.hatEvent': 'Premio de un evento de temporada, no se vende en la tienda. Lo lleva todo el equipo; póntelo o quítatelo cuando quieras.',
     'iteml.rainbow': 'El hilo que dejan tus héroes brilla con todos los colores del arcoíris. Solo estética: no cambia el daño. Tuyo para siempre, actívalo o desactívalo cuando quieras.',
@@ -12726,7 +12736,7 @@ function drawBoardRow(r, y) {
     ctx.fillStyle = MEDALS[r.rank - 1]; circ(x + 22, y + h / 2, 12);
     ctx.fillStyle = '#15122a'; ctx.font = `900 13px ${FD}`; ctx.fillText(String(r.rank), x + 22, y + h / 2 + 1);
   } else {
-    ctx.fillStyle = '#8f88b5'; fitFont(String(r.rank), 38, 13); ctx.fillText(String(r.rank), x + 22, y + h / 2 + 1);
+    ctx.fillStyle = '#c0b9de'; fitFont(String(r.rank), 38, 14); ctx.fillText(String(r.rank), x + 22, y + h / 2 + 1);
   }
   // a ranked event: one friend a day can be thanked or greeted (+20 each); then only that friend keeps a tick
   const thank = tab === 'friends' && r.id && !r.me && harvestKey() && (!BOARD.thanked || BOARD.thankedTo === r.id);
@@ -14824,7 +14834,7 @@ function drawChest() {
 function openDetail(kind, id) { DETAIL = { kind, id, t0: T }; }
 function closeDetail() { DETAIL = null; }
 const capFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
-const ITEM_COL = id => (id === 'heart3' ? '#ff5d7a' : id === 'meter3' ? '#ff8fb1' : id === 'rainbow' ? '#b18cff' : '#ffc857');
+const ITEM_COL = id => (id === 'heart3' ? '#ff5d7a' : id === 'meter3' ? '#ff8fb1' : id === 'armor3' ? '#6ec3ff' : id === 'rainbow' ? '#b18cff' : '#ffc857');
 // the small "i" that tells a card can be opened
 function infoDot(x, y, col = '#8f88b5') {
   ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 7.5, 0, TAU); ctx.stroke();
@@ -14909,13 +14919,13 @@ function drawHeroDetail(h, x, y, w, ph, t) {
     if (OLD_PRICES['hero_' + h.id]) chips.push([`−${Math.round((1 - PRICES['hero_' + h.id] / OLD_PRICES['hero_' + h.id]) * 100)}%`, '#ff5d7a', true]);
   }
   detailChips(chips, y + 238);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#b9b2da'; fitFont(capFirst(tag[1]), w - 60, 12, 700, FB); ctx.fillText(capFirst(tag[1]), cx, y + 264);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#d6d0ee'; fitFont(capFirst(tag[1]), w - 48, 14, 700, FB); ctx.fillText(capFirst(tag[1]), cx, y + 264);
   // stats: bars against the best hero in each
   const best = key => Math.max(...HEROES.map(d => d[key]));
   const power = Math.round(h.dmg * (own ? 1 + .04 * (lv.L - 1) : 1));
   [[tr('stat.power'), h.dmg / best('dmg'), power], [tr('stat.speed'), h.speed / best('speed')], [tr('stat.size'), h.r / best('r')]].forEach(([lab, f, val], i) => {
     const ry = y + 294 + i * 22, bx = L + 92, bw = R - bx - 46;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#c9c2e6'; fitFont(lab, 86, 12, 800, FB); ctx.fillText(lab, L, ry);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#d6d0ee'; fitFont(lab, 86, 14, 800, FB); ctx.fillText(lab, L, ry);
     ctx.fillStyle = '#0d0b1d'; rr(bx, ry - 5, bw, 10, 5); ctx.fill();
     ctx.fillStyle = h.yarn; rr(bx, ry - 5, Math.max(10, bw * f), 10, 5); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(bx + 3, ry - 3.5, Math.max(4, bw * f - 6), 3, 1.5); ctx.fill();
@@ -14925,14 +14935,15 @@ function drawHeroDetail(h, x, y, w, ph, t) {
   detailHead(tr('skillLabel'), L, y + 372, R, h.yarn);
   detailText(capFirst(tr(`hero.${h.id}.skill`)), L, y + 396, R - L, 19, `800 15px ${FB}`, '#f4efe6', 2);
   detailHead(`${tr('comboLabel')} · ${tr(`hero.${h.id}.combo`)}`, L, y + 446, R, h.yarn);
-  detailText(tr('comboWhen') + tr('combod.' + h.id), L, y + 470, R - L, 17, `700 13px ${FB}`, '#c9c2e6', 3);
+  const cmb = tr('comboWhen') + tr('combod.' + h.id); ctx.font = `700 14px ${FB}`; // 14px when it takes three lines or fewer
+  detailText(cmb, L, y + 470, R - L, 17, `700 ${splitLines(cmb, R - L).length > 3 ? 13 : 14}px ${FB}`, '#d6d0ee', 3);
   detailHead(tr('perksLabel'), L, y + 530, R, h.yarn);
   [5, 10].forEach((at, i) => {
     const open = own && lv.L >= at, ry = y + 554 + i * 21;
     ctx.fillStyle = open ? '#5ce1c6' : '#2e2859'; circ(L + 8, ry, 8);
     ctx.fillStyle = open ? '#15122a' : '#8f88b5'; ctx.font = `900 ${open ? 11 : 9}px ${FD}`; ctx.textAlign = 'center'; ctx.fillText(open ? '✓' : String(at), L + 8, ry + 1);
     const txt = `${tr('lvl', at)}: ${tr(`perk.${h.id}.${at}`)}`;
-    ctx.textAlign = 'left'; ctx.fillStyle = open ? '#5ce1c6' : '#c9c2e6'; fitFont(txt, R - L - 24, 13, 800, FB); ctx.fillText(txt, L + 24, ry);
+    ctx.textAlign = 'left'; ctx.fillStyle = open ? '#5ce1c6' : '#d6d0ee'; fitFont(txt, R - L - 24, 14, 800, FB); ctx.fillText(txt, L + 24, ry);
   });
   // what you can do with this hero right now
   const by = y + ph - 62, bw = R - L;
@@ -15074,8 +15085,9 @@ function drawItemDetail(id, x, y, w, ph, t, col) {
   if (id === 'heart3' || id === 'meter3' || id === 'armor3' || id === 'hourglass3') {
     const ts = 112, tx = cx - ts / 2, ty = py - ts / 2 + Math.sin(t * 2.4) * 3;
     const tg = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
-    tg.addColorStop(0, '#d9577f'); tg.addColorStop(1, '#5a2440');
+    tg.addColorStop(0, hexA(col, .8)); tg.addColorStop(1, hexA(col, .25));
     ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(tx, ty + 6, ts, ts, 28); ctx.fill();
+    ctx.fillStyle = '#241d4a'; rr(tx, ty, ts, ts, 28); ctx.fill();
     ctx.fillStyle = tg; rr(tx, ty, ts, ts, 28); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.14)'; rr(tx + 7, ty + 7, ts - 14, ts * .34, 20); ctx.fill();
     ctx.save(); ctx.translate(cx, ty + ts / 2); ctx.scale(2.4, 2.4); drawShopIcon(id, 0, 0); ctx.restore();
@@ -15111,7 +15123,7 @@ function drawItemDetail(id, x, y, w, ph, t, col) {
   else if (a.have) chips.push([tr('owned', 1).replace(/:?\s*\d+/, ' ✓'), '#5ce1c6', true]);
   if (PRICES[id] && (!a.perm || !a.have)) chips.push([`★ ${PRICES[id]}`, '#ffc857', false]);
   if (chips.length) detailChips(chips, y + 248);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#b9b2da'; fitFont(tr('itemd.' + id), w - 60, 12, 700, FB); ctx.fillText(tr('itemd.' + id), cx, y + 276);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#d6d0ee'; fitFont(tr('itemd.' + id), w - 48, 14, 700, FB); ctx.fillText(tr('itemd.' + id), cx, y + 276);
   const long = id.startsWith('hat_') ? (PRICES[id] ? 'iteml.hat' : 'iteml.hatEvent') : 'iteml.' + id;
   detailHead(tr('detailWhat'), L, y + 314, R, col);
   detailText(tr(long), L, y + 340, R - L, 21, `800 15px ${FB}`, '#f4efe6', 7);
