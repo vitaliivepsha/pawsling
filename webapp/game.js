@@ -12831,16 +12831,51 @@ function moonIcon(x, y, s) {
   star(s * .7, s * .55, s * .28, '#fff3c4');
   ctx.restore();
 }
+// a medal: a scalloped disc of its metal with a shine and the place on it
+function medalIcon(n, x, y, r) {
+  const c = MEDALS[n - 1], dk = ['#9a6416', '#6b7686', '#8a4a1c'][n - 1];
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; circ(x, y + 2, r + 1); ctx.fillStyle = dk; ctx.beginPath(); for (let q = 0; q < 24; q++) { const a = q / 24 * TAU, d = q % 2 ? r * .9 : r * 1.04; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.closePath(); ctx.fill();
+  const g = ctx.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, c); g.addColorStop(1, c); ctx.fillStyle = g; circ(x, y, r * .8);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2a1a10'; ctx.font = `900 ${Math.round(r * 1.05)}px ${FD}`; ctx.fillText(String(n), x, y + r * .08);
+}
+// the first three on a podium, the winner in the middle under a crown; heroes stand in for the players
+function drawPodium(top, y) {
+  const base = y + 132, t = RM ? 0 : T, cw = 132, tab = BOARD.tab;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, y - 6, W, 138); ctx.clip(); ctx.translate(W / 2, y + 40); ctx.rotate(t * .1);
+  for (let q = 0; q < 12; q++) { ctx.rotate(TAU / 12); ctx.fillStyle = 'rgba(255,214,120,.07)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-24, -230); ctx.lineTo(24, -230); ctx.fill(); } ctx.restore();
+  [1, 2, 0].forEach(k => {
+    const r = top[k], cx = W / 2 + [0, -1, 1][k] * (cw + 2), bh = [66, 50, 40][k], by = base - bh, c = MEDALS[k], hy = by - 38 - (k ? 0 : Math.abs(Math.sin(t * 3)) * 3), hr = k ? 17 : 19;
+    if (r.me || !k) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, hy, 60, '255,200,87', r.me ? .5 : .3); ctx.restore(); }
+    drawHero(HEROES.find(h => h.id === ['mochi', 'pixel', 'bandit'][k]), cx, hy, hr, null, { mood: 'happy', hat: k ? false : 'crown', look: [0, .3] });
+    // the block, thicker at the top edge
+    shopCard(cx - cw / 2, by, cw, bh + 14, 12, hexA(c, .75), r.me ? '#fff0b8' : c, r.me ? 3 : 2);
+    ctx.fillStyle = hexA('#ffffff', .25); rr(cx - cw / 2 + 4, by + 3, cw - 8, 6, 3); ctx.fill();
+    // the name on a dark strip over the block's edge
+    const chw = r.champ ? 20 : 0, room = cw - 18 - chw; let nm = String(r.name || ''); fitFont(nm, room, 14, 900, FB);
+    if (ctx.measureText(nm).width > room) { const q = [...nm]; while (q.length > 1 && ctx.measureText(q.join('') + '…').width > room) q.pop(); nm = q.join('') + '…'; } const nw = Math.min(cw - 18 - chw, ctx.measureText(nm).width) + chw;
+    ctx.fillStyle = 'rgba(12,9,26,.92)'; rr(cx - nw / 2 - 8, by - 17, nw + 16, 21, 10); ctx.fill(); ctx.strokeStyle = r.me ? '#ffc857' : hexA(c, .7); ctx.lineWidth = 1.2; rr(cx - nw / 2 - 8, by - 17, nw + 16, 21, 10); ctx.stroke();
+    if (r.champ) trophyIcon(cx - nw / 2 + 7, by - 6, 7);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = r.me ? '#ffe08a' : '#ffffff'; ctx.fillText(nm, cx - nw / 2 + chw, by - 6);
+    const my = by + 9 + (bh - 9) / 2, mr = k ? 13 : 16;
+    medalIcon(k + 1, cx - cw / 2 + 12 + mr, my, mr);
+    // the result
+    const txt = tab === 'chal' ? `⏱ ${r.value}` : tab === 'harvest' || tab === 'stars' ? String(r.value) : wavesWord(r.value), ic = tab === 'harvest' || tab === 'stars' ? 20 : 0, vx = cx - cw / 2 + 18 + mr * 2, vw = cw - 26 - mr * 2 - ic;
+    ctx.textAlign = 'left'; fitFont(txt, vw, k ? 15 : 18, 900, FD); ctx.lineJoin = 'round'; ctx.strokeStyle = '#15102a'; ctx.lineWidth = 4; const tw = Math.min(vw, ctx.measureText(txt).width), tx = vx + (vw - tw) / 2; ctx.strokeText(txt, tx, my + 1); ctx.fillStyle = '#ffffff'; ctx.fillText(txt, tx, my + 1);
+    if (tab === 'stars') star(tx + tw + 12, my, 8, '#ffc857', '#8a5412'); else if (ic) drawEventIcon(evToken(), tx + tw + 12, my + 1, 8);
+  });
+  // the floor covers the blocks' lower edge
+  const fg = ctx.createLinearGradient(0, base - 2, 0, base + 6); fg.addColorStop(0, '#6a60b0'); fg.addColorStop(1, '#2b2456'); ctx.fillStyle = '#241d48'; ctx.fillRect(16, base + 4, W - 32, 18); ctx.fillStyle = fg; rr(16, base - 2, W - 32, 7, 3); ctx.fill();
+}
 function drawBoardRow(r, y) {
   const x = 24, w = W - 48, h = 34, tab = BOARD.tab;
-  ctx.fillStyle = r.me ? 'rgba(255,200,87,.16)' : '#1d1938'; rr(x, y, w, h, 10); ctx.fill();
-  if (r.me) { ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 1.5; rr(x, y, w, h, 10); ctx.stroke(); }
+  // a thick little plank: gold for you, the medal's metal for the first three
+  const mc = r.rank <= 3 ? MEDALS[r.rank - 1] : null;
+  shopCard(x, y, w, h - 3, 11, r.me ? '#8a6424' : mc ? hexA(mc, .38) : '#332c62', r.me ? '#ffc857' : mc ? hexA(mc, .8) : '#51488a', r.me ? 2.5 : 1.5);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
   if (r.rank <= 3) {
-    ctx.fillStyle = MEDALS[r.rank - 1]; circ(x + 22, y + h / 2, 12);
-    ctx.fillStyle = '#15122a'; ctx.font = `900 13px ${FD}`; ctx.fillText(String(r.rank), x + 22, y + h / 2 + 1);
+    medalIcon(r.rank, x + 22, y + h / 2 - 1, 13);
   } else {
-    ctx.fillStyle = '#c0b9de'; fitFont(String(r.rank), 38, 14); ctx.fillText(String(r.rank), x + 22, y + h / 2 + 1);
+    ctx.fillStyle = 'rgba(8,6,18,.5)'; rr(x + 6, y + 5, 32, 21, 8); ctx.fill(); ctx.fillStyle = r.me ? '#ffe08a' : '#d6d0ee'; fitFont(String(r.rank), 28, 14); ctx.fillText(String(r.rank), x + 22, y + h / 2);
   }
   // a ranked event: one friend a day can be thanked or greeted (+20 each); then only that friend keeps a tick
   const thank = tab === 'friends' && r.id && !r.me && harvestKey() && (!BOARD.thanked || BOARD.thankedTo === r.id);
@@ -12853,31 +12888,31 @@ function drawBoardRow(r, y) {
       ctx.fillStyle = tg; rr(bx, y + 5, 62, 24, 12); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(bx + 5, y + 7, 52, 7, 4); ctx.fill();
     }
-    ctx.textAlign = 'center'; ctx.fillStyle = done ? '#5ce1c6' : '#2a1406'; fitFont(done ? '✓' : tr(evToken() === 'gift' ? 'greetBtn' : 'thankBtn'), 54, 12, 900, FD); ctx.fillText(done ? '✓' : tr(evToken() === 'gift' ? 'greetBtn' : 'thankBtn'), bx + 31, y + h / 2 + 1);
+    ctx.textAlign = 'center'; ctx.fillStyle = done ? '#5ce1c6' : '#2a1406'; fitFont(done ? '✓' : tr(evToken() === 'gift' ? 'greetBtn' : 'thankBtn'), 54, 12, 900, FD); ctx.fillText(done ? '✓' : tr(evToken() === 'gift' ? 'greetBtn' : 'thankBtn'), bx + 31, y + h / 2);
     if (!done) UI.push({ x: bx, y: y + 2, w: 62, h: 30, cb: () => thankFriend(r.id) });
   }
   const nm = r.name, cw = r.champ ? 24 : 0;
   if (r.champ) trophyIcon(x + 55, y + h / 2, 8);
-  ctx.textAlign = 'left'; ctx.fillStyle = r.me ? '#ffc857' : '#f4efe6';
-  fitFont(nm, w - (thank ? 250 : 170) - cw, 14, 800, FB); ctx.fillText(nm, x + 46 + cw, y + h / 2 + 1);
+  ctx.textAlign = 'left'; ctx.fillStyle = r.me ? '#ffe8a8' : '#ffffff';
+  fitFont(nm, w - (thank ? 250 : 170) - cw, 15, 800, FB); ctx.fillText(nm, x + 46 + cw, y + h / 2);
   ctx.textAlign = 'right'; ctx.fillStyle = '#f4efe6';
   if (tab === 'chal') {
-    ctx.font = `900 15px ${FD}`; ctx.fillText(`⏱ ${r.value}`, x + w - 12, y + h / 2 + 1);
+    ctx.font = `900 15px ${FD}`; ctx.fillText(`⏱ ${r.value}`, x + w - 12, y + h / 2);
   } else if (tab === 'harvest') {
-    ctx.font = `900 15px ${FD}`; ctx.fillText(String(r.value), x + w - 32, y + h / 2 + 1);
+    ctx.font = `900 15px ${FD}`; ctx.fillText(String(r.value), x + w - 32, y + h / 2);
     drawEventIcon(evToken(), x + w - 17, y + h / 2 + 2, 8);
   } else if (tab === 'stars' || tab === 'friends') {
-    ctx.font = `900 15px ${FD}`; ctx.fillText(String(r.value), x + w - 30, y + h / 2 + 1);
+    ctx.font = `900 15px ${FD}`; ctx.fillText(String(r.value), x + w - 30, y + h / 2);
     star(x + w - 16, y + h / 2, 7, '#ffc857');
     if (tab === 'friends' && r.night) {
       // their Night Shift best next to the stars
       const sw = ctx.measureText(String(r.value)).width;
-      ctx.fillStyle = '#9fa8ff'; ctx.font = `800 13px ${FB}`; ctx.fillText(String(r.night), x + w - 46 - sw, y + h / 2 + 1);
+      ctx.fillStyle = '#9fa8ff'; ctx.font = `800 13px ${FB}`; ctx.fillText(String(r.night), x + w - 46 - sw, y + h / 2);
       const nwid = ctx.measureText(String(r.night)).width;
       moonIcon(x + w - 46 - sw - nwid - 10, y + h / 2, 6.5);
     }
   } else {
-    fitFont(wavesWord(r.value), 110, 14, 800, FB); ctx.fillText(wavesWord(r.value), x + w - 12, y + h / 2 + 1);
+    fitFont(wavesWord(r.value), 110, 14, 800, FB); ctx.fillText(wavesWord(r.value), x + w - 12, y + h / 2);
   }
 }
 function trophyIcon(x, y, s) {
@@ -12900,18 +12935,22 @@ function thankFriend(id) {
   }).catch(() => { BOARD.thanked = false; BOARD.thankedTo = null; });
 }
 function drawBoard() {
-  ctx.fillStyle = '#110e22'; ctx.fillRect(0, 0, W, H);
+  // a hall of fame: a violet wall with a faint stripe, light over the title
+  const wg = ctx.createLinearGradient(0, 0, 0, H); wg.addColorStop(0, '#46307a'); wg.addColorStop(.45, '#241d48'); wg.addColorStop(1, '#110e22'); ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.018)'; for (let q = 0; q < 10; q++) ctx.fillRect(q * 45, 0, 22, H);
   const g = ctx.createRadialGradient(W / 2, 60, 10, W / 2, 60, 320);
-  g.addColorStop(0, 'rgba(255,200,87,.14)'); g.addColorStop(1, 'rgba(255,200,87,0)');
+  g.addColorStop(0, 'rgba(255,200,87,.28)'); g.addColorStop(1, 'rgba(255,200,87,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 400);
   iconBtn(12, 13, 'back', () => setScreen('map'));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffc857'; fitFont(tr('board'), W - 120, 30); ctx.fillText(tr('board'), W / 2, 32);
+  fitFont(tr('board'), W - 190, 31); ctx.lineJoin = 'round'; ctx.strokeStyle = '#4a2408'; ctx.lineWidth = 7; ctx.strokeText(tr('board'), W / 2, 37);
+  const hg = ctx.createLinearGradient(0, 20, 0, 48); hg.addColorStop(0, '#fff0b8'); hg.addColorStop(1, '#ffab3c'); ctx.fillStyle = hg; ctx.fillText(tr('board'), W / 2, 34);
+  { const hw = Math.min(W - 190, ctx.measureText(tr('board')).width) / 2 + 26; for (const sd of [-1, 1]) trophyIcon(W / 2 + sd * hw, 36, 14); }
   const tabs = [['week', 'boardWeek'], ['night', 'boardNight'], ['stars', 'boardStars'], ['friends', 'boardFriends']].concat(harvestKey() ? [['harvest', evToken() === 'gift' ? 'boardGifts' : 'boardHarvest']] : []);
   const tw = (W - 32 - (tabs.length - 1) * 6) / tabs.length;
   // one type size for every tab; a label too long for one line at 12px goes onto two lines
   const fitTab = (t, sz) => { ctx.font = `900 ${sz}px ${FD}`; return ctx.measureText(t).width <= tw - 12; };
-  const tabLines = t => { for (let sz = 15; sz >= 12; sz--) if (fitTab(t, sz)) return [[t], sz]; const sp = t.indexOf(' '); if (sp < 0) return [[t], 11]; const two = [t.slice(0, sp), t.slice(sp + 1)]; for (let sz = 13; sz >= 10; sz--) if (two.every(l => fitTab(l, sz))) return [two, sz]; return [two, 10]; };
+  const tabLines = t => { for (let sz = 15; sz >= 12; sz--) if (fitTab(t, sz)) return [[t], sz]; const sp = t.indexOf(' '); if (sp < 0) { for (let sz = 11; sz > 9; sz -= .5) if (fitTab(t, sz)) return [[t], sz]; return [[t], 9]; } const two = [t.slice(0, sp), t.slice(sp + 1)]; for (let sz = 13; sz >= 10; sz--) if (two.every(l => fitTab(l, sz))) return [two, sz]; return [two, 10]; };
   const tabFit = tabs.map(([, label]) => tabLines(tr(label))), tabSz = Math.min(...tabFit.map(f => f[0].length > 1 ? 99 : f[1]), ...tabFit.map(f => f[1]));
   tabs.forEach(([k, label], i) => {
     const x = 16 + i * (tw + 6), on = BOARD.tab === k, [lines] = tabFit[i];
@@ -12920,7 +12959,7 @@ function drawBoard() {
     lines.forEach((l, j) => ctx.fillText(l, x + tw / 2, 72 + 23 + (j - (lines.length - 1) / 2) * (tabSz + 2)));
   });
   const d = BOARD.data[BOARD.tab];
-  const msg = t => { ctx.textAlign = 'center'; ctx.fillStyle = '#c9c2e6'; ctx.font = `800 15px ${FB}`; wrap(t, W / 2, 330, W - 90, 22); };
+  const msg = t => { ctx.textAlign = 'center'; ctx.fillStyle = '#f0eafc'; ctx.font = `800 16px ${FB}`; wrap(t, W / 2, 330, W - 90, 22); };
   if (BOARD.status === 'tgOnly') { msg(tr('boardTgOnly')); return; }
   if (!d) {
     const err = BOARD.status === 'error', t = RM ? 0 : T, cy = 240;
@@ -12968,13 +13007,16 @@ function drawBoard() {
     return;
   }
   if (!d.top.length) msg(tr('boardEmpty'));
-  const wk = BOARD.tab === 'week' || BOARD.tab === 'chal' || BOARD.tab === 'harvest', y0 = wk ? 170 : 140, nRows = wk ? 12 : 13;
+  const wk = BOARD.tab === 'week' || BOARD.tab === 'chal' || BOARD.tab === 'harvest', y0 = wk ? 170 : 140,
+    // three or more players: a podium and tighter rows under it. Friends stay in rows, where each has a button
+    pod = BOARD.tab !== 'friends' && d.top.length >= 3 && [0, 1, 2].every(k => d.top[k].rank === k + 1), nRows = wk ? 12 : 13, pitch = pod ? 38 : 40, rowsY = pod ? y0 + 142 : y0;
   if (BOARD.tab === 'chal') {
     const c = weekChallenge(), head = `${tr('chalTitle')}: ${[CHAPTERS[c.room].name, ...c.mods.map(modName)].join(' · ')}`;
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffc857'; fitFont(head, W - 40, 13, 800, FB); ctx.fillText(head, W / 2, 140);
   }
   if (BOARD.tab === 'harvest') {
-    ctx.textAlign = 'center'; ctx.fillStyle = '#e0913a'; const hi = tr(evToken() === 'gift' ? 'giftsInfo' : 'harvestInfo'); fitFont(hi, W - 40, 12, 800, FB); ctx.fillText(hi, W / 2, 140);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffc98a'; const hi = tr(evToken() === 'gift' ? 'giftsInfo' : 'harvestInfo'); ctx.font = `800 12.5px ${FB}`;
+    splitLines(hi, W - 40).slice(0, 2).forEach((ln, k, a) => ctx.fillText(ln, W / 2, 142 + (k - (a.length - 1) / 2) * 16));
   }
   if (BOARD.note) { ctx.textAlign = 'center'; ctx.fillStyle = '#5ce1c6'; ctx.font = `800 13px ${FB}`; ctx.fillText(BOARD.note, W / 2, 722); }
   if (BOARD.tab === 'week' && d.endsAt) {
@@ -12983,10 +13025,12 @@ function drawBoard() {
     ctx.fillText(`${tr('weekLeft', dd, hh)} · ${tr('weekPrizes')}`, W / 2, 140);
   }
   const rows = d.top.slice(0, nRows);
-  rows.forEach((r, i) => drawBoardRow(r, y0 + i * 40));
+  const list = pod ? rows.slice(3) : rows, end = rowsY + (pod ? nRows - 3 : nRows) * pitch;
+  if (pod) drawPodium(rows, y0);
+  list.forEach((r, i) => drawBoardRow(r, rowsY + i * pitch));
   if (d.me && !rows.some(r => r.me)) {
-    ctx.fillStyle = '#4a4278'; for (let k = 0; k < 3; k++) circ(W / 2 - 12 + k * 12, y0 + nRows * 40 + 8, 2.2);
-    drawBoardRow({ rank: d.me.rank, name: tr('boardYou'), value: d.me.value, me: true }, y0 + nRows * 40 + 20);
+    ctx.fillStyle = '#8f88c0'; for (let k = 0; k < 3; k++) circ(W / 2 - 12 + k * 12, end + 5, 2.4);
+    drawBoardRow({ rank: d.me.rank, name: tr('boardYou'), value: d.me.value, me: true }, end + 15);
   }
   uiBtn(75, 736, W - 150, 46, tr('boardRetry'), () => openBoard(BOARD.tab), false);
 }
