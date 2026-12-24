@@ -4299,28 +4299,37 @@ function roomSubway(b, ch) {
 
 const PARK = { wheel: [350, TOP + 120, 88], carousel: [92, TOP + 170], balloons: [[190, TOP + 70], [240, TOP + 96], [214, TOP + 52]] };
 function roomPark(b, ch) {
-  const R = seeded(421);
+  const R = seeded(421), C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  const paw = (x, y, k, f, q = 0) => { b.save(); b.translate(x, y); b.rotate(q); b.scale(k, k); E(0, 1.6, 4.6, 3.8, f); for (const [dx, dy] of [[-5, -2.6], [-1.8, -5.3], [1.8, -5.3], [5, -2.6]]) C(dx, dy, 1.7, f); b.restore(); };
+  const ears = (x, y, w, h, f) => { b.fillStyle = f; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(x + m * w, y); b.lineTo(x + m * w * .92, y - h); b.lineTo(x + m * w * .22, y); b.closePath(); b.fill(); } };
+  const star5 = (x, y, r, f, q = 0) => { b.fillStyle = f; b.beginPath(); for (let k = 0; k < 10; k++) { const u = k * TAU / 10 - Math.PI / 2 + q, l = k % 2 ? r * .45 : r; b.lineTo(x + Math.cos(u) * l, y + Math.sin(u) * l); } b.closePath(); b.fill(); };
+  b.lineCap = 'round'; b.lineJoin = 'round';
   // the night sky: deep violet to magenta at the horizon, stars, a pale moon
   const sky = b.createLinearGradient(0, TOP, 0, TOP + 240);
-  sky.addColorStop(0, '#120a26'); sky.addColorStop(1, '#3a1450');
+  sky.addColorStop(0, '#1a1040'); sky.addColorStop(.55, '#46206a'); sky.addColorStop(1, '#9a4378');
   b.fillStyle = sky; b.fillRect(0, TOP, W, 240);
   for (let k = 0; k < 70; k++) { b.fillStyle = `rgba(255,255,255,${.3 + R() * .6})`; const z = R() < .1 ? 2 : 1; b.fillRect(R() * W, TOP + R() * 180, z, z); }
   const mg = b.createRadialGradient(160, TOP + 40, 2, 160, TOP + 40, 18); mg.addColorStop(0, '#fff8e6'); mg.addColorStop(1, '#c9b8e8');
   b.fillStyle = 'rgba(255,240,220,.12)'; b.beginPath(); b.arc(160, TOP + 40, 34, 0, TAU); b.fill();
   b.fillStyle = mg; b.beginPath(); b.arc(160, TOP + 40, 16, 0, TAU); b.fill();
-  // the Ferris wheel behind, lit with bulbs, on an A-frame
+  paw(160, TOP + 41, 1.6, 'rgba(120,95,160,.4)', -.2);
+  // far away: a roller coaster and striped circus tents under flags
+  b.strokeStyle = '#5a2f78'; b.lineWidth = 2; for (let x = 0; x <= W; x += 14) { const y = TOP + 150 - Math.sin(x * .022 + .4) * 34; b.beginPath(); b.moveTo(x, TOP + 240); b.lineTo(x, y); b.stroke(); b.beginPath(); b.moveTo(x, y + 26); b.lineTo(x + 14, y + 44); b.stroke(); } for (const [d, w] of [[0, 4], [5, 2]]) { b.strokeStyle = d ? '#7a4498' : '#8f55ac'; b.lineWidth = w; b.beginPath(); for (let x = 0; x <= W; x += 6) b.lineTo(x, TOP + 150 - Math.sin(x * .022 + .4) * 34 + d); b.stroke(); }
+  for (let k = 0; k < 3; k++) { const x = 196 + k * 17, y = TOP + 150 - Math.sin(x * .022 + .4) * 34 - 6, c = ['#ff6bd6', '#ffd166', '#4cc9f0'][k]; ears(x, y - 4, 6, 6, c); b.fillStyle = c; rr(x - 7, y - 5, 14, 10, 3, b); b.fill(); }
+  for (const [x, w, h, c] of [[222, 48, 74, '#c0447e'], [284, 32, 52, '#3f7fae']]) { const y = TOP + 236; for (let k = 0; k < 8; k++) { b.fillStyle = k % 2 ? '#d9c2dc' : c; b.beginPath(); b.moveTo(x, y - h); b.quadraticCurveTo(x - w * .25 + k * w * .062, y - h * .62, x - w + k * w / 4, y - h * .4); b.lineTo(x - w + (k + 1) * w / 4, y - h * .4); b.quadraticCurveTo(x - w * .25 + (k + 1) * w * .062, y - h * .62, x, y - h); b.fill(); b.fillRect(x - w * .86 + k * w * .215, y - h * .4, w * .216, h * .4 + 4); } b.fillStyle = 'rgba(40,12,60,.28)'; b.fillRect(x - w * .86, y - h * .4, w * 1.72, 4); b.fillStyle = '#2a1038'; b.beginPath(); b.moveTo(x - 8, y + 4); b.lineTo(x, y - h * .34); b.lineTo(x + 8, y + 4); b.fill(); b.strokeStyle = '#e8c27a'; b.lineWidth = 1.5; b.beginPath(); b.moveTo(x, y - h); b.lineTo(x, y - h - 12); b.stroke(); b.fillStyle = '#ffd166'; b.beginPath(); b.moveTo(x, y - h - 12); b.lineTo(x + 11, y - h - 8.5); b.lineTo(x, y - h - 5); b.fill(); }
+  // the Ferris wheel behind, lit with bulbs, on an A-frame; the cabins have cat ears
   const [wx, wy, wr] = PARK.wheel;
-  b.strokeStyle = '#3a2450'; b.lineWidth = 7; b.lineCap = 'round';
+  b.strokeStyle = '#6a4590'; b.lineWidth = 7; b.lineCap = 'round';
   b.beginPath(); b.moveTo(wx - 50, TOP + 240); b.lineTo(wx, wy); b.lineTo(wx + 50, TOP + 240); b.stroke();
-  b.save(); b.globalAlpha = .7;
+  b.save(); b.globalAlpha = .9;
   b.strokeStyle = 'rgba(199,125,255,.55)'; b.lineWidth = 4; b.beginPath(); b.arc(wx, wy, wr, 0, TAU); b.stroke();
   b.strokeStyle = 'rgba(199,125,255,.25)'; b.lineWidth = 2; b.beginPath(); b.arc(wx, wy, wr * .7, 0, TAU); b.stroke();
   for (let k = 0; k < 12; k++) {
     const a = k / 12 * TAU; b.strokeStyle = 'rgba(199,125,255,.35)'; b.lineWidth = 1.5; b.beginPath(); b.moveTo(wx, wy); b.lineTo(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr); b.stroke();
-    b.fillStyle = ['#ffd166', '#ff6bd6', '#4cc9f0'][k % 3]; b.fillRect(wx + Math.cos(a) * wr - 7, wy + Math.sin(a) * wr + 2, 14, 11);
+    b.fillStyle = ['#ffd166', '#ff6bd6', '#4cc9f0'][k % 3]; const gx = wx + Math.cos(a) * wr, gy = wy + Math.sin(a) * wr + 5; ears(gx, gy + 1, 8, 7, b.fillStyle); rr(gx - 9, gy, 18, 13, 4, b); b.fill(); b.fillStyle = '#3a1c58'; rr(gx - 6, gy + 3, 12, 5, 2, b); b.fill(); if (k % 4 === 1) { ears(gx, gy + 6, 3.4, 3.4, '#ffe8c0'); C(gx, gy + 6.6, 2.4, '#ffe8c0'); }
   }
   for (let k = 0; k < 36; k++) { const a = k / 36 * TAU; b.fillStyle = k % 2 ? '#fff3c4' : '#ffb3e6'; b.beginPath(); b.arc(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr, 1.8, 0, TAU); b.fill(); }
-  b.fillStyle = '#c77dff'; b.beginPath(); b.arc(wx, wy, 8, 0, TAU); b.fill();
+  ears(wx, wy - 9, 15, 15, '#c77dff'); C(wx, wy, 17, '#c77dff'); C(wx - 6, wy - 2, 2, '#2a1240'); C(wx + 6, wy - 2, 2, '#2a1240'); E(wx, wy + 3, 2, 1.4, '#2a1240'); b.strokeStyle = '#2a1240'; b.lineWidth = 1.2; for (const m of [-1, 1]) { b.beginPath(); b.arc(wx + m * 2.4, wy + 5, 2.4, .3, Math.PI - .3); b.stroke(); b.beginPath(); b.moveTo(wx + m * 8, wy + 4); b.lineTo(wx + m * 15, wy + 3); b.stroke(); }
   b.restore();
   // the carousel on the left: a striped canopy, poles and horses
   const [cx, cy] = PARK.carousel;
@@ -4328,27 +4337,36 @@ function roomPark(b, ch) {
   b.fillStyle = '#ffd166'; b.beginPath(); b.arc(cx, cy - 84, 6, 0, TAU); b.fill();
   for (let k = 0; k < 9; k++) { b.fillStyle = ['#ffd166', '#ff6bd6', '#4cc9f0'][k % 3]; b.beginPath(); b.arc(cx - 76 + k * 19, cy - 24, 4, Math.PI, 0); b.fill(); }
   b.fillStyle = '#5a3a7a'; b.fillRect(cx - 76, cy - 22, 152, 6);
-  for (let k = 0; k < 5; k++) {
-    const px = cx - 60 + k * 30; b.fillStyle = '#e8c27a'; b.fillRect(px - 1.5, cy - 16, 3, 44);
-    b.fillStyle = ['#f4efe6', '#ffd166', '#4cc9f0', '#ff6bd6', '#9ee06a'][k];
-    b.beginPath(); b.ellipse(px, cy + 6 + (k % 2) * 6, 11, 6, 0, 0, TAU); b.fill(); b.fillRect(px + 6, cy - 2 + (k % 2) * 6, 5, 9);
-  }
-  b.fillStyle = '#3a2450'; b.beginPath(); b.ellipse(cx, cy + 30, 82, 10, 0, 0, TAU); b.fill();
+  ears(cx, cy - 86, 12, 13, '#ffd166'); C(cx, cy - 86, 9, '#ffd166'); C(cx - 3, cy - 87, 1.3, '#5a3a10'); C(cx + 3, cy - 87, 1.3, '#5a3a10'); b.fillStyle = 'rgba(255,214,140,.2)'; b.fillRect(cx - 74, cy - 16, 148, 46); b.fillStyle = '#8a4a9a'; b.fillRect(cx - 13, cy - 16, 26, 44); star5(cx, cy + 2, 8, '#ffd166');
+  for (let k = 0; k < 5; k++) { if (k === 2) continue; const x = cx - 60 + k * 30, y = cy + 6 + (k % 2) * 6, c = ['#f4efe6', '#f2a552', '', '#8f9ac0', '#f7b6cf'][k]; b.fillStyle = '#e8c27a'; b.fillRect(x - 1.5, cy - 16, 3, 44); b.strokeStyle = c; b.lineWidth = 3; b.beginPath(); b.moveTo(x - 9, y); b.quadraticCurveTo(x - 17, y - 3, x - 13, y - 11); b.stroke(); for (const u of [-7, 6]) { b.beginPath(); b.moveTo(x + u, y + 3); b.lineTo(x + u + 3, y + 11); b.stroke(); } E(x, y, 11, 6.4, c); C(x + 9, y - 6, 5.8, c); ears(x + 9, y - 9, 5.6, 6, c); C(x + 11, y - 6.5, 1, '#2a1240'); b.fillStyle = ['#ff6bd6', '#4cc9f0', '', '#ffd166', '#7a5ae0'][k]; rr(x - 5, y - 7, 9, 7, 2, b); b.fill(); }
+  E(cx, cy + 34, 82, 10, '#3a1c50'); E(cx, cy + 30, 82, 10, '#8a4a9a'); E(cx, cy + 28, 78, 7.4, '#a864b4');
   b.fillStyle = 'rgba(255,209,102,.6)'; for (let k = 0; k < 12; k++) { b.beginPath(); b.arc(cx - 72 + k * 13, cy + 30, 1.8, 0, TAU); b.fill(); }
   // the park floor: checkered pavement with confetti, popcorn and a lit fence along the back
   const fy = TOP + 240;
-  b.fillStyle = '#1a1028'; b.fillRect(0, fy, W, BOT - fy);
-  for (let y = fy, j = 0; y < BOT; y += 40, j++) for (let x = 0, i = 0; x < W; x += 40, i++) { b.fillStyle = (i + j) % 2 ? '#22163a' : '#1c1230'; b.fillRect(x, y, 40, 40); }
-  for (let k = 0; k < 160; k++) { b.fillStyle = ['#ffd166', '#ff6bd6', '#4cc9f0', '#9ee06a'][Math.floor(R() * 4)]; b.save(); b.translate(R() * W, fy + R() * (BOT - fy)); b.rotate(R() * 3); b.globalAlpha = .35; b.fillRect(-2, -1, 4, 2); b.restore(); }
-  b.fillStyle = 'rgba(255,248,220,.3)'; for (let k = 0; k < 18; k++) { b.beginPath(); b.arc(R() * W, fy + 20 + R() * (BOT - fy - 60), 2.2, 0, TAU); b.fill(); }
-  b.fillStyle = '#2a1a3a'; b.fillRect(0, fy - 4, W, 8);
-  for (let x = 6; x < W; x += 18) { b.fillStyle = '#3a2450'; b.fillRect(x, fy - 18, 3, 16); b.fillStyle = ['#ffd166', '#ff6bd6', '#4cc9f0'][(x / 18 | 0) % 3]; b.beginPath(); b.arc(x + 1.5, fy - 20, 2.5, 0, TAU); b.fill(); }
+  b.save(); b.beginPath(); b.rect(0, fy, W, BOT - fy); b.clip(); b.fillStyle = '#231536'; b.fillRect(0, fy, W, BOT - fy); const Q = 45; for (let y = fy, j = 0; y < BOT; y += Q, j++) for (let x = 0, i = 0; x < W; x += Q, i++) { const c = (i + j) % 2 ? ['#5d4080', '#473064'] : ['#493668', '#382851'], g2 = b.createLinearGradient(x, y, x + Q, y + Q); g2.addColorStop(0, c[0]); g2.addColorStop(1, c[1]); b.fillStyle = g2; rr(x + 1, y + 1, Q - 2, Q - 2, 4, b); b.fill(); b.fillStyle = 'rgba(245,220,255,.14)'; b.fillRect(x + 5, y + 1.5, Q - 10, 1.4); for (let k = 0; k < 7; k++) { b.fillStyle = R() < .5 ? 'rgba(255,230,255,.09)' : 'rgba(10,4,24,.2)'; b.fillRect(x + 3 + R() * (Q - 8), y + 4 + R() * (Q - 9), 1.5 + R() * 2.5, 1.5 + R() * 1.5); } if (R() < .09) { b.strokeStyle = 'rgba(16,6,30,.5)'; b.lineWidth = 1.2; b.beginPath(); b.moveTo(x + 4, y + 8 + R() * 14); b.lineTo(x + 18 + R() * 8, y + 22); b.lineTo(x + 28 + R() * 10, y + Q - 4); b.stroke(); } if ((i + j) % 2 === 0 && R() < .16) star5(x + Q / 2, y + Q / 2, 8, 'rgba(255,209,102,.16)', R()); } b.restore();
+  // the ring's emblem painted on the pavement: a cat in a top hat and a bow tie on a star, a striped circus kerb round it; muted so the play stands out
+  b.save(); b.translate(225, 432); C(0, 0, 122, 'rgba(18,8,34,.4)'); b.lineCap = 'butt'; b.lineWidth = 13; for (let k = 0; k < 32; k++) { b.strokeStyle = k % 2 ? 'rgba(255,107,180,.3)' : 'rgba(255,240,225,.26)'; b.beginPath(); b.arc(0, 0, 114, k * TAU / 32, (k + 1) * TAU / 32); b.stroke(); } b.lineCap = 'round'; star5(0, 4, 106, 'rgba(255,209,102,.13)');
+  const cl = 'rgba(255,226,180,.36)', ink = 'rgba(34,14,52,.7)'; b.fillStyle = cl; b.beginPath(); b.moveTo(-46, 14); b.lineTo(-44, -36); b.lineTo(-20, -20); b.quadraticCurveTo(0, -25, 20, -20); b.lineTo(44, -36); b.lineTo(46, 14); b.quadraticCurveTo(41, 52, 0, 54); b.quadraticCurveTo(-41, 52, -46, 14); b.closePath(); b.fill(); b.fillStyle = 'rgba(255,107,180,.42)'; b.save(); b.translate(4, -26); b.rotate(.12); rr(-19, -44, 38, 42, 3, b); b.fill(); rr(-30, -5, 60, 7, 3, b); b.fill(); b.fillStyle = 'rgba(255,226,140,.5)'; b.fillRect(-19, -15, 38, 7); b.restore();
+  for (const m of [-1, 1]) { E(m * 18, 8, 4.6, 6.6, ink); b.strokeStyle = ink; b.lineWidth = 2.3; for (const d of [-1, 1]) { b.beginPath(); b.moveTo(m * 26, 24 + d * 3); b.lineTo(m * 43, 21 + d * 7); b.stroke(); } b.beginPath(); b.arc(m * 4.8, 27, 4.8, .3, Math.PI - .3); b.stroke(); b.fillStyle = 'rgba(255,107,180,.42)'; b.beginPath(); b.moveTo(0, 63); b.lineTo(m * 22, 52); b.lineTo(m * 22, 74); b.closePath(); b.fill(); } E(0, 22, 4.6, 3.2, ink); C(0, 63, 4.6, 'rgba(255,226,140,.55)'); b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 22px ${FD}`; b.fillStyle = 'rgba(255,215,140,.42)'; b.fillText('21', 0, 90); paw(-24, 87, 1, 'rgba(255,215,140,.34)', -.3); paw(24, 87, 1, 'rgba(255,215,140,.34)', .3); b.restore();
+  for (let k = 0; k < 150; k++) { b.fillStyle = ['#ffd166', '#ff6bd6', '#4cc9f0', '#9ee06a'][Math.floor(R() * 4)]; b.save(); b.translate(R() * W, fy + R() * (BOT - fy)); b.rotate(R() * 3); b.globalAlpha = .42; b.fillRect(-2, -1, 4.4, 2.2); b.restore(); }
+  for (let k = 0; k < 6; k++) paw(312 + k * 14, 592 - k * 10 + (k % 2) * 9, 1.05, `rgba(255,190,225,${.4 - k * .05})`, .9);
+  b.fillStyle = 'rgba(0,0,0,.3)'; b.fillRect(0, fy + 4, W, 7); b.fillStyle = '#5a3478'; b.fillRect(0, fy - 4, W, 8); b.fillStyle = 'rgba(255,225,255,.25)'; b.fillRect(0, fy - 4, W, 1.4);
+  for (let x = 6; x < W; x += 18) { b.fillStyle = '#7a4c98'; b.fillRect(x, fy - 18, 3, 16); b.fillStyle = ['#ffd166', '#ff6bd6', '#4cc9f0'][(x / 18 | 0) % 3]; b.beginPath(); b.arc(x + 1.5, fy - 20, 2.5, 0, TAU); b.fill(); }
   windowLight(b, ch, .04);
   // coloured spotlight pools on the pavement, as if from the rides' lamps
   for (const [px, py, pr, pc] of [[110, TOP + 330, 120, '255,107,214'], [340, TOP + 420, 130, '76,201,240'], [180, TOP + 540, 110, '255,209,102'], [400, TOP + 580, 90, '199,125,255']]) {
     const pg = b.createRadialGradient(px, py, 4, px, py, pr); pg.addColorStop(0, `rgba(${pc},.24)`); pg.addColorStop(1, `rgba(${pc},0)`);
     b.fillStyle = pg; b.beginPath(); b.ellipse(px, py, pr, pr * .7, 0, 0, TAU); b.fill();
   }
+  // by the left edge: a cotton candy stand; by the right edge: a strength tester with a cat's bell
+  b.save(); b.translate(27, 408); E(0, 47, 27, 6, 'rgba(0,0,0,.4)'); b.fillStyle = '#e9e0ea'; rr(-22, 8, 44, 38, 3, b); b.fill(); b.fillStyle = '#ff7ac0'; for (let k = 0; k < 4; k++) b.fillRect(-22 + k * 11.5, 8, 6, 38); b.fillStyle = '#7a4c98'; b.fillRect(-25, 4, 50, 6); b.fillRect(-21, -34, 2.5, 40); b.fillRect(18.5, -34, 2.5, 40); for (const [x, y, c] of [[-10, -10, '#ffb3dc'], [8, -13, '#a8e2f5']]) { b.strokeStyle = '#f0e0c0'; b.lineWidth = 2; b.beginPath(); b.moveTo(x, 5); b.lineTo(x, y); b.stroke(); ears(x, y - 4, 8, 9, c); C(x, y, 8.4, c); E(x - 2.5, y - 3, 3, 2, 'rgba(255,255,255,.6)', -.5); } for (let k = 0; k < 6; k++) { b.fillStyle = k % 2 ? '#ff7ac0' : '#f7eef6'; b.beginPath(); b.moveTo(0, -52); b.lineTo(-27 + k * 9, -34); b.lineTo(-18 + k * 9, -34); b.closePath(); b.fill(); b.beginPath(); b.arc(-22.5 + k * 9, -34, 4.5, 0, Math.PI); b.fill(); } b.restore();
+  b.save(); b.translate(W - 22, 404); E(0, 72, 23, 5, 'rgba(0,0,0,.4)'); b.fillStyle = '#e9e0ea'; rr(-10, -56, 20, 124, 4, b); b.fill(); for (let k = 0; k < 8; k++) { b.fillStyle = ['#ff5f7a', '#ff8f5a', '#ffd166', '#c8e06a', '#7fd98a', '#5fd0c8', '#5fa8e6', '#8a7ae0'][k]; b.fillRect(-7, -49 + k * 13, 14, 10); } b.fillStyle = '#5a3478'; rr(-1.5, -50, 3, 106, 1, b); b.fill(); ears(0, -62, 13, 13, '#ffd166'); C(0, -60, 12.5, '#ffd166'); C(-4, -61, 1.5, '#5a3a10'); C(4, -61, 1.5, '#5a3a10'); E(0, -57, 1.6, 1.1, '#5a3a10'); b.fillStyle = '#c0447e'; rr(-17, 62, 34, 10, 3, b); b.fill(); E(0, 62, 10, 3, '#ffd166'); b.restore();
+  // bottom corners: a ticket booth with ears, a heap of prizes
+  b.save(); b.translate(32, BOT - 42); E(0, 33, 32, 6, 'rgba(0,0,0,.42)'); ears(0, -28, 26, 17, '#4a9ac4'); b.fillStyle = '#f0e6ee'; rr(-24, -26, 48, 60, 3, b); b.fill(); b.fillStyle = '#4a9ac4'; for (let k = 0; k < 4; k++) b.fillRect(-24 + k * 13.6, 8, 7, 26); b.fillStyle = '#2a1240'; rr(-17, -17, 34, 21, 3, b); b.fill(); b.fillStyle = 'rgba(255,214,130,.4)'; rr(-17, -17, 34, 21, 3, b); b.fill(); b.fillStyle = '#4a9ac4'; rr(-28, -31, 56, 8, 3, b); b.fill(); for (let k = 0; k < 6; k++) C(-22 + k * 8.8, -27, 1.8, '#fff0b8'); b.fillStyle = '#7a4c98'; b.fillRect(-21, 4, 42, 4); b.save(); b.translate(0, -7); b.rotate(-.12); b.fillStyle = '#ffd166'; rr(-11, -5, 22, 10, 2, b); b.fill(); paw(0, 0, .7, '#a86a10'); b.restore(); b.restore();
+  b.save(); b.translate(W - 34, BOT - 24); E(0, 13, 32, 6, 'rgba(0,0,0,.42)'); ears(-13, -13, 11, 12, '#f2a552'); E(-13, 4, 12, 10, '#f2a552'); C(-13, -9, 11, '#f2a552'); E(-13, 5, 6.5, 6, '#ffe2b8'); C(-17, -10, 1.6, '#2a1240'); C(-9, -10, 1.6, '#2a1240'); E(-13, -6, 1.7, 1.2, '#8a3a3a'); b.strokeStyle = '#4a9ac4'; b.lineWidth = 3; b.beginPath(); b.arc(-13, -6, 9, .6, Math.PI - .6); b.stroke(); C(13, 1, 12, '#ff6bb8'); b.strokeStyle = 'rgba(255,230,245,.7)'; b.lineWidth = 3; b.beginPath(); b.ellipse(13, 1, 11, 4, .5, 0, TAU); b.stroke(); E(9, -5, 3.6, 2.2, 'rgba(255,255,255,.6)', -.5); b.restore();
+  // on the pavement: a striped bucket of popcorn, a clown's horn and two ticket stubs
+  b.save(); b.translate(134, BOT - 40); E(2, 21, 22, 5, 'rgba(0,0,0,.42)'); for (const [x, y] of [[-11, -14], [-4, -18], [4, -17], [11, -13], [-7, -11], [1, -12], [8, -10]]) { C(x, y, 5, '#fff0c8'); C(x + 1.4, y + 1.4, 2.2, '#f2c868'); } for (let k = 0; k < 6; k++) { b.fillStyle = k % 2 ? '#f7eef6' : '#e2506e'; b.beginPath(); b.moveTo(-17 + k * 5.7, -9); b.lineTo(-11.3 + k * 5.7, -9); b.lineTo(-8 + k * 4 - .1, 21); b.lineTo(-12 + k * 4, 21); b.closePath(); b.fill(); } C(0, 5, 7.5, '#ffd166'); paw(0, 5, .85, '#a86a10'); for (const [x, y] of [[24, 17], [31, 8], [-24, 16]]) { C(x, y, 3.2, '#fff0c8'); C(x + 1, y + 1, 1.3, '#f2c868'); } b.restore();
+  b.save(); b.translate(296, BOT - 32); b.rotate(-.25); E(4, 9, 28, 5, 'rgba(0,0,0,.4)'); const hn = b.createLinearGradient(0, -12, 0, 12); hn.addColorStop(0, '#ffe08a'); hn.addColorStop(1, '#b87a24'); b.fillStyle = hn; b.beginPath(); b.moveTo(-10, -3); b.quadraticCurveTo(12, -3, 25, -13); b.lineTo(25, 13); b.quadraticCurveTo(12, 3, -10, 3); b.closePath(); b.fill(); E(25, 0, 3.4, 13, '#8a5a18'); E(-19, 0, 11, 8.5, '#e2506e'); E(-22, -3, 4, 2.4, 'rgba(255,255,255,.5)', -.4); b.restore(); for (const [x, y, q, c] of [[204, BOT - 26, .4, '#ffd166'], [222, BOT - 18, -.3, '#9fdcf0']]) { b.save(); b.translate(x, y); b.rotate(q); b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(-8, -3, 18, 9); b.fillStyle = c; rr(-9, -5, 18, 9, 1.5, b); b.fill(); star5(0, -.5, 3, 'rgba(90,40,80,.6)'); b.restore(); }
   vignette(b, '8,4,12', .55);
   hudBars(b, ch, c => {
     c.globalAlpha = .75; for (let x = 0; x < W; x += 16) { c.fillStyle = ['#c77dff', '#ffd166', '#4cc9f0'][(x / 16 | 0) % 3]; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 13, 0); c.lineTo(x + 6.5, 9); c.closePath(); c.fill(); } c.globalAlpha = 1;
