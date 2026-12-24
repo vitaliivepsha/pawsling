@@ -9916,78 +9916,134 @@ function drawNutcracker(e, r, t) {
   ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.ellipse(r * .34, -r * 1.3, r * .1, r * .2, .4, 0, TAU); ctx.fill();
 }
 function drawGarlandBoss(e, r, t) {
-  // TWINKLE GARLAND: a big tangle of fir-green wire coiled into a ball, studded with glass bulbs that chase in turn,
-  // and a chunky plug for a head with two brass prongs and eyes. Before it attacks, and while it's lit, every bulb
-  // burns bright and sparks jump between them
-  const angry = e.timer <= 1, lit = angry || (G && G.garlandLit > 0), tt = RM ? 0 : t;
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, r * .95, r * .9, r * .15, 0, 0, TAU); ctx.fill();
+  // TWINKLE GARLAND: a fat, bristling ball of fir-green wire and tinsel stuck full of big glass bulbs that chase in
+  // turn, two loose ends of cable for arms, and a big steel plug for a head: brass prongs, a visor and a jagged grin.
+  // Before it attacks, and while it's lit, every bulb burns bright, sparks jump about and the eyes go red
+  const angry = e.timer <= 1, lit = angry || (G && G.garlandLit > 0), tt = RM ? 0 : t, cy = r * .24, R = r * .76;
+  const cols = ['#ff4d5f', '#ffd166', '#36d6c3', '#ffffff', '#d08bff', '#ff9a3c'];
+  const bulb = (x, y, a, s, q) => {
+    const on = lit || RM || (q + Math.floor(tt * 3)) % 3 !== 0, col = cols[q % 6];
+    if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x, y, s * (lit ? 2.7 : 2), hexRgb(col), lit ? .6 : .38); ctx.restore(); }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.fillStyle = '#c98a1a'; rr(-s * .36, -s * 1.02, s * .72, s * .5, s * .1); ctx.fill(); ctx.fillStyle = '#ffe49a'; ctx.fillRect(-s * .36, -s * .86, s * .72, s * .1);
+    ctx.fillStyle = col; ctx.globalAlpha *= on ? 1 : .5; ctx.beginPath(); ctx.moveTo(-s * .34, -s * .56); ctx.bezierCurveTo(-s * .95, 0, -s * .6, s * .72, 0, s * 1.12); ctx.bezierCurveTo(s * .6, s * .72, s * .95, 0, s * .34, -s * .56); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,12,32,.45)'; ctx.lineWidth = r * .02; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(-s * .26, -s * .02, s * .13, s * .3, .25, 0, TAU); ctx.fill();
+    ctx.restore();
+  };
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, r * 1.02, r * .86, r * .13, 0, 0, TAU); ctx.fill();
   ctx.lineCap = 'round';
-  // the coil
-  for (let pass = 0; pass < 2; pass++) {
-    ctx.strokeStyle = pass ? '#2f7a44' : '#14351f'; ctx.lineWidth = pass ? r * .08 : r * .13;
-    ctx.beginPath();
-    for (let a = 0; a <= TAU * 3.2; a += .12) { const rad = r * (.18 + a * .04), w2 = Math.sin(a * 2.3) * r * .04; ctx.lineTo(Math.cos(a + tt * .3) * (rad + w2), r * .2 + Math.sin(a + tt * .3) * (rad + w2) * .78); }
+  // the loose ends, lashing about: up in the air when it's about to attack
+  for (const sd of [-1, 1]) {
+    const w = Math.sin(tt * (angry ? 7 : 2.4) + sd) * r * .07, hx = sd * r * 1.1, hy = (angry ? -r * .22 : r * .3) + w;
+    for (const [lw, col] of [[.15, '#0f2c1b'], [.08, '#4fc46f']]) { ctx.strokeStyle = col; ctx.lineWidth = r * lw; ctx.beginPath(); ctx.moveTo(sd * r * .55, r * .3); ctx.quadraticCurveTo(sd * r * 1.02, r * .74 + w, hx, hy); ctx.stroke(); }
+    bulb(hx, hy - r * .06, Math.PI + sd * .35, r * .13, sd > 0 ? 0 : 1);
+  }
+  // tinsel bristling all round the ball, a gold layer over a green one
+  for (const [n, len, lw, col] of [[34, .2, .07, '#1c5a35'], [34, .14, .035, '#8be08f'], [17, .19, .03, '#ffd166']]) {
+    ctx.strokeStyle = col; ctx.lineWidth = r * lw; ctx.beginPath();
+    for (let q = 0; q < n; q++) { const a = q * TAU / n + n * .3, l = r * len * (.75 + .25 * Math.sin(q * 2.7 + tt * 3)); ctx.moveTo(Math.cos(a) * R * .94, cy + Math.sin(a) * R * .94); ctx.lineTo(Math.cos(a + .1) * (R + l), cy + Math.sin(a + .1) * (R + l)); }
     ctx.stroke();
   }
-  // the bulbs
-  const N = 16;
-  for (let q = 0; q < N; q++) {
-    const a = q * 1.25 + tt * .3, rad = r * (.18 + (q * 1.25) * .04), bx = Math.cos(a) * rad, by = r * .2 + Math.sin(a) * rad * .78, on = lit || RM || (q + Math.floor(tt * 4)) % 3 === 0, col = ['#e63946', '#ffd166', '#2a9d8f', '#ffffff', '#c77dff'][q % 5];
-    ctx.save(); ctx.translate(bx, by); ctx.rotate(a + Math.PI / 2);
-    ctx.fillStyle = '#2a2a2a'; ctx.fillRect(-r * .04, -r * .1, r * .08, r * .06);
-    ctx.fillStyle = on ? col : '#5a5060'; ctx.beginPath(); ctx.ellipse(0, r * .03, r * .09, r * .13, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.55)'; circ(-r * .02, -r * .01, r * .02);
-    ctx.restore();
-    if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(bx, by, r * (lit ? .28 : .18), hexRgb(col), lit ? .7 : .45); ctx.restore(); }
+  // the ball, then the wire wound round it every which way
+  const bg = ctx.createRadialGradient(-r * .25, cy - r * .3, r * .1, 0, cy, R); bg.addColorStop(0, '#2f8a4c'); bg.addColorStop(.65, '#17502f'); bg.addColorStop(1, '#0b2a19');
+  ctx.fillStyle = bg; circ(0, cy, R);
+  ctx.save(); ctx.beginPath(); ctx.arc(0, cy, R, 0, TAU); ctx.clip(); ctx.translate(0, cy); ctx.rotate(Math.sin(tt * .8) * .08);
+  for (let q = 0; q < 9; q++) {
+    ctx.save(); ctx.rotate(q * 2.4); ctx.beginPath(); ctx.ellipse(0, r * (.1 + q % 3 * .16), R * 1.04, R * (.24 + q % 4 * .15), 0, Math.PI, TAU);
+    ctx.strokeStyle = 'rgba(6,26,15,.75)'; ctx.lineWidth = r * .12; ctx.stroke(); ctx.strokeStyle = ['#3fae5f', '#5fcf7a', '#2f9350'][q % 3]; ctx.lineWidth = r * .066; ctx.stroke(); ctx.restore();
   }
-  if (lit && !RM) { ctx.strokeStyle = 'rgba(255,240,180,.8)'; ctx.lineWidth = 1.5; for (let q = 0; q < 3; q++) { const a = tt * 9 + q * 2.1; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * .4, r * .2 + Math.sin(a) * r * .3); ctx.lineTo(Math.cos(a + .4) * r * .48 + 4, r * .2 + Math.sin(a + .4) * r * .36 - 4); ctx.lineTo(Math.cos(a + .8) * r * .42, r * .2 + Math.sin(a + .8) * r * .32); ctx.stroke(); } }
-  // the plug head
-  ctx.strokeStyle = '#14351f'; ctx.lineWidth = r * .1; ctx.beginPath(); ctx.moveTo(0, -r * .35); ctx.quadraticCurveTo(-r * .2, -r * .1, 0, r * .05); ctx.stroke();
-  const pg = ctx.createLinearGradient(-r * .36, 0, r * .36, 0); pg.addColorStop(0, '#8a929d'); pg.addColorStop(.45, '#f4f6f8'); pg.addColorStop(1, '#6a7078');
-  ctx.fillStyle = pg; rr(-r * .36, -r * .98, r * .72, r * .6, r * .14); ctx.fill();
-  ctx.strokeStyle = '#4a5058'; ctx.lineWidth = 2; rr(-r * .36, -r * .98, r * .72, r * .6, r * .14); ctx.stroke();
-  const brass = ctx.createLinearGradient(0, -r * 1.2, 0, -r * .98); brass.addColorStop(0, '#fff3c4'); brass.addColorStop(1, '#c98a1a');
-  ctx.fillStyle = brass; ctx.fillRect(-r * .2, -r * 1.22, r * .1, r * .26); ctx.fillRect(r * .1, -r * 1.22, r * .1, r * .26);
-  ctx.fillStyle = '#15121c'; rr(-r * .27, -r * .84, r * .54, r * .26, r * .1); ctx.fill();
-  angryEyes(0, -r * .71, r * .42, lit ? '#ff3b5c' : '#ffb03a');
+  ctx.restore();
+  // the bulbs
+  for (let q = 0; q < 11; q++) {
+    const row = q < 7, a = row ? -.32 + q * (Math.PI + .64) / 6 : .5 + (q - 7) * (Math.PI - 1) / 3, d = R * (row ? .8 : .4), sw = Math.sin(tt * 2 + q * 1.7) * .12;
+    bulb(Math.cos(a) * d, cy + Math.sin(a) * d + (row ? 0 : r * .1), a - Math.PI / 2 + sw, r * (row ? .15 : .125), q + 1);
+  }
+  if (lit && !RM) {
+    ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = r * .03; ctx.lineJoin = 'round';
+    for (let q = 0; q < 4; q++) { const a = Math.floor(tt * 9 + q * 3) * 1.9 + q; ctx.beginPath(); for (let j = 0; j < 4; j++) { const d = R * (.86 + (j % 2) * .22); ctx.lineTo(Math.cos(a + j * .13) * d, cy + Math.sin(a + j * .13) * d); } ctx.stroke(); }
+  }
+  // the head: prongs, a steel plug with a rubber collar, a visor and a grin
+  ctx.save(); ctx.translate(0, Math.sin(tt * 2.6) * r * .025); ctx.rotate(Math.sin(tt * 1.7) * .04);
+  const brass = ctx.createLinearGradient(0, -r * 1.16, 0, -r * .8); brass.addColorStop(0, '#fff3c4'); brass.addColorStop(1, '#c98a1a');
+  for (const sd of [-1, 1]) { ctx.fillStyle = brass; rr(sd * r * .27 - r * .08, -r * 1.16, r * .16, r * .38, r * .05); ctx.fill(); ctx.strokeStyle = '#7a4d0c'; ctx.lineWidth = r * .025; ctx.stroke(); ctx.fillStyle = '#7a4d0c'; circ(sd * r * .27, -r * 1.04, r * .03); }
+  ctx.fillStyle = '#23262f'; rr(-r * .36, -r * .14, r * .72, r * .17, r * .07); ctx.fill();
+  const pg = ctx.createLinearGradient(-r * .58, 0, r * .58, 0); pg.addColorStop(0, '#7d8794'); pg.addColorStop(.35, '#f7f9fb'); pg.addColorStop(.7, '#c3cad3'); pg.addColorStop(1, '#666e79');
+  ctx.fillStyle = pg; rr(-r * .58, -r * .88, r * 1.16, r * .8, r * .2); ctx.fill(); ctx.strokeStyle = '#2b2f3a'; ctx.lineWidth = r * .045; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; rr(-r * .44, -r * .84, r * .88, r * .05, r * .025); ctx.fill();
+  ctx.fillStyle = '#12101c'; rr(-r * .48, -r * .75, r * .96, r * .3, r * .12); ctx.fill();
+  angryEyes(0, -r * .6, r * .74, lit ? '#ff3b5c' : '#ffb03a');
+  ctx.fillStyle = '#12101c'; ctx.beginPath(); ctx.moveTo(-r * .4, -r * .37); ctx.quadraticCurveTo(0, -r * .27, r * .4, -r * .37); ctx.quadraticCurveTo(r * .3, -r * .12, 0, -r * .12); ctx.quadraticCurveTo(-r * .3, -r * .12, -r * .4, -r * .37); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); for (let q = -2; q <= 2; q++) { const x = q * r * .135, y = -r * (.32 + Math.abs(q) * .012); ctx.moveTo(x - r * .06, y - r * .005); ctx.lineTo(x + r * .06, y - r * .005); ctx.lineTo(x, y + r * .11); } ctx.fill();
+  ctx.restore();
+  ctx.lineCap = 'butt';
 }
 function drawTreeBoss(e, r, t) {
-  // STAR TREE: a grand fir in four snow-tipped tiers with gold tinsel, a glowing star on top, lights twinkling, a
-  // grumpy face in the branches, and its baubles (e.baubles, up to four) hanging in their places; presents at its foot
-  const angry = e.timer <= 1, tt = RM ? 0 : t;
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, r * 1.02, r * 1.0, r * .14, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#5a3a22'; ctx.fillRect(-r * .12, r * .78, r * .24, r * .22);
-  for (const [w0, y0, h0] of [[1.9, .86, .62], [1.55, .38, .58], [1.18, -.06, .54], [.8, -.44, .5]]) {
-    const tg = ctx.createLinearGradient(-r * w0 / 2, 0, r * w0 / 2, 0); tg.addColorStop(0, '#155a34'); tg.addColorStop(.5, '#2fa060'); tg.addColorStop(1, '#124a2a');
-    ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(0, r * (y0 - h0)); ctx.lineTo(r * w0 / 2, r * y0); ctx.quadraticCurveTo(0, r * (y0 + .1), -r * w0 / 2, r * y0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(-r * w0 / 2, r * y0); ctx.quadraticCurveTo(0, r * (y0 + .1), r * w0 / 2, r * y0); ctx.quadraticCurveTo(0, r * (y0 + .03), -r * w0 / 2, r * y0); ctx.fill();
+  // STAR TREE: a stout fir in three shaggy tiers with snow lying on the boughs, gold tinsel, twinkling lights and a
+  // blazing star on top; a scowling face with a mouth full of teeth in the branches, twig arms, a pot for a foot. Its
+  // baubles (e.baubles, up to four) hang in their places: each one takes a hit
+  const angry = e.timer <= 1, tt = RM ? 0 : t, sway = Math.sin(tt * 1.6) * .025;
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, r * 1.03, r * .98, r * .13, 0, 0, TAU); ctx.fill();
+  // the pot, with a ribbon
+  ctx.fillStyle = '#5a3a22'; ctx.fillRect(-r * .13, r * .66, r * .26, r * .2);
+  const pot = ctx.createLinearGradient(-r * .36, 0, r * .36, 0); pot.addColorStop(0, '#8f1f2c'); pot.addColorStop(.4, '#e6485a'); pot.addColorStop(1, '#7a1826');
+  ctx.fillStyle = pot; ctx.beginPath(); ctx.moveTo(-r * .37, r * .77); ctx.lineTo(r * .37, r * .77); ctx.lineTo(r * .28, r * 1.05); ctx.lineTo(-r * .28, r * 1.05); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffd166'; ctx.fillRect(-r * .34, r * .87, r * .68, r * .055);
+  // presents at its foot
+  for (const [gx, gw, c1, c2] of [[-.64, .34, '#e63946', '#ffd166'], [.64, .3, '#2a9d8f', '#f4f8ff']]) {
+    ctx.fillStyle = c1; rr((gx - gw / 2) * r, r * .79, gw * r, r * .25, r * .03); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect((gx - gw / 2) * r, r * .79, gw * r, r * .06);
+    ctx.fillStyle = c2; ctx.fillRect(gx * r - r * .03, r * .79, r * .06, r * .25); ctx.beginPath(); ctx.ellipse(gx * r - r * .06, r * .76, r * .07, r * .035, .5, 0, TAU); ctx.ellipse(gx * r + r * .06, r * .76, r * .07, r * .035, -.5, 0, TAU); ctx.fill();
   }
-  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = r * .035; for (const [y0, w0] of [[.62, .72], [.18, .56], [-.24, .4]]) { ctx.beginPath(); ctx.moveTo(-r * w0, r * (y0 - .04)); ctx.quadraticCurveTo(0, r * (y0 + .1), r * w0, r * (y0 - .08)); ctx.stroke(); }
-  // lights
-  for (let q = 0; q < 12; q++) { const tier = q % 3, y0 = [.66, .22, -.2][tier], w0 = [.62, .46, .3][tier], bx = ((q * .618) % 1 * 2 - 1) * w0 * r, by = y0 * r + ((q * 5) % 3 - 1) * r * .03, on = RM || (q + Math.floor(tt * (angry ? 6 : 2.5))) % 3 !== 0; ctx.fillStyle = on ? (angry ? '#ff3b5c' : '#fff3c4') : '#3a5a3a'; circ(bx, by, r * .025 + .6); if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(bx, by, r * .08, angry ? '255,59,92' : '255,243,196', .7); ctx.restore(); } }
-  // the face
-  ctx.fillStyle = 'rgba(10,30,20,.55)'; rr(-r * .34, r * .0, r * .68, r * .26, r * .12); ctx.fill();
-  angryEyes(0, r * .13, r * .55, angry ? '#ff3b5c' : '#ffb03a');
+  ctx.save(); ctx.translate(0, r * .8); ctx.rotate(sway); ctx.translate(0, -r * .8);
+  // twig arms: raised when it's about to attack
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const sd of [-1, 1]) {
+    const lift = (angry ? -.42 : -.02) + Math.sin(tt * (angry ? 8 : 2) + sd) * .04, hx = sd * r * 1.08, hy = r * (.12 + lift);
+    ctx.beginPath(); ctx.moveTo(sd * r * .5, r * .28); ctx.lineTo(hx, hy); for (const [dx, dy] of [[.1, -.16], [.17, -.01], [-.02, -.18]]) { ctx.moveTo(hx, hy); ctx.lineTo(hx + sd * r * dx, hy + r * dy); }
+    ctx.strokeStyle = '#3a2413'; ctx.lineWidth = r * .1; ctx.stroke(); ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = r * .05; ctx.stroke();
+  }
+  // the tiers, from the bottom up: shaggy hems, a lit left side, needles, snow lying along the boughs
+  for (const [w0, y0, h0, n] of [[1, .78, .86, 7], [.84, .3, .86, 6], [.58, -.26, .68, 5]]) {
+    const hem = [], top = r * (y0 - h0), by = r * y0;
+    for (let q = 0; q <= n * 2; q++) { const u = q / n - 1; hem.push([u * w0 * r, by - (u * u * .16 - (q % 2 ? 0 : .09)) * r - (q % 2 ? r * .05 : 0)]); }
+    const tg = ctx.createLinearGradient(-r * w0, 0, r * w0, 0); tg.addColorStop(0, '#1f7a45'); tg.addColorStop(.4, '#43c274'); tg.addColorStop(1, '#0f4527');
+    const path = () => { ctx.beginPath(); ctx.moveTo(0, top); ctx.quadraticCurveTo(-r * w0 * .5, by - r * h0 * .36, hem[0][0], hem[0][1]); for (const [x, y] of hem) ctx.lineTo(x, y); ctx.quadraticCurveTo(r * w0 * .5, by - r * h0 * .36, 0, top); ctx.closePath(); };
+    ctx.fillStyle = tg; path(); ctx.fill(); ctx.strokeStyle = '#0b3019'; ctx.lineWidth = r * .045; ctx.stroke();
+    ctx.save(); path(); ctx.clip();
+    ctx.strokeStyle = 'rgba(190,255,205,.3)'; ctx.lineWidth = r * .025; ctx.beginPath(); for (let q = 0; q < 16; q++) { const u = frac(q * .618) * 2 - 1, v = .3 + frac(q * .37) * .6, x = u * w0 * v * r, y = top + h0 * v * r; ctx.moveTo(x, y); ctx.lineTo(x + u * r * .07, y + r * .08); } ctx.stroke();
+    // snow on the slopes
+    ctx.strokeStyle = 'rgba(245,250,255,.95)'; ctx.lineWidth = r * .11; ctx.beginPath(); ctx.moveTo(hem[0][0], hem[0][1]); ctx.quadraticCurveTo(-r * w0 * .52, by - r * h0 * .36, -r * w0 * .2, by - r * h0 * .7); ctx.moveTo(r * w0, hem[0][1]); ctx.quadraticCurveTo(r * w0 * .6, by - r * h0 * .3, r * w0 * .42, by - r * h0 * .47); ctx.stroke();
+    ctx.restore();
+  }
+  // tinsel, then the lights
+  for (const [lw, col] of [[.07, '#a86a10'], [.04, '#ffe08a']]) { ctx.strokeStyle = col; ctx.lineWidth = r * lw; ctx.beginPath(); for (const [y0, w0] of [[.5, .7], [-.4, .36]]) { ctx.moveTo(-r * w0, r * y0); ctx.quadraticCurveTo(0, r * (y0 + .22), r * w0, r * (y0 - .02)); } ctx.stroke(); }
+  [[-.78, .62], [-.2, .7], [.22, .69], [.76, .6], [-.6, .1], [.6, .08], [-.34, -.42], [.3, -.36], [0, -.5]].forEach(([bx, by], q) => {
+    const on = RM || (q + Math.floor(tt * (angry ? 7 : 2.5))) % 3 !== 0, col = ['#ff4d5f', '#ffd166', '#4cc9f0', '#d08bff'][q % 4];
+    if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(bx * r, by * r, r * .17, hexRgb(col), .55); ctx.restore(); }
+    ctx.fillStyle = on ? col : '#4a4456'; circ(bx * r, by * r, r * .05); ctx.fillStyle = 'rgba(255,255,255,.7)'; circ(bx * r - r * .015, by * r - r * .015, r * .016);
+  });
+  // the face: a dark hollow in the boughs, burning eyes, teeth
+  ctx.fillStyle = '#08200f'; ctx.beginPath(); ctx.ellipse(0, r * .01, r * .41, r * .24, 0, 0, TAU); ctx.fill();
+  angryEyes(0, -r * .07, r * .64, angry ? '#ff3b5c' : '#ffb03a');
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); for (let q = -2; q <= 2; q++) { const x = q * r * .108, y = r * (.06 - Math.abs(q) * .012); ctx.moveTo(x - r * .05, y); ctx.lineTo(x + r * .05, y); ctx.lineTo(x, y + r * .1); } ctx.fill();
   // baubles
-  const n = e.baubles == null ? 4 : e.baubles, spots = [[-.45, .58], [.45, .62], [-.3, .3], [.3, .34]], cols = ['#e63946', '#ffd166', '#4cc9f0', '#c77dff'];
+  const n = e.baubles == null ? 4 : e.baubles, spots = [[-.56, .5], [.56, .5], [-.21, .4], [.21, .4]], cols = ['#ff4d5f', '#ffd166', '#4cc9f0', '#d08bff'];
   for (let q = 0; q < 4; q++) {
     const [bx, by] = spots[q];
-    if (q >= n) { ctx.strokeStyle = 'rgba(255,209,102,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx * r, by * r - r * .12); ctx.lineTo(bx * r, by * r - r * .04); ctx.stroke(); continue; }
-    const sw = RM ? 0 : Math.sin(tt * 2 + q) * .15;
-    ctx.save(); ctx.translate(bx * r, by * r - r * .12); ctx.rotate(sw);
-    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, r * .04); ctx.stroke();
-    ctx.fillStyle = '#c9ced6'; ctx.fillRect(-r * .04, r * .03, r * .08, r * .04);
-    const g2 = ctx.createRadialGradient(-r * .04, r * .12, 1, 0, r * .17, r * .14); g2.addColorStop(0, '#ffffff'); g2.addColorStop(.3, cols[q]); g2.addColorStop(1, cols[q]);
-    ctx.fillStyle = g2; circ(0, r * .19, r * .16);
-    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, r * .17, r * .09, Math.PI * .1, Math.PI * .9); ctx.stroke();
+    ctx.save(); ctx.translate(bx * r, by * r - r * .1); ctx.rotate(Math.sin(tt * 2 + q) * .15);
+    ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = r * .025; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, r * .07); ctx.stroke();
+    if (q < n) {
+      ctx.fillStyle = '#e8c15a'; rr(-r * .045, r * .03, r * .09, r * .06, r * .015); ctx.fill();
+      const g2 = ctx.createRadialGradient(-r * .06, r * .16, r * .01, 0, r * .22, r * .17); g2.addColorStop(0, '#ffffff'); g2.addColorStop(.35, cols[q]); g2.addColorStop(1, cols[q]);
+      ctx.fillStyle = g2; circ(0, r * .22, r * .145); ctx.strokeStyle = 'rgba(20,8,30,.5)'; ctx.lineWidth = r * .025; ctx.beginPath(); ctx.arc(0, r * .22, r * .145, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(0, r * .22, r * .1, Math.PI * .1, Math.PI * .55); ctx.stroke();
+    }
     ctx.restore();
   }
   // the star
-  const sp = RM ? 0 : Math.sin(tt * 2) * .1;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(0, -r * 1.0, r * .45, angry ? '255,90,90' : '255,209,102', .5 + .15 * Math.sin(tt * 3)); ctx.restore();
-  ctx.save(); ctx.translate(0, -r * 1.0); ctx.rotate(sp); star(0, 0, r * .24, '#ffd166', '#c98a1a'); star(0, 0, r * .11, '#fff3c4'); ctx.restore();
-  // presents at its foot
-  for (const [gx, gw, c1, c2] of [[-.62, .3, '#e63946', '#ffd166'], [.6, .26, '#2a9d8f', '#f4f8ff']]) { ctx.fillStyle = c1; rr((gx - gw / 2) * r, r * .78, gw * r, r * .22, r * .03); ctx.fill(); ctx.fillStyle = c2; ctx.fillRect(gx * r - r * .025, r * .78, r * .05, r * .22); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(0, -r * .98, r * .5, angry ? '255,90,90' : '255,209,102', .6 + .15 * Math.sin(tt * 3)); ctx.restore();
+  ctx.save(); ctx.translate(0, -r * .96); ctx.rotate(Math.sin(tt * 2) * .1); star(0, 0, r * .28, '#ffd166', '#a8640c'); star(0, 0, r * .13, '#fff8dc'); ctx.restore();
+  ctx.restore();
+  ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
 }
 function spotPath() {
   // the cone of light from the projector's window, as wide as it counts
