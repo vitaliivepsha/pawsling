@@ -4070,7 +4070,7 @@ function roomDeep(b, ch) {
   for (let k = 0; k < 16; k++) { const q = k / 16 * TAU, l = k % 4 === 0 ? 118 : k % 2 ? 84 : 102, w = k % 2 ? .06 : .1; for (const m of [-1, 1]) { b.fillStyle = m < 0 ? '#8fdcd2' : '#4f9c9a'; b.globalAlpha = k % 2 ? .1 : .16; b.beginPath(); b.moveTo(Math.sin(q) * l, -Math.cos(q) * l); b.lineTo(Math.sin(q + m * w * 3) * 48, -Math.cos(q + m * w * 3) * 48); b.lineTo(0, 0); b.closePath(); b.fill(); } }
   b.globalAlpha = .32; b.strokeStyle = b.fillStyle = '#a5e6dc'; b.lineWidth = 11; b.beginPath(); b.moveTo(0, -20); b.lineTo(0, 74); b.moveTo(-30, 2); b.lineTo(30, 2); b.stroke(); b.lineWidth = 10; b.beginPath(); b.arc(0, 26, 50, .22, Math.PI - .22); b.stroke(); b.globalAlpha = 1; for (const m of [-1, 1]) paw(m * 51, 29, 3, 'rgba(165,230,220,.32)', m * .25);
   b.fillStyle = 'rgba(165,230,220,.32)'; b.beginPath(); b.moveTo(-32, -44); b.lineTo(-30, -84); b.lineTo(-13, -70); b.quadraticCurveTo(0, -74, 13, -70); b.lineTo(30, -84); b.lineTo(32, -44); b.quadraticCurveTo(28, -20, 0, -18); b.quadraticCurveTo(-28, -20, -32, -44); b.closePath(); b.fill(); const ink = 'rgba(8,38,44,.66)'; for (const m of [-1, 1]) { E(m * 13, -48, 3.4, 4.8, ink); b.strokeStyle = ink; b.lineWidth = 1.8; for (const d of [-1, 1]) { b.beginPath(); b.moveTo(m * 18, -36 + d * 2); b.lineTo(m * 29, -38 + d * 5); b.stroke(); } b.beginPath(); b.arc(m * 3.4, -34, 3.4, .3, Math.PI - .3); b.stroke(); } E(0, -37, 3.2, 2.2, ink);
-  b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillStyle = 'rgba(240,198,106,.4)'; b.font = `900 20px ${FD}`; b.fillText('-180', -82, -22); b.fillText('18', 82, -22); b.restore();
+  b.textAlign = 'center'; b.textBaseline = 'middle'; b.restore();
   // wet paw prints from the hatch
   for (let k = 0; k < 7; k++) paw(80 + k * 17, 592 - k * 5 + (k % 2) * 9, 1.05, `rgba(170,240,235,${.4 - k * .045})`, 1.35);
   windowLight(b, ch, .04);
@@ -12117,9 +12117,9 @@ function drawHUD() {
     // the boss bar ends before the help button and leaves room for the star goal: three stars and "≤ N" (or, on hard,
     // an hourglass and the turns left), so the turn target stays visible on boss waves
     const goal = !G.lvl.raid && !G.lvl.endless && !G.lvl.chal && G.li !== 0, bx = 56, bw = W - 100 - bx - (goal ? 66 : 0);
-    ctx.fillStyle = '#2a2548'; rr(bx, 37, bw, 12, 6); ctx.fill();
-    ctx.fillStyle = '#ff4d6d'; rr(bx, 37, Math.max(12, bw * boss.hp / boss.maxHp), 12, 6); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; fitFont(`${bossName(boss)} · ${boss.hp}`, bw - 10, 10.5, 900, FB);
+    ctx.fillStyle = '#2a2548'; rr(bx, 36, bw, 15, 7); ctx.fill();
+    ctx.fillStyle = '#ff4d6d'; rr(bx, 36, Math.max(15, bw * boss.hp / boss.maxHp), 15, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; fitFont(`${bossName(boss)} · ${boss.hp}`, bw - 10, 12, 900, FB);
     ctx.fillText(`${bossName(boss)} · ${boss.hp}`, bx + bw / 2, 44);
     if (goal) {
       const gx = bx + bw + 8, n = G.hard ? Math.max(0, G.lvl.par - G.turn + 1) : G.lvl.par + (G.parBonus || 0);
@@ -12128,11 +12128,13 @@ function drawHUD() {
       ctx.fillText(G.hard ? String(n) : `≤${n}`, gx + (G.hard ? 18 : 30), 44);
     }
   } else {
-    ctx.textAlign = 'left'; ctx.font = `700 11.5px ${FB}`; ctx.fillStyle = G.lvl.raid ? '#ff6b85' : '#8f88b5';
-    if (G.lvl.raid) ctx.fillText(`${G.ch.name} · ${tr('raidLeft', mmss(G.lvl.raid.expires - Date.now()))}`, 56, 45); else
-    ctx.fillText(G.lvl.endless ? `${tr('record', wavesWord(PROG.endless || 0))} · ${G.ch.name}`
-      : G.hard ? tr('hardLeft', Math.max(0, G.lvl.par - G.turn + 1)) : G.li === 0 ? tr('pullHint') : tr('par3', G.lvl.par + (G.parBonus || 0)), 56, 45);
-    if (G.parBonus > 0 && !G.lvl.raid && !G.lvl.endless && !G.hard && G.li !== 0) boostIcon('hourglass', 56 + ctx.measureText(tr('par3', G.lvl.par + G.parBonus)).width + 11, 45, 7);
+    // the line under the title: as large as fits before the help button
+    const bonus = G.parBonus > 0 && !G.lvl.raid && !G.lvl.endless && !G.hard && G.li !== 0;
+    const sub = G.lvl.raid ? `${G.ch.name} · ${tr('raidLeft', mmss(G.lvl.raid.expires - Date.now()))}` : G.lvl.endless ? `${tr('record', wavesWord(PROG.endless || 0))} · ${G.ch.name}`
+      : G.hard ? tr('hardLeft', Math.max(0, G.lvl.par - G.turn + 1)) : G.li === 0 ? tr('pullHint') : tr('par3', G.lvl.par + (G.parBonus || 0));
+    ctx.textAlign = 'left'; ctx.fillStyle = G.lvl.raid ? '#ff8fa3' : '#c0b9de';
+    fitFont(sub, W - 98 - 56 - (bonus ? 20 : 0), 13, 700, FB); ctx.fillText(sub, 56, 45);
+    if (bonus) boostIcon('hourglass', 56 + ctx.measureText(sub).width + 11, 45, 7);
   }
 
   G.heroes.forEach((h, i) => {
@@ -12188,7 +12190,7 @@ function drawHUD() {
   } else {
     ctx.fillStyle = '#fff'; ctx.font = `900 15px ${FD}`;
     fitFont(tr('mischief'), B.w - 12, 15); ctx.fillText(tr('mischief'), B.x + B.w / 2, B.y + 19);
-    ctx.font = `800 11px ${FB}`;
+    ctx.font = `800 13px ${FB}`;
     ctx.fillText(`${Math.floor(G.meter)} / 100`, B.x + B.w / 2, B.y + 36);
   }
   ctx.restore();
@@ -12221,8 +12223,8 @@ function drawHUD() {
   ctx.strokeText(hpText, W / 2, 765.5); ctx.fillStyle = '#fff'; ctx.fillText(hpText, W / 2, 765.5);
 
   const h = G.heroes[G.cur];
-  ctx.textAlign = 'left'; ctx.fillStyle = '#b9b2da';
-  let fs = 12;
+  ctx.textAlign = 'left'; ctx.fillStyle = '#d6d0ee';
+  let fs = 13;
   const hint = `${h.name} · ${tr(h.type === 'bounce' ? 'typeBounce' : 'typePierce')} · ${h.skill}`;
   do { ctx.font = `700 ${fs}px ${FB}`; fs -= .5; } while (ctx.measureText(hint).width > W - 32 && fs > 10);
   let shown = hint;
