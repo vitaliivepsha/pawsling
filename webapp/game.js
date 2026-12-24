@@ -11757,24 +11757,81 @@ function drawBanner() {
 const FEATURE_COLS = ['#ff8fb1', '#ff3b5c', '#c68a4f', '#5ce1c6', '#9aa0ad'];
 const FEATURES = () => tr('features').map((f, i) => [FEATURE_COLS[i], ...f]);
 
+// the title screen's stage: the living room in lamplight behind the whole cast
+function drawTitleStage() {
+  const x = 12, y = 44, w = W - 24, h = 118, t = RM ? 0 : T;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, w, h, 22); ctx.fill();
+  ctx.save(); rr(x, y, w, h, 22); ctx.clip();
+  drawRoomPart(1, 0, TOP + 30, W, W * h / w, x, y, w, h);
+  ctx.fillStyle = 'rgba(14,11,32,.25)'; ctx.fillRect(x, y, w, h);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (!LOWFX) {
+    ctx.translate(W / 2, y + h); ctx.fillStyle = 'rgba(255,214,120,.09)';
+    for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + t * .1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 320, Math.sin(a) * 320); ctx.lineTo(Math.cos(a + .2) * 320, Math.sin(a + .2) * 320); ctx.closePath(); ctx.fill(); }
+    ctx.translate(-W / 2, -(y + h));
+  }
+  glowAt(W / 2, y + h, 200, '255,200,87', .3); ctx.restore();
+  const fg = ctx.createLinearGradient(0, y + h - 52, 0, y + h); fg.addColorStop(0, 'rgba(10,8,24,0)'); fg.addColorStop(.6, 'rgba(10,8,24,.8)'); fg.addColorStop(1, 'rgba(10,8,24,.92)');
+  ctx.fillStyle = fg; ctx.fillRect(x, y + h - 52, w, 52);
+  ctx.restore();
+  ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2.5; rr(x, y, w, h, 22); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; rr(x + 5, y + 5, w - 10, h - 10, 18); ctx.stroke();
+}
+// a picture for each rule of the title screen: yarn, the laser dot, a box, the mischief meter, the raccoon
+function featureIcon(i, x, y, col) {
+  const t = RM ? 0 : T;
+  const g = ctx.createLinearGradient(x - 17, y - 17, x + 17, y + 17); g.addColorStop(0, hexA(col, .5)); g.addColorStop(1, hexA(col, .14));
+  ctx.fillStyle = g; rr(x - 17, y - 17, 34, 34, 11); ctx.fill();
+  ctx.strokeStyle = hexA(col, .7); ctx.lineWidth = 1.5; rr(x - 17, y - 17, 34, 34, 11); ctx.stroke();
+  ctx.save(); ctx.translate(x, y); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (i === 0) {
+    ctx.strokeStyle = '#ffc4d6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5, 8); ctx.quadraticCurveTo(12, 13, 13, 6); ctx.stroke();
+    ctx.fillStyle = '#ff8fb1'; circ(-1, 0, 10);
+    ctx.strokeStyle = '#c4557c'; ctx.lineWidth = 1.5; for (const a of [.6, 1.2, 1.8]) { ctx.beginPath(); ctx.ellipse(-1, 0, 10, 4, a, 0, TAU); ctx.stroke(); }
+  } else if (i === 1) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(5, 5, 13 + Math.sin(t * 6) * 2, '255,59,92', .9); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,90,115,.75)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(5, 5); ctx.stroke();
+    ctx.save(); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#d8d4ee'; rr(-17, -3.5, 12, 7, 2); ctx.fill(); ctx.fillStyle = '#8f88b5'; ctx.fillRect(-7, -3.5, 2.5, 7); ctx.restore();
+    ctx.fillStyle = '#ff3b5c'; circ(5, 5, 4); ctx.fillStyle = '#fff'; circ(5, 5, 1.6);
+  } else if (i === 2) {
+    ctx.fillStyle = '#e3aa6a'; ctx.beginPath(); ctx.moveTo(-9, -4); ctx.lineTo(-14, -9); ctx.lineTo(-4, -10); ctx.lineTo(0, -4); ctx.lineTo(4, -10); ctx.lineTo(14, -9); ctx.lineTo(9, -4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c98a4b'; rr(-10, -4, 20, 15, 2); ctx.fill();
+    ctx.fillStyle = '#3a2413'; ctx.beginPath(); ctx.ellipse(0, -4, 9, 2.4, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 1.8; ctx.beginPath(); for (let k = 0; k <= 20; k++) { const a = k * .5 + t * 2, r = k * .24; ctx.lineTo(Math.cos(a) * r, 4 + Math.sin(a) * r); } ctx.stroke();
+  } else if (i === 3) {
+    ctx.fillStyle = '#15122a'; rr(-12, 5, 24, 7, 3.5); ctx.fill(); ctx.fillStyle = '#5ce1c6'; rr(-12, 5, 6 + 18 * (RM ? 1 : Math.min(1, frac(t * .35) * 1.3)), 7, 3.5); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.moveTo(3, -13); ctx.lineTo(-6, -3); ctx.lineTo(-1, -3); ctx.lineTo(-3, 4); ctx.lineTo(6, -6); ctx.lineTo(1, -6); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  if (i === 4) drawHero(HEROES.find(h => h.id === 'bandit'), x - 1, y + 1, 11.5, null, { look: [.5, 0], hat: false });
+}
 function drawHowto() {
   ctx.drawImage(bg(1), 0, 0, W, H);
   ctx.fillStyle = 'rgba(12,10,26,.9)'; ctx.fillRect(0, 0, W, H);
-  const cast = HEROES.filter(h => h.id !== 'spark'), step = (W - 24) / cast.length, hr = Math.min(26, step * .31);
+  drawTitleStage();
+  const cast = HEROES.filter(h => h.id !== 'spark'), step = (W - 44) / cast.length, hr = Math.min(26, step * .31);
   cast.forEach((h, i) => {
-    const x = 12 + step * (i + .5);
-    drawHero(h, x, 100 + Math.sin(T * 3 + i) * 5, hr, null, { look: [0, .6] });
+    const x = 22 + step * (i + .5);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, 130, hr * .9, 4, 0, 0, TAU); ctx.fill();
+    drawHero(h, x, 102 + Math.sin(T * 3 + i) * 4, hr, null, { look: [0, .6] });
     ctx.fillStyle = h.yarn; ctx.textAlign = 'center'; fitFont(h.name, step - 4, 12); ctx.fillText(h.name, x, 148);
   });
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffc857'; ctx.font = `900 56px ${FD}`; ctx.fillText('Pawsling', W / 2, 200);
+  // the name: a dark edge below, gold on top
+  ctx.font = `900 56px ${FD}`; ctx.fillStyle = '#7a3f12'; ctx.fillText('Pawsling', W / 2, 204);
+  const ng = ctx.createLinearGradient(0, 174, 0, 226); ng.addColorStop(0, '#ffe9a0'); ng.addColorStop(.5, '#ffc857'); ng.addColorStop(1, '#f5982f');
+  ctx.fillStyle = ng; ctx.fillText('Pawsling', W / 2, 200);
   ctx.fillStyle = '#f4efe6'; ctx.font = `800 15px ${FB}`; fitFont(tr('tagline'), W - 40, 15, 800, FB); ctx.fillText(tr('tagline'), W / 2, 240);
   ctx.fillStyle = '#c9c2e6'; ctx.font = `700 12.5px ${FB}`;
   wrap(tr('howtoIntro'), W / 2, 270, W - 80, 16);
   let y = 330;
-  for (const [col, title, desc] of FEATURES()) {
-    ctx.fillStyle = col; circ(44, y, 6);
-    ctx.textAlign = 'left'; ctx.font = `900 16px ${FD}`; ctx.fillText(title, 62, y);
+  for (const [i, [col, title, desc]] of FEATURES().entries()) {
+    // each rule on its own card with a picture
+    ctx.font = `700 12.5px ${FB}`; const rh = 38 + (splitLines(desc, W - 100).length - 1) * 16 + 7;
+    ctx.fillStyle = 'rgba(38,32,76,.62)'; rr(14, y - 14, W - 28, rh, 14); ctx.fill();
+    ctx.strokeStyle = hexA(col, .28); ctx.lineWidth = 1.5; rr(14, y - 14, W - 28, rh, 14); ctx.stroke();
+    featureIcon(i, 38, y - 14 + rh / 2, col);
+    ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.font = `900 16px ${FD}`; ctx.fillText(title, 62, y);
     ctx.fillStyle = '#c9c2e6'; ctx.font = `700 12.5px ${FB}`;
     const end = wrap(desc, 62, y + 20, W - 100, 16);
     y = end + 32;
