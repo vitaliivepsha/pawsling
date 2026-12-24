@@ -13736,15 +13736,55 @@ function shopSection(text, y, xEnd = W - 22) {
 }
 // the counts the shop last showed, to bounce a chip when its count goes up
 const HAVE_SEEN = {}, HAVE_BUMP = {};
+// a section's name on a coloured tag with a swallow tail, a thin line running on from it
+function shopTag(text, y, col, xEnd = W - 18) {
+  const t = text.toUpperCase(); fitFont(t, xEnd - 47, 13); const w = ctx.measureText(t).width + 24;
+  const shape = () => { ctx.beginPath(); ctx.moveTo(14, y - 11); ctx.lineTo(14 + w + 9, y - 11); ctx.lineTo(14 + w, y); ctx.lineTo(14 + w + 9, y + 11); ctx.lineTo(14, y + 11); ctx.closePath(); };
+  ctx.fillStyle = hexA(col, .3); if (xEnd > w + 34) ctx.fillRect(w + 28, y - 1, xEnd - w - 28, 2);
+  ctx.save(); ctx.translate(0, 3); ctx.fillStyle = 'rgba(0,0,0,.4)'; shape(); ctx.fill(); ctx.restore();
+  ctx.fillStyle = col; shape(); ctx.fill();
+  const g = ctx.createLinearGradient(0, y - 11, 0, y + 11); g.addColorStop(0, 'rgba(255,255,255,.4)'); g.addColorStop(.5, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(10,6,24,.15)'); ctx.fillStyle = g; shape(); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#15102a'; fitFont(t, xEnd - 47, 13); ctx.fillText(t, 25, y + 1);
+}
+// a shop button: a price gets a drawn star, everything else is a plain label
+function shopBtn(x, y, w, h, a) {
+  const m = /^★ (\d+)$/.exec(a.label);
+  uiBtn(x, y, w, h, m ? '' : a.label, a.cb, a.primary);
+  if (!m) return;
+  ctx.font = `900 18px ${FD}`; const nw = ctx.measureText(m[1]).width, x0 = x + w / 2 - (nw + 25) / 2;
+  star(x0 + 10, y + h / 2, 11, '#fff6cf', '#8a5412');
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2a1a05'; ctx.fillText(m[1], x0 + 25, y + h / 2 + 1);
+}
+// a card's body: a thick lower edge, the colour from the top, a shine and a frame
+function shopCard(x, y, w, h, r, top, line, lw) {
+  ctx.fillStyle = '#0a0817'; rr(x, y + 5, w, h, r); ctx.fill();
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, top); g.addColorStop(1, '#1d1938'); ctx.fillStyle = '#1d1938'; rr(x, y, w, h, r); ctx.fill(); ctx.fillStyle = g; rr(x, y, w, h, r); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.07)'; rr(x + 5, y + 4, w - 10, Math.min(22, h * .35), r - 4); ctx.fill();
+  ctx.strokeStyle = line; ctx.lineWidth = lw; rr(x, y, w, h, r); ctx.stroke();
+}
+// a tick on a green seal: this one is already yours
+function shopOwned(x, y) {
+  ctx.fillStyle = '#0a0817'; circ(x, y + 1.5, 11); ctx.fillStyle = '#5ce1c6'; circ(x, y, 10);
+  ctx.strokeStyle = '#0d2b27'; ctx.lineWidth = 2.8; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - 4.5, y); ctx.lineTo(x - 1, y + 3.5); ctx.lineTo(x + 5, y - 3.5); ctx.stroke();
+}
 function drawShop() {
-  ctx.fillStyle = '#110e22'; ctx.fillRect(0, 0, W, H);
+  // a warm evening shop: plum walls with a faint stripe, light from above
+  const wg = ctx.createLinearGradient(0, 0, 0, H); wg.addColorStop(0, '#3a1d46'); wg.addColorStop(.45, '#1f1738'); wg.addColorStop(1, '#110e22'); ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.018)'; for (let q = 0; q < 10; q++) ctx.fillRect(q * 45, 0, 22, H);
   const g = ctx.createRadialGradient(W / 2, 60, 10, W / 2, 60, 320);
-  g.addColorStop(0, 'rgba(255,200,87,.14)'); g.addColorStop(1, 'rgba(255,200,87,0)');
+  g.addColorStop(0, 'rgba(255,200,87,.3)'); g.addColorStop(1, 'rgba(255,200,87,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 400);
   iconBtn(12, 13, 'back', () => setScreen('map'));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffc857'; fitFont(tr('shop'), W - 120, 30); ctx.fillText(tr('shop'), W / 2, 32);
   const t = RM ? 0 : T;
+  fitFont(tr('shop'), W - 180, 31); ctx.lineJoin = 'round'; ctx.strokeStyle = '#4a2408'; ctx.lineWidth = 7; ctx.strokeText(tr('shop'), W / 2, 35);
+  const tg0 = ctx.createLinearGradient(0, 18, 0, 46); tg0.addColorStop(0, '#fff0b8'); tg0.addColorStop(1, '#ffab3c'); ctx.fillStyle = tg0; ctx.fillText(tr('shop'), W / 2, 32);
+  // Bandit keeps the shop
+  drawHero(HEROES.find(h => h.id === 'bandit'), W - 36, 32 - Math.abs(Math.sin(t * 2)) * 2, 16, null, { mood: 'happy', hat: false, look: [-.7, .2] });
+  // up to four looks stand in one row, and the room that saves goes to the boosters and heroes
+  const looks = ['hat_party', 'hat_crown', 'hat_bow'].concat(EVENTS.filter(e => PROG.hats && PROG.hats[e.hat]).map(e => 'hat_' + e.hat),
+    ['hat_wreath_gold', 'hat_wreath_silver', 'hat_wreath_bronze', 'hat_star_gold', 'hat_snow_silver', 'hat_snow_bronze', 'hat_elf'].filter(owns), ['rainbow']);
+  const airy = looks.length <= 4, bp = airy ? 58 : 50, bh = bp - 6, heroY = airy ? 342 : 306, heroH = airy ? 196 : 172, lookY = airy ? 574 : 506;
   // a striped shop awning along the top edge
   for (let k = 0, aw = W / 27; k < 27; k++) { ctx.fillStyle = k % 2 ? '#f4efe6' : '#e5486d'; ctx.beginPath(); ctx.rect(k * aw, 0, aw + .5, 4); ctx.arc(k * aw + aw / 2, 4, aw / 2, 0, Math.PI); ctx.fill(); }
   const ash = ctx.createLinearGradient(0, 0, 0, 20); ash.addColorStop(0, 'rgba(17,14,34,.55)'); ash.addColorStop(1, 'rgba(17,14,34,.1)'); ctx.fillStyle = ash; ctx.fillRect(0, 0, W, 14);
@@ -13753,11 +13793,14 @@ function drawShop() {
   // Coloured chips with big icons; a chip whose count just went up bounces and flashes
   {
     const items = [['heart', INV.heart || 0, '#ff5d7a'], ['meter', INV.meter || 0, '#ff8fb1'], ['armor', INV.armor || 0, '#6ec3ff'], ['hourglass', INV.hourglass || 0, '#ffd166'], ['wind', INV.wind || 0, '#5ce1c6']], cw = 54, ch = 22, cy = 55;
-    ctx.font = `800 12px ${FB}`; const lw = ctx.measureText(tr('shopHave')).width;
+    ctx.font = `900 11px ${FD}`; const tagW = ctx.measureText(tr('shopBoosts').toUpperCase()).width + 47;
+    ctx.font = `800 12px ${FB}`; let lw = ctx.measureText(tr('shopHave')).width;
+    // a long section name takes the place of the words "you have": the chips speak for themselves
+    const say = tagW < W - 26 - items.length * cw - lw - 8; if (!say) lw = 0;
     const x0 = W - 18 - items.length * cw - lw - 8;
     // boosters: one row each
-    shopSection(tr('shopBoosts'), 66, x0 - 10); ctx.font = `800 12px ${FB}`;
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c9c2e6'; ctx.fillText(tr('shopHave'), x0, cy + ch / 2);
+    shopTag(tr('shopBoosts'), 66, '#ff8fb1', x0 - 8); ctx.font = `800 12px ${FB}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c9c2e6'; if (say) ctx.fillText(tr('shopHave'), x0, cy + ch / 2);
     items.forEach(([k, n, col], i) => {
       const prev = HAVE_SEEN[k];
       if (prev != null && n > prev) HAVE_BUMP[k] = T;
@@ -13772,48 +13815,44 @@ function drawShop() {
       ctx.strokeStyle = n ? hexA(col, .75) : '#2a2548'; ctx.lineWidth = 1.5; rr(x, cy, w, ch, ch / 2); ctx.stroke();
       ctx.save(); if (!n) ctx.globalAlpha = .45;
       if (k === 'heart') heart(x + 13, my + 1, 9, '#ff5d7a');
-      else if (k === 'meter') { ctx.fillStyle = '#15122a'; rr(x + 4, my - 5, 19, 10, 5); ctx.fill(); ctx.fillStyle = '#ff8fb1'; rr(x + 4, my - 5, 10, 10, 5); ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.2; rr(x + 4, my - 5, 19, 10, 5); ctx.stroke(); }
+      else if (k === 'meter') { ctx.fillStyle = '#15122a'; rr(x + 5, my - 4.5, 15, 9, 4.5); ctx.fill(); ctx.fillStyle = '#ff8fb1'; rr(x + 5, my - 4.5, 8, 9, 4.5); ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.2; rr(x + 5, my - 4.5, 15, 9, 4.5); ctx.stroke(); }
       else if (k === 'armor' || k === 'hourglass') boostIcon(k, x + 13, my, 7.5);
       else windIcon(x + 13, my, 8.5);
       ctx.restore();
-      ctx.textAlign = 'right'; ctx.fillStyle = n ? '#ffffff' : '#8f88b5'; ctx.font = `900 14px ${FD}`; ctx.fillText(String(n), x + w - 9, my + 1);
+      ctx.textAlign = 'right'; ctx.fillStyle = n ? '#ffffff' : '#8f88b5'; ctx.font = `900 ${n > 99 ? 11 : 14}px ${FD}`; ctx.fillText(String(n), x + w - 6, my + 1);
       ctx.restore();
       ctx.font = `800 12px ${FB}`;
     });
   }
   ['heart3', 'meter3', 'armor3', 'hourglass3'].forEach((id, i) => {
-    const y = 82 + i * 50, a = shopAction(id);
-    const bc = ['#ff5d7a', '#ff8fb1', '#6ec3ff', '#ffd166'][i], bg2 = ctx.createLinearGradient(16, 0, W - 16, 0);
-    bg2.addColorStop(0, '#2a2350'); bg2.addColorStop(1, '#1a1633');
-    ctx.fillStyle = bg2; rr(16, y, W - 32, 46, 12); ctx.fill();
-    ctx.strokeStyle = hexA(bc, .32); ctx.lineWidth = 1.5; rr(16, y, W - 32, 46, 12); ctx.stroke();
-    const ts = 34, tx = 24, ty = y + 6;
-    const tg = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
-    tg.addColorStop(0, hexA(bc, .6)); tg.addColorStop(1, hexA(bc, .2));
-    ctx.fillStyle = tg; rr(tx, ty, ts, ts, 11); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.14)'; rr(tx + 3, ty + 3, ts - 6, ts * .34, 8); ctx.fill();
-    ctx.save(); ctx.translate(tx + ts / 2, ty + ts / 2); ctx.scale(.85, .85); drawShopIcon(id, 0, 0); ctx.restore();
+    const y = 82 + i * bp, a = shopAction(id), bc = ['#ff5d7a', '#ff8fb1', '#6ec3ff', '#ffd166'][i];
+    shopCard(16, y, W - 32, bh - 3, 14, hexA(bc, .34), hexA(bc, .7), 2);
+    const ts = bh - 11, tx = 22, ty = y + 4;
+    const tg = ctx.createLinearGradient(0, ty, 0, ty + ts); tg.addColorStop(0, hexA(bc, .85)); tg.addColorStop(1, hexA(bc, .35));
+    ctx.fillStyle = '#15102a'; rr(tx, ty, ts, ts, 12); ctx.fill(); ctx.fillStyle = tg; rr(tx, ty, ts, ts, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; rr(tx + 3, ty + 3, ts - 6, ts * .3, 8); ctx.fill();
+    ctx.save(); ctx.translate(tx + ts / 2, ty + ts / 2); ctx.scale(ts / 40, ts / 40); drawShopIcon(id, 0, 0); ctx.restore();
     // the note: one line, or two smaller ones when it would run into the info dot. How many you have is on the chips above
-    const desc = tr('itemd.' + id), dw = W - 236;
-    ctx.font = `700 12px ${FB}`; const one = ctx.measureText(desc).width <= dw;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; fitFont(tr('item.' + id), dw, 15); ctx.fillText(tr('item.' + id), 70, y + (one ? 15 : 12));
-    ctx.fillStyle = '#c9c2e6'; ctx.font = `700 ${one ? 12 : 11}px ${FB}`;
-    (one ? [desc] : splitLines(desc, dw).slice(0, 2)).forEach((ln, k) => ctx.fillText(ln, 70, y + (one ? 33 : 26 + k * 12)));
-    UI.push({ x: 16, y, w: W - 32, h: 46, cb: () => openDetail('item', id) });
-    infoDot(W - 148, y + 23);
-    uiBtn(W - 130, y + 6, 104, 34, a.label, a.cb, a.primary);
+    const desc = tr('itemd.' + id), lx = tx + ts + 10, dw = W - 160 - lx, my = y + (bh - 3) / 2; let big = airy ? 13 : 12;
+    ctx.font = `700 12px ${FB}`; const w12 = ctx.measureText(desc).width, one = w12 * 11 / 12 <= dw; if (one) big = Math.min(big, dw / w12 * 12);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; fitFont(tr('item.' + id), dw, 16); ctx.fillText(tr('item.' + id), lx, my - (one ? 9 : airy ? 14 : 12));
+    ctx.fillStyle = '#ded7f2'; ctx.font = `700 ${one ? big : big - 1}px ${FB}`;
+    (one ? [desc] : splitLines(desc, dw).slice(0, 2)).forEach((ln, k) => ctx.fillText(ln, lx, my + (one ? 10 : airy ? 4 + k * 13.5 : 3 + k * 12)));
+    UI.push({ x: 16, y, w: W - 32, h: bh, cb: () => openDetail('item', id) });
+    infoDot(W - 144, my, '#c9c2e6');
+    shopBtn(W - 126, my - 18, 102, 33, a);
   });
 
   // heroes: big cards
-  shopSection(tr('shopHeroes'), 290);
+  shopTag(tr('shopHeroes'), heroY - 17, '#b18cff');
   // two wide cards, or four narrow ones once the legendary heroes show
   const heroIds = ['hero_spark', 'hero_rex', 'hero_possum', 'hero_panda'].filter(id => heroVisible(id.slice(5))), wide = heroIds.length <= 2;
   heroIds.forEach((id, i) => {
-    const gap = wide ? 12 : 8, cw = (W - 32 - (heroIds.length - 1) * gap) / heroIds.length, x = 16 + i * (cw + gap), y = 302, ch = 176, a = shopAction(id), h = HEROES.find(d => d.id === id.slice(5));
-    const cg = ctx.createLinearGradient(0, y, 0, y + ch);
-    cg.addColorStop(0, '#3a2b6b'); cg.addColorStop(1, '#1d1938');
-    ctx.fillStyle = cg; rr(x, y, cw, ch, 16); ctx.fill();
-    ctx.strokeStyle = a.have ? 'rgba(92,225,198,.6)' : hexA(h.yarn, .6); ctx.lineWidth = 2; rr(x, y, cw, ch, 16); ctx.stroke();
+    const hy = wide ? 50 : airy ? 50 : 42, hr = wide ? 28 : airy ? 25 : 21, gap = wide ? 12 : 8, cw = (W - 32 - (heroIds.length - 1) * gap) / heroIds.length, x = 16 + i * (cw + gap), y = heroY, ch = heroH, a = shopAction(id), h = HEROES.find(d => d.id === id.slice(5));
+    shopCard(x, y, cw, ch, 16, hexA(h.yarn, .5), a.have ? '#5ce1c6' : h.yarn, 2.5);
+    // a fan of light behind the hero
+    ctx.save(); rr(x, y, cw, ch, 16); ctx.clip(); ctx.translate(x + cw / 2, y + (wide ? 50 : airy ? 50 : 42)); ctx.rotate(t * .12 + i); ctx.fillStyle = hexA(h.yarn, .1);
+    for (let q = 0; q < 10; q++) { ctx.rotate(TAU / 10); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-11, -90); ctx.lineTo(11, -90); ctx.fill(); } ctx.restore();
     const legend = LEGENDS.includes(h.id);
     if (legend) {
       // legendary: a gold frame with a sweep of light and a star crest on top
@@ -13828,13 +13867,14 @@ function drawShop() {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x + cw / 2, y, 20, '255,200,87', .5); ctx.restore();
       star(x + cw / 2, y, 9, '#ffc857', '#c98a1a');
     }
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x + cw / 2, y + (wide ? 50 : 42), 50, hexRgb(h.yarn), .28 + .06 * Math.sin(t * 2 + i)); ctx.restore();
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x + cw / 2, y + (wide ? 79 : 64), wide ? 26 : 20, wide ? 5 : 4, 0, 0, TAU); ctx.fill();
-    drawHero(h, x + cw / 2, y + (wide ? 50 : 42) + Math.sin(t * 2.5 + i) * 2, wide ? 28 : 21, null, { hat: false, look: [0, .5] });
-    ctx.textAlign = 'center'; ctx.fillStyle = h.yarn; fitFont(tr('item.' + id), cw - 16, 16); ctx.fillText(tr('item.' + id), x + cw / 2, y + (wide ? 94 : 79));
-    ctx.fillStyle = '#c9c2e6'; ctx.font = `700 ${wide ? 11 : 10}px ${FB}`;
-    const dl = splitLines(tr('itemd.' + id), cw - (wide ? 20 : 12)), dn = wide ? 2 : 4;
-    dl.slice(0, dn).forEach((ln, k) => ctx.fillText(k === dn - 1 && dl.length > dn ? ln.replace(/[\s,.:;]*$/, '') + '…' : ln, x + cw / 2, wide ? y + 112 + k * 13 : y + 94 + k * 11.5));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x + cw / 2, y + hy, 50, hexRgb(h.yarn), .28 + .06 * Math.sin(t * 2 + i)); ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x + cw / 2, y + hy + hr + 1, wide ? 26 : 20, wide ? 5 : 4, 0, 0, TAU); ctx.fill();
+    drawHero(h, x + cw / 2, y + hy + Math.sin(t * 2.5 + i) * 2, hr, null, { hat: false, look: [0, .5] });
+    ctx.textAlign = 'center'; fitFont(tr('item.' + id), cw - 16, airy ? 17 : 16); ctx.lineJoin = 'round'; ctx.strokeStyle = '#15102a'; ctx.lineWidth = 4; ctx.strokeText(tr('item.' + id), x + cw / 2, y + (wide ? 94 : airy ? 90 : 78)); ctx.fillStyle = '#ffffff'; ctx.fillText(tr('item.' + id), x + cw / 2, y + (wide ? 94 : airy ? 90 : 78));
+    // what the hero does: the largest size that fits
+    ctx.fillStyle = '#e0daf3'; let dl, fs, dn;
+    for ([fs, dn] of wide ? [[12, 2], [11, 2]] : airy ? [[11, 4], [10, 4], [10, 5], [9.5, 5]] : [[10, 4], [9.5, 4]]) { ctx.font = `700 ${fs}px ${FB}`; dl = splitLines(tr('itemd.' + id), cw - (wide ? 20 : 10)); if (dl.length <= dn) break; }
+    dl.slice(0, dn).forEach((ln, k) => ctx.fillText(k === dn - 1 && dl.length > dn ? ln.replace(/[\s,.:;]*$/, '') + '…' : ln, x + cw / 2, wide ? y + 112 + k * 13 : y + (airy ? 107 : 92) + k * (airy ? (dn > 4 ? 10.5 : 12.5) : 11)));
     if (!a.have && OLD_PRICES[id] && wide) {
       // the discount: a badge in the corner and the old price struck through
       const bx = x + cw - 12, pct = Math.round((1 - PRICES[id] / OLD_PRICES[id]) * 100);
@@ -13848,25 +13888,20 @@ function drawShop() {
       ctx.strokeStyle = '#ff5d7a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx - ow - 2, y + 49); ctx.lineTo(bx + 2, y + 43); ctx.stroke();
     }
     UI.push({ x, y, w: cw, h: ch, cb: () => openDetail('hero', h.id) });
-    infoDot(x + 16, y + 16);
-    uiBtn(x + 10, y + ch - 38, cw - 20, 30, a.label, a.cb, a.primary);
+    infoDot(x + 16, y + 16, '#c9c2e6');
+    shopBtn(x + 9, y + ch - 39, cw - 18, 30, a);
+    if (a.have) shopOwned(x + cw - 14, y + 14);
   });
 
   // style: every hat on Mochi, and the rainbow yarn
-  const looks = ['hat_party', 'hat_crown', 'hat_bow'].concat(EVENTS.filter(e => PROG.hats && PROG.hats[e.hat]).map(e => 'hat_' + e.hat),
-    ['hat_wreath_gold', 'hat_wreath_silver', 'hat_wreath_bronze', 'hat_star_gold', 'hat_snow_silver', 'hat_snow_bronze', 'hat_elf'].filter(owns), ['rainbow']);
-  shopSection(tr('shopLooks'), 491);
-  const cols = 3, gw = (W - 32 - (cols - 1) * 10) / cols, rows = Math.ceil(looks.length / cols);
-  const gh = Math.min(132, (H - 40 - 502) / rows - 10), mochi = HEROES[0];
+  shopTag(tr('shopLooks'), lookY - 17, '#ffc857');
+  const cols = airy ? looks.length : looks.length > 12 ? 5 : looks.length > 6 ? 4 : 3, gg = airy ? 8 : 10, gw = (W - 32 - (cols - 1) * gg) / cols, rows = Math.ceil(looks.length / cols);
+  const gh = Math.min(airy ? 178 : 132, (H - 40 - lookY) / rows - 10), mochi = HEROES[0];
   looks.forEach((id, i) => {
-    const x = 16 + (i % cols) * (gw + 10), y = 502 + Math.floor(i / cols) * (gh + 10), a = shopAction(id);
-    const cg = ctx.createLinearGradient(0, y, 0, y + gh);
-    if (id === 'rainbow') { cg.addColorStop(0, '#3b2b5a'); cg.addColorStop(1, '#1d1938'); }
-    else { cg.addColorStop(0, '#4a3512'); cg.addColorStop(1, '#1d1938'); }
-    ctx.fillStyle = cg; rr(x, y, gw, gh, 14); ctx.fill();
-    ctx.strokeStyle = a.on ? '#5ce1c6' : a.have ? 'rgba(92,225,198,.45)' : 'rgba(255,200,87,.35)'; ctx.lineWidth = a.on ? 2.5 : 1.5; rr(x, y, gw, gh, 14); ctx.stroke();
-    // a tall card: the hat on Mochi in a spotlight, the name below; a low one (many hats owned): Mochi beside the name
-    const low = gh < 100, cx = low ? x + 40 : x + gw / 2, ny = low ? y + 21 : y + gh - 49, hr = low ? 12 : 20, cy = low ? y + 25 : ny - 11 - hr;
+    const x = 16 + (i % cols) * (gw + gg), y = lookY + Math.floor(i / cols) * (gh + 10), a = shopAction(id);
+    shopCard(x, y, gw, gh, 14, id === 'rainbow' ? '#5a3f8f' : '#7a5418', a.on ? '#5ce1c6' : a.have ? 'rgba(92,225,198,.6)' : id === 'rainbow' ? '#b18cff' : '#d99a35', a.on ? 3.5 : 2);
+    // a tall card: the hat on Mochi in a spotlight, the name below; a low one (many hats owned): just the hat on Mochi, the name is a tap away
+    const low = gh < 100, slim = !airy && gw < 110, bh2 = low ? Math.min(26, gh * .36) : 30, cx = x + gw / 2, ny = y + gh - (airy ? 60 : slim ? 55 : 49), hr = low ? Math.min(15, gh * .2) : airy ? 25 : slim ? 16 : 20, cy = low ? y + gh * .36 : ny - (airy ? 24 : slim ? 18 : 11) - hr;
     const sc2 = id === 'rainbow' ? '177,140,255' : '255,200,87';
     if (!low) {
       ctx.save(); rr(x, y, gw, gh, 14); ctx.clip();
@@ -13880,17 +13915,18 @@ function drawShop() {
       ['#ff5d7a', '#ffd166', '#9ee06a', '#6ec3ff', '#b18cff'].forEach((c, k) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(cx, cy + hr - 3, (30 - k * 5.5) * q, Math.PI, 0); ctx.stroke(); });
       star(cx + 30 * q, cy - 10 * q, 4, '#fff3c4');
     } else drawHero(mochi, cx, cy, hr, null, { hat: id.slice(4), look: [0, .5], mood: a.on ? 'happy' : undefined });
-    ctx.fillStyle = '#f4efe6'; ctx.textAlign = low ? 'left' : 'center';
-    if (low) {
-      ctx.font = `900 10px ${FD}`; const nl = splitLines(tr('item.' + id), gw - 68).slice(0, 3);
-      nl.forEach((ln, k) => { fitFont(ln, gw - 68, 10); ctx.fillText(ln, x + 62, ny + (k - (nl.length - 1) / 2) * 11); });
-    } else { fitFont(tr('item.' + id), gw - 12, 12); ctx.fillText(tr('item.' + id), cx, ny); }
+    if (!low) {
+      // the name: one line, or two when the card is narrow
+      const nm = tr('item.' + id); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 13px ${FD}`; let nl = airy || slim ? splitLines(nm, gw - 10) : [nm]; if (nl.length > 2) nl = [nl[0], nl.slice(1).join(' ')];
+      nl.forEach((ln, k) => { fitFont(ln, gw - 10, 13); ctx.fillText(ln, cx, ny + (k - (nl.length - 1) / 2) * 14); });
+    }
     UI.push({ x, y, w: gw, h: gh, cb: () => openDetail('item', id) });
-    infoDot(x + 13, y + 13);
-    uiBtn(x + 8, y + gh - 38, gw - 16, 30, a.label, a.cb, a.primary);
+    infoDot(x + 14, y + 14, '#c9c2e6');
+    shopBtn(x + 7, y + gh - bh2 - (low ? 7 : 9), gw - 14, bh2, a);
+    if (a.on) shopOwned(x + gw - 13, y + 13);
   });
   const note = SHOP.msg || (canPay() ? '' : tr('shopTgOnly'));
-  if (note) { ctx.textAlign = 'center'; ctx.fillStyle = SHOP.msg ? '#ff8fb1' : '#8f88b5'; ctx.font = `800 12px ${FB}`; wrap(note, W / 2, H - 22, W - 60, 16); }
+  if (note) { ctx.textAlign = 'center'; ctx.fillStyle = SHOP.msg ? '#ff8fb1' : '#b0a8d2'; ctx.font = `800 13px ${FB}`; wrap(note, W / 2, H - 20, W - 60, 16); }
 }
 
 
