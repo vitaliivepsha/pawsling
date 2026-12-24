@@ -7327,14 +7327,14 @@ function drawTypeTag() {
   const y = Math.max(TOP + 34, h.y - h.r - 44 - rise);
   ctx.save(); ctx.globalAlpha = a;
   ctx.font = `900 15px ${FD}`;
-  const tw0 = ctx.measureText(title).width; ctx.font = `800 11px ${FB}`;
+  const tw0 = ctx.measureText(title).width; ctx.font = `800 13px ${FB}`;
   const w = Math.min(W - 16, Math.max(tw0, ctx.measureText(sub).width, 120) + 26); ctx.font = `900 15px ${FD}`;
   const x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, h.x));
-  ctx.fillStyle = 'rgba(21,18,42,.92)'; rr(x - w / 2, y - 20, w, 40, 12); ctx.fill();
-  ctx.strokeStyle = h.yarn; ctx.lineWidth = 2; rr(x - w / 2, y - 20, w, 40, 12); ctx.stroke();
+  ctx.fillStyle = 'rgba(21,18,42,.92)'; rr(x - w / 2, y - 22, w, 44, 12); ctx.fill();
+  ctx.strokeStyle = h.yarn; ctx.lineWidth = 2; rr(x - w / 2, y - 22, w, 44, 12); ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = h.yarn; ctx.fillText(title, x, y - 6);
-  ctx.fillStyle = '#c9c2e6'; fitFont(sub, w - 10, 11, 800, FB); ctx.fillText(sub, x, y + 10);
+  ctx.fillStyle = h.yarn; ctx.fillText(title, x, y - 8);
+  ctx.fillStyle = '#e8e2ff'; fitFont(sub, w - 10, 13, 800, FB); ctx.fillText(sub, x, y + 10);
   ctx.restore();
 }
 
@@ -16047,8 +16047,11 @@ function drawStory() {
   ctx.restore();
   // the line: a speech box with a name plate, or a yellow narration box
   const text = tr(`st.${st.key}.${st.i}`), by = py + ph + 30, bw = pw;
-  ctx.font = `${pn.who ? 800 : 'italic 800'} 15px ${FB}`;
-  const lines = splitLines(text, bw - 40), bh = Math.max(96, 34 + lines.length * 21 + (pn.who ? 14 : 0));
+  // the line is 17px while it takes up to four rows, 15px when it is longer
+  const face = fs => `${pn.who ? 800 : 'italic 800'} ${fs}px ${FB}`;
+  let fs = 17, lh = 23; ctx.font = face(fs); let lines = splitLines(text, bw - 40);
+  if (lines.length > 4) { fs = 15; lh = 21; ctx.font = face(fs); lines = splitLines(text, bw - 40); }
+  const bh = Math.max(96, 34 + lines.length * lh + (pn.who ? 14 : 0));
   const bk = RM ? 1 : Math.min(1, Math.max(0, (T - (st.at || 0) - .15) / .3)), pop = .9 + .1 * (1 - Math.pow(1 - bk, 3));
   ctx.save(); ctx.globalAlpha = bk;
   ctx.translate(W / 2, by + bh / 2); ctx.rotate(-tilt * .6); ctx.scale(pop, pop); ctx.translate(-W / 2, -(by + bh / 2));
@@ -16089,14 +16092,14 @@ function drawStory() {
     ctx.restore();
     ty += 12;
   }
-  ctx.fillStyle = '#1b1830'; ctx.font = `${pn.who ? 800 : 'italic 800'} 15px ${FB}`;
-  lines.forEach((ln, i) => ctx.fillText(ln, px + 20, ty + i * 21));
+  ctx.fillStyle = '#1b1830'; ctx.font = face(fs);
+  lines.forEach((ln, i) => ctx.fillText(ln, px + 20, ty + i * lh));
   ctx.restore();
   // progress dots and skip
   const n = panels.length, dx = W / 2 - (n - 1) * 9;
   for (let i = 0; i < n; i++) { ctx.fillStyle = i === st.i ? ch.col : '#3b3563'; circ(dx + i * 18, 690, i === st.i ? 6 : 4.5); }
-  ctx.textAlign = 'center'; ctx.fillStyle = '#8f88b5'; ctx.font = `800 12px ${FB}`;
-  ctx.fillText(tr('storyTap'), W / 2, 712);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#c0b9de'; ctx.font = `800 14px ${FB}`;
+  ctx.fillText(tr('storyTap'), W / 2, 713);
   uiBtn(W - 150, 736, 130, 42, tr('storySkip'), () => storyNext(true), false);
 }
 
