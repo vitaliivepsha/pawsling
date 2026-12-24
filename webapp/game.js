@@ -14383,7 +14383,7 @@ function questProgress(id, v, max) {
   }
 }
 // a quest's icon on a round tile, drawn in the game's style
-const QUEST_COL = { knots: '#ff8fb1', robots: '#9aa3ad', bosses: '#ffc857', noko: '#ff5d7a', stars3: '#ffd166', night: '#9fa8ff', combos: '#5ce1c6', lasers: '#ff3b5c' };
+const QUEST_COL = { knots: '#ff8fb1', robots: '#7db6ea', bosses: '#ffc857', noko: '#ff5d7a', stars3: '#ffd166', night: '#9fa8ff', combos: '#5ce1c6', lasers: '#ff3b5c' };
 function questIcon(id, x, y, s, done) {
   const tile = QUEST_COL[id] || '#ffc857';
   const g = ctx.createRadialGradient(x - s * .3, y - s * .35, s * .1, x, y, s);
@@ -15168,25 +15168,34 @@ function infoDot(x, y, col = '#8f88b5') {
   ctx.fillStyle = col; ctx.font = `900 10px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('i', x, y + .5);
 }
 function detailHead(text, x, y, x2, col) {
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.font = `900 12px ${FD}`;
-  const t = text.toUpperCase(); fitFont(t, x2 - x - 30, 12); ctx.fillText(t, x, y);
-  const w = ctx.measureText(t).width;
-  ctx.fillStyle = hexA(col, .22); ctx.fillRect(x + w + 10, y - 1, Math.max(0, x2 - x - w - 10), 2);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const t = text.toUpperCase(); fitFont(t, x2 - x - 50, 12.5, 900, FD); const w = ctx.measureText(t).width + 20, x0 = x - 8;
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x0, y - 8, w, 20);
+  const g = ctx.createLinearGradient(0, y - 11, 0, y + 10); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, col); g.addColorStop(1, col); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(x0, y - 10); ctx.lineTo(x0 + w + 9, y - 10); ctx.lineTo(x0 + w + 2, y); ctx.lineTo(x0 + w + 9, y + 10); ctx.lineTo(x0, y + 10); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#15122a'; ctx.fillText(t, x + 2, y + 1);
+  ctx.fillStyle = hexA(col, .4); ctx.fillRect(x0 + w + 16, y - 1, Math.max(0, x2 + 8 - x0 - w - 16), 2);
 }
+// a dark sheet the text of a section lies on
+function detailBox(x, y, w, h) { ctx.fillStyle = 'rgba(10,7,24,.46)'; rr(x, y, w, h, 11); ctx.fill(); }
 function detailText(text, x, y, maxW, lh, font, col, max) {
   ctx.font = font; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  splitLines(text, maxW).slice(0, max).forEach((ln, i) => ctx.fillText(ln, x, y + i * lh));
+  const lines = splitLines(text, maxW).slice(0, max);
+  detailBox(x - 8, y - lh / 2 - 5, maxW + 16, lines.length * lh + 9); ctx.fillStyle = col;
+  lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lh));
 }
 // a row of pills: [text, colour, filled]
 function detailChips(list, cy) {
-  ctx.font = `900 12px ${FD}`;
+  ctx.font = `900 13px ${FD}`;
   const ws = list.map(([t]) => ctx.measureText(t).width + 24), gap = 8;
   let x0 = W / 2 - (ws.reduce((a, b) => a + b, 0) + gap * (list.length - 1)) / 2;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   list.forEach(([t, c, fill], i) => {
-    ctx.fillStyle = fill ? c : hexA(c, .14); rr(x0, cy - 12, ws[i], 24, 12); ctx.fill();
-    if (!fill) { ctx.strokeStyle = hexA(c, .55); ctx.lineWidth = 1.5; rr(x0, cy - 12, ws[i], 24, 12); ctx.stroke(); }
-    ctx.fillStyle = fill ? '#15122a' : c; ctx.fillText(t, x0 + ws[i] / 2, cy + 1);
+    ctx.fillStyle = '#15102a'; rr(x0, cy - 10, ws[i], 25, 12.5); ctx.fill(); rr(x0, cy - 13, ws[i], 25, 12.5); ctx.fill();
+    ctx.fillStyle = fill ? c : hexA(c, .24); rr(x0, cy - 13, ws[i], 25, 12.5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(x0 + 6, cy - 11, ws[i] - 12, 7, 3.5); ctx.fill();
+    if (!fill) { ctx.strokeStyle = c; ctx.lineWidth = 1.8; rr(x0, cy - 13, ws[i], 25, 12.5); ctx.stroke(); }
+    ctx.fillStyle = fill ? '#15122a' : c; ctx.fillText(t, x0 + ws[i] / 2, cy + .5);
     x0 += ws[i] + gap;
   });
 }
@@ -15203,74 +15212,74 @@ function drawDetail() {
   ctx.fillStyle = 'rgba(8,6,18,.86)'; ctx.fillRect(0, 0, W, H);
   ctx.translate(cx, y + ph / 2); ctx.scale(sc, sc); ctx.translate(-cx, -(y + ph / 2));
   // the card: a dark base washed with the hero's or item's colour from the top
-  ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(x, y + 8, w, ph, 26); ctx.fill();
+  const dark = `rgb(${hexRgb(col).split(',').map(v => Math.round(v * .5 + 12)).join()})`;
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(x, y + 14, w, ph, 26); ctx.fill(); ctx.fillStyle = dark; rr(x - 2, y + 7, w + 4, ph, 27); ctx.fill();
   ctx.fillStyle = '#1a1636'; rr(x, y, w, ph, 26); ctx.fill();
   ctx.save(); rr(x, y, w, ph, 26); ctx.clip();
-  const wash = ctx.createLinearGradient(0, y, 0, y + ph * .5);
-  wash.addColorStop(0, hexA(col, .34)); wash.addColorStop(1, hexA(col, 0));
+  const wash = ctx.createLinearGradient(0, y, 0, y + ph);
+  wash.addColorStop(0, hexA(col, .75)); wash.addColorStop(.36, hexA(col, .4)); wash.addColorStop(1, hexA(col, .12));
   ctx.fillStyle = wash; ctx.fillRect(x, y, w, ph);
   // slow rays and a glow behind the portrait
-  ctx.save(); ctx.translate(cx, py); ctx.rotate(t * .2); ctx.fillStyle = hexA(col, .08);
-  for (let i = 0; i < 12; i++) { ctx.rotate(TAU / 12); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-16, -170); ctx.lineTo(16, -170); ctx.closePath(); ctx.fill(); }
+  ctx.save(); ctx.translate(cx, py); ctx.rotate(t * .2); ctx.fillStyle = 'rgba(255,255,255,.07)';
+  for (let i = 0; i < 12; i++) { ctx.rotate(TAU / 12); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-34, -260); ctx.lineTo(34, -260); ctx.closePath(); ctx.fill(); }
   ctx.restore();
-  ctx.globalCompositeOperation = 'lighter'; glowAt(cx, py, 105, hexRgb(col), .3); ctx.globalCompositeOperation = 'source-over';
+  ctx.globalCompositeOperation = 'lighter'; glowAt(cx, py, 130, '255,236,190', .34); ctx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < 7; i++) {
     const a = i * 2.4 + t * .5, rad = 72 + 18 * Math.sin(t + i * 1.7);
     star(cx + Math.cos(a) * rad * 1.3, py + Math.sin(a) * rad * .8, 2.5 + (i % 3), hexA('#fff3c4', .35 + .3 * Math.sin(t * 2 + i)));
   }
   ctx.restore();
-  ctx.strokeStyle = hexA(col, .8); ctx.lineWidth = 2.5; rr(x, y, w, ph, 26); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; rr(x + 5, y + 5, w - 10, ph - 10, 22); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = 3.5; rr(x, y, w, ph, 26); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1.2; rr(x + 5, y + 5, w - 10, ph - 10, 22); ctx.stroke();
   if (hero) drawHeroDetail(hero, x, y, w, ph, t); else if (quest) drawQuestDetail(d.id, x, y, w, ph, t, col); else drawItemDetail(d.id, x, y, w, ph, t, col);
   // close
   const bx = x + w - 48, by = y + 14;
   UI.push({ x: bx - 6, y: by - 6, w: 46, h: 46, cb: closeDetail });
-  ctx.fillStyle = 'rgba(13,11,29,.55)'; circ(bx + 17, by + 17, 17);
-  ctx.strokeStyle = '#f4efe6'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; circ(bx + 17, by + 20, 17); ctx.fillStyle = '#231e44'; circ(bx + 17, by + 17, 17); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx + 17, by + 17, 17, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(bx + 11, by + 11); ctx.lineTo(bx + 23, by + 23); ctx.moveTo(bx + 23, by + 11); ctx.lineTo(bx + 11, by + 23); ctx.stroke();
   ctx.restore();
 }
 function drawHeroDetail(h, x, y, w, ph, t) {
   const own = heroOwned(h.id), lv = heroLevel(h.id), cx = W / 2, L = x + 26, R = x + w - 26, py = y + 112;
   // the hero, big, now and then beaming
-  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(cx, py + 66, 48, 9, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = hexA(h.yarn, .55); ctx.beginPath(); ctx.ellipse(cx, py + 66, 112, 17, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.ellipse(cx, py + 66, 102, 12.5, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx, py + 66, 48, 9, 0, 0, TAU); ctx.fill();
   const mood = !RM && frac(t * .18) < .2 ? 'happy' : undefined;
   drawHero(h, cx, py + 4 + Math.sin(t * 2.4) * 4, 54, null, { look: [Math.sin(t * .7) * .5, .3], mood });
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = h.yarn;
-  fitFont(h.name, w - 80, 30); ctx.fillText(h.name, cx, y + 204);
+  chestRibbon(h.name, y + 204, w - 34, h.yarn, `rgb(${hexRgb(h.yarn).split(',').map(v => Math.round(v * .5 + 12)).join()})`);
   const tag = tr('tag.' + h.type), chips = [[tag[0], h.yarn, true]];
   if (own) chips.push([tr('lvl', lv.L), '#ffc857', false]);
-  else if (h.id === 'homa') chips.push([tr('afterLvl', HOMA_UNLOCK), '#8f88b5', false]);
+  else if (h.id === 'homa') chips.push([tr('afterLvl', HOMA_UNLOCK), '#d6d0ee', false]);
   else {
     chips.push([`★ ${PRICES['hero_' + h.id]}`, '#ffc857', false]);
     if (OLD_PRICES['hero_' + h.id]) chips.push([`−${Math.round((1 - PRICES['hero_' + h.id] / OLD_PRICES['hero_' + h.id]) * 100)}%`, '#ff5d7a', true]);
   }
-  detailChips(chips, y + 238);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#d6d0ee'; fitFont(capFirst(tag[1]), w - 48, 14, 700, FB); ctx.fillText(capFirst(tag[1]), cx, y + 264);
+  detailChips(chips, y + 247);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; fitFont(capFirst(tag[1]), w - 48, 14, 800, FB); ctx.fillText(capFirst(tag[1]), cx, y + 273);
   // stats: bars against the best hero in each
   const best = key => Math.max(...HEROES.map(d => d[key]));
   const power = Math.round(h.dmg * (own ? 1 + .04 * (lv.L - 1) : 1));
   [[tr('stat.power'), h.dmg / best('dmg'), power], [tr('stat.speed'), h.speed / best('speed')], [tr('stat.size'), h.r / best('r')]].forEach(([lab, f, val], i) => {
-    const ry = y + 294 + i * 22, bx = L + 92, bw = R - bx - 46;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#d6d0ee'; fitFont(lab, 86, 14, 800, FB); ctx.fillText(lab, L, ry);
-    ctx.fillStyle = '#0d0b1d'; rr(bx, ry - 5, bw, 10, 5); ctx.fill();
-    ctx.fillStyle = h.yarn; rr(bx, ry - 5, Math.max(10, bw * f), 10, 5); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(bx + 3, ry - 3.5, Math.max(4, bw * f - 6), 3, 1.5); ctx.fill();
-    if (val) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffc857'; ctx.font = `900 13px ${FD}`; ctx.fillText(String(val), R, ry + 1); }
+    const ry = y + 298 + i * 21, bx = L + 92, bw = R - bx - 46;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; fitFont(lab, 86, 14, 800, FB); ctx.fillText(lab, L, ry);
+    glossBar(bx, ry - 7, bw, 14, f, h.yarn); ctx.textBaseline = 'middle';
+    if (val) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffe08a'; ctx.font = `900 15px ${FD}`; ctx.fillText(String(val), R, ry + 1); }
   });
   // what the hero does
   detailHead(tr('skillLabel'), L, y + 372, R, h.yarn);
-  detailText(capFirst(tr(`hero.${h.id}.skill`)), L, y + 396, R - L, 19, `800 15px ${FB}`, '#f4efe6', 2);
+  detailText(capFirst(tr(`hero.${h.id}.skill`)), L, y + 396, R - L, 19, `800 15px ${FB}`, '#ffffff', 2);
   detailHead(`${tr('comboLabel')} · ${tr(`hero.${h.id}.combo`)}`, L, y + 446, R, h.yarn);
   const cmb = tr('comboWhen') + tr('combod.' + h.id); ctx.font = `700 14px ${FB}`; // 14px when it takes three lines or fewer
-  detailText(cmb, L, y + 470, R - L, 17, `700 ${splitLines(cmb, R - L).length > 3 ? 13 : 14}px ${FB}`, '#d6d0ee', 3);
+  detailText(cmb, L, y + 470, R - L, 17, `700 ${splitLines(cmb, R - L).length > 3 ? 13 : 14}px ${FB}`, '#f0eafc', 3);
   detailHead(tr('perksLabel'), L, y + 530, R, h.yarn);
+  detailBox(L - 8, y + 542, R - L + 16, 46);
   [5, 10].forEach((at, i) => {
     const open = own && lv.L >= at, ry = y + 554 + i * 21;
-    ctx.fillStyle = open ? '#5ce1c6' : '#2e2859'; circ(L + 8, ry, 8);
-    ctx.fillStyle = open ? '#15122a' : '#8f88b5'; ctx.font = `900 ${open ? 11 : 9}px ${FD}`; ctx.textAlign = 'center'; ctx.fillText(open ? '✓' : String(at), L + 8, ry + 1);
+    ctx.fillStyle = open ? '#5ce1c6' : '#4a4278'; circ(L + 8, ry, 9);
+    ctx.fillStyle = open ? '#15122a' : '#ffffff'; ctx.font = `900 ${open ? 12 : 10}px ${FD}`; ctx.textAlign = 'center'; ctx.fillText(open ? '✓' : String(at), L + 8, ry + 1);
     const txt = `${tr('lvl', at)}: ${tr(`perk.${h.id}.${at}`)}`;
-    ctx.textAlign = 'left'; ctx.fillStyle = open ? '#5ce1c6' : '#d6d0ee'; fitFont(txt, R - L - 24, 14, 800, FB); ctx.fillText(txt, L + 24, ry);
+    ctx.textAlign = 'left'; ctx.fillStyle = open ? '#7ff0d6' : '#f0eafc'; fitFont(txt, R - L - 24, 14, 800, FB); ctx.fillText(txt, L + 24, ry);
   });
   // what you can do with this hero right now
   const by = y + ph - 62, bw = R - L;
@@ -15279,10 +15288,10 @@ function drawHeroDetail(h, x, y, w, ph, t) {
     uiBtn(L, by, bw, 46, inT ? tr('inTeam') : tr('teamAdd'), () => toggleTeam(h.id), !inT);
   } else if (h.id === 'homa') {
     ctx.fillStyle = '#231e44'; rr(L, by, bw, 46, 14); ctx.fill();
-    ctx.textAlign = 'center'; ctx.fillStyle = '#8f88b5'; fitFont(tr('afterLvl', HOMA_UNLOCK), bw - 20, 14, 900, FD); ctx.fillText(tr('afterLvl', HOMA_UNLOCK), cx, by + 24);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#d6d0ee'; fitFont(tr('afterLvl', HOMA_UNLOCK), bw - 20, 14, 900, FD); ctx.fillText(tr('afterLvl', HOMA_UNLOCK), cx, by + 24);
   } else {
     const a = shopAction('hero_' + h.id);
-    uiBtn(L, by, bw, 46, a.label, a.cb, a.primary);
+    shopBtn(L, by, bw, 46, a);
   }
 }
 // a weekly quest: what to do, what counts, how far along it is and the reward
@@ -15292,8 +15301,8 @@ function questScene(id, x, y, w, h, t, col, done) {
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(x, y + 5, w, h, 20); ctx.fill();
   const bg2 = ctx.createLinearGradient(0, y, 0, y + h);
-  bg2.addColorStop(0, hexA(col, .28)); bg2.addColorStop(1, '#15122a');
-  ctx.fillStyle = bg2; rr(x, y, w, h, 20); ctx.fill();
+  bg2.addColorStop(0, hexA(col, .7)); bg2.addColorStop(1, '#1d1938');
+  ctx.fillStyle = '#1d1938'; rr(x, y, w, h, 20); ctx.fill(); ctx.fillStyle = bg2; rr(x, y, w, h, 20); ctx.fill();
   ctx.save(); rr(x, y, w, h, 20); ctx.clip();
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, cy, w * .45, hexRgb(col), .25); ctx.restore();
   ctx.fillStyle = 'rgba(255,255,255,.035)'; for (let yy = y + 6; yy < y + h; yy += 12) for (let xx = x + 6 + ((yy / 12) % 2) * 6; xx < x + w; xx += 12) circ(xx, yy, 1.4);
@@ -15361,7 +15370,7 @@ function questScene(id, x, y, w, h, t, col, done) {
     drawHero(HEROES[0], cx - 50, cy + 14 + bob, 36, null, { mood: 'happy', hat: false, look: [1, 0] });
   }
   ctx.restore();
-  ctx.strokeStyle = hexA(col, .7); ctx.lineWidth = 2; rr(x, y, w, h, 20); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = 2.5; rr(x, y, w, h, 20); ctx.stroke();
   // the quest's own icon in the corner
   questIcon(id, x + 26, y + 26, 16, done);
   // done: a big tick stamp
@@ -15379,17 +15388,18 @@ function questScene(id, x, y, w, h, t, col, done) {
 function drawQuestDetail(id, x, y, w, ph, t, col) {
   const q = questState(), done = !!q.c[id], goal = QUESTS[id].n, n = Math.min(goal, q.p[id] || 0), cx = W / 2, L = x + 26, R = x + w - 26, py = y + 112;
   questScene(id, x + 22, y + 26, w - 44, 150, t, col, done);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col;
-  fitFont(tr('q.' + id + '.t'), w - 80, 28); ctx.fillText(tr('q.' + id + '.t'), cx, y + 200);
-  detailChips([done ? [tr('questDoneTag'), '#5ce1c6', true] : [`${n} / ${goal}`, col, false]], y + 236);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#c9c2e6'; fitFont(tr('q.' + id + '.d', goal), w - 60, 14, 800, FB); ctx.fillText(tr('q.' + id + '.d', goal), cx, y + 266);
+  chestRibbon(tr('q.' + id + '.t'), y + 196, w - 34, col, `rgb(${hexRgb(col).split(',').map(v => Math.round(v * .5 + 12)).join()})`);
+  // how far along: a bar with the count inside, a green tag once done
+  if (done) detailChips([[tr('questDoneTag'), '#5ce1c6', true]], y + 241);
+  else { glossBar(L + 24, y + 230, R - L - 48, 20, n / goal, col); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 14px ${FD}`; ctx.lineJoin = 'round'; ctx.strokeStyle = '#15102a'; ctx.lineWidth = 4; ctx.strokeText(`${n} / ${goal}`, cx, y + 241); ctx.fillStyle = '#ffffff'; ctx.fillText(`${n} / ${goal}`, cx, y + 241); }
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; fitFont(tr('q.' + id + '.d', goal), w - 60, 16, 800, FB); ctx.fillText(tr('q.' + id + '.d', goal), cx, y + 270);
   detailHead(tr('questHow'), L, y + 300, R, col);
-  detailText(tr('q.' + id + '.how'), L, y + 326, R - L, 19, `700 14px ${FB}`, '#f4efe6', 5);
+  detailText(tr('q.' + id + '.how'), L, y + 326, R - L, 19, `700 14px ${FB}`, '#ffffff', 5);
   // the reward, and the bonus for all three
   detailHead(tr('questReward'), L, y + 432, R, col);
   const g = QUEST_GIFT[id], item = tr(g.heart ? 'item.heart3' : 'item.meter3').replace('×3', '×1');
   // the gift as a little shop tile with a ×1 tag; ticked off once the quest is done
-  const tx = L, ty = y + 446, ts = 38;
+  const tx = L + 2, ty = y + 449, ts = 38; detailBox(L - 8, y + 443, R - L + 16, 50);
   const tg = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
   tg.addColorStop(0, '#d9577f'); tg.addColorStop(1, '#5a2440');
   ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(tx, ty + 3, ts, ts, 10); ctx.fill();
@@ -15399,12 +15409,12 @@ function drawQuestDetail(id, x, y, w, ph, t, col) {
   ctx.fillStyle = '#ffc857'; rr(tx + ts - 14, ty - 6, 22, 14, 7); ctx.fill();
   ctx.fillStyle = '#15122a'; ctx.font = `900 10px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('×1', tx + ts - 3, ty + 1.5);
   if (done) { ctx.fillStyle = '#5ce1c6'; circ(tx + ts - 2, ty + ts - 2, 9); ctx.strokeStyle = '#15122a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx + ts - 6, ty + ts - 2); ctx.lineTo(tx + ts - 3, ty + ts + 1); ctx.lineTo(tx + ts + 2, ty + ts - 5); ctx.stroke(); }
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = done ? '#5ce1c6' : '#f4efe6'; fitFont(item, R - L - 56, 16, 900, FD); ctx.fillText(item, L + ts + 16, ty + ts / 2 + 1);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = done ? '#7ff0d6' : '#ffffff'; fitFont(item, R - L - 60, 18, 900, FD); ctx.fillText(item, L + ts + 16, ty + ts / 2 + 1);
   // the bonus for all three, with its pips
   const by2 = y + 516, q3 = weekQuests(q.wk);
-  ctx.fillStyle = 'rgba(92,225,198,.08)'; rr(L - 6, by2 - 16, R - L + 12, 32, 16); ctx.fill();
+  ctx.fillStyle = '#1b4a4c'; rr(L - 8, by2 - 16, R - L + 16, 34, 17); ctx.fill(); ctx.strokeStyle = '#5ce1c6'; ctx.lineWidth = 1.5; rr(L - 8, by2 - 16, R - L + 16, 34, 17); ctx.stroke();
   windIcon(L + 12, by2, 11);
-  ctx.textAlign = 'left'; ctx.fillStyle = '#b9b2da'; fitFont(tr('questBonus'), R - L - 90, 13, 800, FB); ctx.fillText(tr('questBonus'), L + 32, by2 + 1);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; fitFont(tr('questBonus'), R - L - 90, 13, 800, FB); ctx.fillText(tr('questBonus'), L + 32, by2 + 1);
   q3.forEach((qid, i) => { const px = R - 34 + i * 13; ctx.fillStyle = q.c[qid] ? '#5ce1c6' : '#2a2548'; circ(px, by2, 4.5); if (!q.c[qid]) { ctx.strokeStyle = 'rgba(92,225,198,.45)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px, by2, 4.5, 0, TAU); ctx.stroke(); } });
 }
 function drawItemDetail(id, x, y, w, ph, t, col) {
@@ -15443,18 +15453,17 @@ function drawItemDetail(id, x, y, w, ph, t, col) {
       drawHero(hh, cx + dx, hy, r, null, { hat: kind, look: [-dx / 100 * .6, .4], mood: a.on ? 'happy' : undefined });
     });
   }
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col;
-  fitFont(tr('item.' + id), w - 80, 28); ctx.fillText(tr('item.' + id), cx, y + 214);
+  chestRibbon(tr('item.' + id), y + 210, w - 34, col, `rgb(${hexRgb(col).split(',').map(v => Math.round(v * .5 + 12)).join()})`);
   const chips = [];
   if (!a.perm) chips.push([tr('owned', a.have), '#5ce1c6', false]);
   else if (a.have) chips.push([tr('owned', 1).replace(/:?\s*\d+/, ' ✓'), '#5ce1c6', true]);
   if (PRICES[id] && (!a.perm || !a.have)) chips.push([`★ ${PRICES[id]}`, '#ffc857', false]);
-  if (chips.length) detailChips(chips, y + 248);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#d6d0ee'; fitFont(tr('itemd.' + id), w - 48, 14, 700, FB); ctx.fillText(tr('itemd.' + id), cx, y + 276);
+  if (chips.length) detailChips(chips, y + 253);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; fitFont(tr('itemd.' + id), w - 48, 15, 800, FB); ctx.fillText(tr('itemd.' + id), cx, y + 283);
   const long = id.startsWith('hat_') ? (PRICES[id] ? 'iteml.hat' : 'iteml.hatEvent') : 'iteml.' + id;
   detailHead(tr('detailWhat'), L, y + 314, R, col);
-  detailText(tr(long), L, y + 340, R - L, 21, `800 15px ${FB}`, '#f4efe6', 7);
-  uiBtn(L, y + ph - 62, R - L, 46, a.label, a.cb, a.primary);
+  detailText(tr(long), L, y + 340, R - L, 21, `800 15px ${FB}`, '#ffffff', 7);
+  shopBtn(L, y + ph - 62, R - L, 46, a);
 }
 
 function drawHeroes() {
