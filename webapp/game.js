@@ -15162,23 +15162,26 @@ function drawHeroes() {
     pg.addColorStop(0, own ? hexA(h.yarn, .45) : '#2a2548'); pg.addColorStop(1, own ? hexA(h.yarn, .08) : '#15122a');
     ctx.fillStyle = pg; circ(px, py, pr);
     ctx.strokeStyle = own ? hexA(h.yarn, .8) : '#3b3563'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.stroke();
-    ctx.save(); if (!own) ctx.globalAlpha = .35; drawHero(h, px, py + 4 * q, 20 * pr / 31, null, { look: [0, .5] }); ctx.restore();
+    if (own) drawHero(h, px, py + 4 * q, 20 * pr / 31, null, { look: [0, .5] });
+    else {
+      // still locked: the hero stands in the shade
+      ctx.save(); ctx.beginPath(); ctx.arc(px, py, pr - 1, 0, TAU); ctx.clip(); drawHero(h, px, py + 4 * q, 20 * pr / 31, null, { look: [0, .5], hat: false });
+      ctx.fillStyle = 'rgba(21,18,42,.5)'; circ(px, py, pr); ctx.restore();
+    }
     if (!own) {
       ctx.fillStyle = '#15122a'; circ(px + 22, py + 22, 11);
       ctx.strokeStyle = '#8f88b5'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px + 22, py + 22, 11, 0, TAU); ctx.stroke();
       ctx.fillStyle = '#8f88b5'; rr(px + 17, py + 21, 10, 7, 2); ctx.fill();
       ctx.strokeStyle = '#8f88b5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px + 22, py + 21, 3.2, Math.PI, 0); ctx.stroke();
     }
-    ctx.textAlign = 'left'; ctx.fillStyle = own ? h.yarn : '#8f88b5'; fitFont(h.name, 150, 16); ctx.fillText(h.name, 94, Y(17));
+    ctx.textAlign = 'left'; ctx.fillStyle = own ? h.yarn : '#d6d0ee'; fitFont(h.name, 150, 16); ctx.fillText(h.name, 94, Y(17));
     if (!own) {
       const shopHero = h.id !== 'homa';
-      ctx.fillStyle = '#8f88b5'; fitFont(shopHero ? tr('inShop') : tr('afterLvl', HOMA_UNLOCK), W - 236, 12, 800, FB);
-      ctx.fillText(shopHero ? tr('inShop') : tr('afterLvl', HOMA_UNLOCK), 94, Y(40));
-      // the shop line: one line at 11px, or two at 10.5px rather than shrinking into the info dot
-      const dw = compact ? W - 246 : W - 236, desc = tr('itemd.hero_' + h.id);
-      ctx.fillStyle = '#8f88b5'; ctx.font = `700 11px ${FB}`;
-      if (shopHero && ctx.measureText(desc).width <= dw) ctx.fillText(desc, 94, Y(61));
-      else if (shopHero) { ctx.font = `700 10.5px ${FB}`; splitLines(desc, dw).slice(0, 2).forEach((ln, k) => ctx.fillText(ln, 94, Y(55) + k * 12)); }
+      // what the hero does, in up to three lines; the price button already says it is in the shop
+      const dw = shopHero ? (compact ? W - 246 : W - 236) : W - 150, skill = shopHero ? tr('itemd.hero_' + h.id) : h.skill[0].toUpperCase() + h.skill.slice(1);
+      ctx.font = `700 12px ${FB}`; let dl = splitLines(skill, dw); if (dl.length > (shopHero ? 3 : 2)) { ctx.font = `700 11px ${FB}`; dl = splitLines(skill, dw); }
+      ctx.fillStyle = '#b9b2da'; dl.slice(0, shopHero ? 3 : 2).forEach((ln, k) => ctx.fillText(ln, 94, Y(35) + k * 13));
+      if (!shopHero) { ctx.fillStyle = '#ffc857'; fitFont(tr('afterLvl', HOMA_UNLOCK), dw, 12, 800, FB); ctx.fillText(tr('afterLvl', HOMA_UNLOCK), 94, Y(35) + Math.min(2, dl.length) * 13 + 2); }
       if (shopHero) {
         uiBtn(W - 116, y + chh / 2 - 22, 92, 40, `★ ${PRICES['hero_' + h.id]}`, () => { SHOP.msg = null; setScreen('shop'); }, true);
       }
@@ -15195,8 +15198,8 @@ function drawHeroes() {
     ctx.strokeStyle = '#15122a'; ctx.lineWidth = 3; ctx.strokeText(xpTxt, 94 + bw / 2, xb + 6.5); ctx.fillStyle = '#fff'; ctx.fillText(xpTxt, 94 + bw / 2, xb + 6.5);
     [5, 10].forEach((at, k) => {
       const open = lv.L >= at, py = compact ? xb + 22 + k * 13 * Math.max(.95, q) : y + 54 + k * 16, txt = `${open ? '✓' : '·'} ${tr('lvl', at)}: ${tr(`perk.${h.id}.${at}`)}`;
-      ctx.textAlign = 'left'; ctx.fillStyle = open ? '#5ce1c6' : '#8f88b5';
-      fitFont(txt, compact ? W - 246 : W - 230, 11, 800, FB); ctx.fillText(txt, 94, py);
+      ctx.textAlign = 'left'; ctx.fillStyle = open ? '#5ce1c6' : '#c0b9de';
+      fitFont(txt, compact && k ? W - 246 : W - 222, 12, 800, FB); ctx.fillText(txt, 94, py);
     });
     // team toggle
     const bx = W - 116, by = y + chh / 2 - 22, on = inTeam;
