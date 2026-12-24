@@ -16363,27 +16363,34 @@ function drawStoryProp(kind, pw, ph, t) {
 function drawStory() {
   const st = STORYRUN, panels = STORY[st.key], pn = panels[st.i], ch = CHAPTERS[pn.bg] || CHAPTERS[0];
   const k = RM ? 1 : Math.min(1, (T - (st.at || 0)) / .4), ease = 1 - Math.pow(1 - k, 3);
-  ctx.fillStyle = '#0c0a1a'; ctx.fillRect(0, 0, W, H);
-  halftone(0, 0, W, H, hexA(ch.col, .12), 14, 4, W, 0);
+  // the page: the room's colour fading into the night, slow rays from behind the picture, printed dots in the corners
+  const rgb = hexRgb(ch.col), tone = (m, add) => `rgb(${rgb.split(',').map(v => Math.round(v * m + add)).join()})`, t = RM ? 0 : T;
+  const pgr = ctx.createLinearGradient(0, 0, 0, H); pgr.addColorStop(0, tone(.5, 14)); pgr.addColorStop(.55, tone(.22, 16)); pgr.addColorStop(1, '#110e22'); ctx.fillStyle = pgr; ctx.fillRect(0, 0, W, H);
+  if (!LOWFX) { ctx.save(); ctx.translate(W / 2, 290); ctx.rotate(t * .04); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.beginPath(); for (let q = 0; q < 16; q++) { const a = q / 16 * TAU; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 600, Math.sin(a) * 600); ctx.lineTo(Math.cos(a + .2) * 600, Math.sin(a + .2) * 600); ctx.closePath(); } ctx.fill(); ctx.restore(); }
+  halftone(0, 0, W, 300, 'rgba(255,255,255,.1)', 14, 5, W, 0);
   UI.push({ x: 0, y: 0, w: W, h: H, cb: () => storyNext(false) });
   // chapter label like a comic's title strip
   const label = st.key === 'end' ? '★ ★ ★' : String(st.key).startsWith('arc') ? tr('storyArc') : ch.name;
-  ctx.save(); ctx.translate(W / 2, 52); ctx.rotate(-.03);
-  ctx.font = `900 20px ${FD}`; const lw = ctx.measureText(label).width + 36;
-  ctx.fillStyle = '#15122a'; rr(-lw / 2 + 4, -18 + 4, lw, 36, 8); ctx.fill();
-  ctx.fillStyle = ch.col; rr(-lw / 2, -18, lw, 36, 8); ctx.fill();
-  ctx.strokeStyle = '#15122a'; ctx.lineWidth = 3; rr(-lw / 2, -18, lw, 36, 8); ctx.stroke();
-  ctx.fillStyle = '#15122a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, 1);
+  ctx.save(); ctx.translate(W / 2, 48); ctx.rotate(-.025); ctx.translate(-W / 2, -48);
+  ctx.font = `900 24px ${FD}`; chestRibbon(label, 46, Math.max(170, Math.min(W - 70, ctx.measureText(label).width + 64)), ch.col, tone(.5, 12));
   ctx.restore();
   // the panel slides in slightly tilted, with a thick ink border
   const px = 22, py = 96, pw = W - 44, ph = 392, tilt = (st.i % 2 ? 1 : -1) * .018;
   ctx.save();
   ctx.globalAlpha = Math.min(1, k * 1.5);
   ctx.translate(W / 2 + (1 - ease) * 80, py + ph / 2); ctx.rotate(tilt + (1 - ease) * .06); ctx.translate(-W / 2, -(py + ph / 2));
-  ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(px + 8, py + 10, pw, ph);
-  ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+  // a thick frame in the room's colour with a white mat and an ink line
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(px - 6, py + 6, pw + 16, ph + 14, 20); ctx.fill();
+  ctx.fillStyle = tone(.45, 10); rr(px - 9, py - 3, pw + 18, ph + 18, 20); ctx.fill(); ctx.fillStyle = ch.col; rr(px - 9, py - 9, pw + 18, ph + 18, 20); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(px + 4, py - 7, pw - 8, 3, 1.5); ctx.fill();
+  ctx.save(); rr(px, py, pw, ph, 12); ctx.clip();
   ctx.drawImage(bg(pn.bg), 0, (TOP + 70) * 2, W * 2, 450 * 2, px, py, pw, ph);
-  ctx.fillStyle = 'rgba(8,6,18,.3)'; ctx.fillRect(px, py, pw, ph);
+  ctx.fillStyle = 'rgba(8,6,18,.12)'; ctx.fillRect(px, py, pw, ph);
+  // a warm lamp behind the heroes
+  if (pn.who !== 'boss' && !pn.prop) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(px + pw / 2, py + 250, 250, '255,205,130', .42);
+    ctx.translate(px + pw / 2, py + 250); ctx.fillStyle = 'rgba(255,226,160,.07)'; ctx.beginPath(); for (let q = 0; q < 14; q++) { const a = q / 14 * TAU + t * .08; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 480, Math.sin(a) * 480); ctx.lineTo(Math.cos(a + .2) * 480, Math.sin(a + .2) * 480); ctx.closePath(); } ctx.fill(); ctx.restore();
+  }
   if (pn.who === 'boss') {
     // action lines burst out from behind the boss
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -16407,26 +16414,25 @@ function drawStory() {
     ctx.restore();
   }
   ctx.restore();
-  ctx.strokeStyle = '#f4efe6'; ctx.lineWidth = 9; ctx.strokeRect(px, py, pw, ph);
-  ctx.strokeStyle = '#15122a'; ctx.lineWidth = 4; ctx.strokeRect(px, py, pw, ph);
+  ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 8; rr(px, py, pw, ph, 12); ctx.stroke();
+  ctx.strokeStyle = '#15122a'; ctx.lineWidth = 3; rr(px + 4, py + 4, pw - 8, ph - 8, 9); ctx.stroke();
   ctx.restore();
   // the line: a speech box with a name plate, or a yellow narration box
   const text = tr(`st.${st.key}.${st.i}`), by = py + ph + 30, bw = pw;
-  // the line is 17px while it takes up to four rows, 15px when it is longer
+  // as large as the space under the picture allows, from 19px down to 15px
   const face = fs => `${pn.who ? 800 : 'italic 800'} ${fs}px ${FB}`;
-  let fs = 17, lh = 23; ctx.font = face(fs); let lines = splitLines(text, bw - 40);
-  if (lines.length > 4) { fs = 15; lh = 21; ctx.font = face(fs); lines = splitLines(text, bw - 40); }
-  const bh = Math.max(96, 34 + lines.length * lh + (pn.who ? 14 : 0));
+  let fs = 20, lh, lines, bh;
+  do { fs--; lh = Math.round(fs * 1.32); ctx.font = face(fs); lines = splitLines(text, bw - 40); bh = Math.max(96, 36 + lines.length * lh + (pn.who ? 14 : 0)); } while (fs > 15 && bh > 152);
   const bk = RM ? 1 : Math.min(1, Math.max(0, (T - (st.at || 0) - .15) / .3)), pop = .9 + .1 * (1 - Math.pow(1 - bk, 3));
   ctx.save(); ctx.globalAlpha = bk;
   ctx.translate(W / 2, by + bh / 2); ctx.rotate(-tilt * .6); ctx.scale(pop, pop); ctx.translate(-W / 2, -(by + bh / 2));
-  const fill = pn.who ? '#fbf7ee' : '#ffe08a';
+  const fill = pn.who ? '#ffffff' : '#ffe08a';
   // the name plate sits on the left; the tail points at the speaker but never runs into the plate
   // (with a long name it moves past the plate, or the plate moves to the right)
   let sx = 0, nx = 14, name = '', nw = 0;
   if (pn.who) {
     name = pn.who === 'boss' ? bossName({ kind: pn.kind }) : HEROES.find(d => d.id === pn.who).name;
-    ctx.font = `900 14px ${FD}`; nw = Math.min(bw - 60, ctx.measureText(name).width + 22);
+    ctx.font = `900 16px ${FD}`; nw = Math.min(bw - 60, ctx.measureText(name).width + 26);
     sx = pn.who === 'boss' ? 205 : (pn.actors.find(a => a.h === pn.who) || pn.actors[0]).x;
     if (sx - 16 < nx + nw + 10) {
       if (nx + nw + 36 <= bw - 30) sx = nx + nw + 36;
@@ -16436,24 +16442,23 @@ function drawStory() {
   // one outline for the box and its tail, so there is no seam; the tail tip touches the picture's frame
   const tip = pn.who ? by - 30 : by;
   const speech = (ox, oy) => {
-    const x = px + ox, y = by + oy, r = 14, w = bw, h = bh;
+    const x = px + ox, y = by + oy, r = 18, w = bw, h = bh;
     ctx.beginPath(); ctx.moveTo(x + r, y);
     if (pn.who) { ctx.lineTo(x + sx - 14, y); ctx.lineTo(x + sx + 4, tip + oy); ctx.lineTo(x + sx + 12, y); }
     ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   };
-  ctx.fillStyle = '#15122a'; speech(5, 6); ctx.fill();
-  ctx.fillStyle = fill; speech(0, 0); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; speech(3, 11); ctx.fill(); ctx.fillStyle = '#15122a'; speech(0, 6); ctx.fill();
+  const sg = ctx.createLinearGradient(0, by, 0, by + bh); sg.addColorStop(0, fill); sg.addColorStop(1, pn.who ? '#e9e2f7' : '#ffc857'); ctx.fillStyle = sg; speech(0, 0); ctx.fill();
   ctx.strokeStyle = '#15122a'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; speech(0, 0); ctx.stroke();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  let ty = by + 26;
+  let ty = by + (bh - (lines.length - 1) * lh) / 2 - (pn.who ? 7 : 0);
   if (pn.who) {
     const col = pn.who === 'boss' ? BOSS_COL[pn.kind] : HEROES.find(d => d.id === pn.who).yarn;
-    ctx.font = `900 14px ${FD}`;
-    ctx.save(); ctx.translate(px + nx, by - 12); ctx.rotate(-.04);
-    ctx.fillStyle = col; rr(0, 0, nw, 26, 7); ctx.fill();
-    ctx.strokeStyle = '#15122a'; ctx.lineWidth = 3; rr(0, 0, nw, 26, 7); ctx.stroke();
-    ctx.fillStyle = '#15122a'; fitFont(name, nw - 18, 14); ctx.fillText(name, 11, 14);
+    ctx.save(); ctx.translate(px + nx, by - 15); ctx.rotate(-.04);
+    ctx.fillStyle = '#15122a'; rr(0, 4, nw, 30, 9); ctx.fill(); ctx.fillStyle = col; rr(0, 0, nw, 30, 9); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(5, 3, nw - 10, 8, 4); ctx.fill();
+    ctx.strokeStyle = '#15122a'; ctx.lineWidth = 3; rr(0, 0, nw, 30, 9); ctx.stroke();
+    ctx.fillStyle = '#15122a'; fitFont(name, nw - 20, 16); ctx.fillText(name, 13, 16);
     ctx.restore();
     ty += 12;
   }
@@ -16461,10 +16466,10 @@ function drawStory() {
   lines.forEach((ln, i) => ctx.fillText(ln, px + 20, ty + i * lh));
   ctx.restore();
   // progress dots and skip
-  const n = panels.length, dx = W / 2 - (n - 1) * 9;
-  for (let i = 0; i < n; i++) { ctx.fillStyle = i === st.i ? ch.col : '#3b3563'; circ(dx + i * 18, 690, i === st.i ? 6 : 4.5); }
-  ctx.textAlign = 'center'; ctx.fillStyle = '#c0b9de'; ctx.font = `800 14px ${FB}`;
-  ctx.fillText(tr('storyTap'), W / 2, 713);
+  const n = panels.length, dx = W / 2 - (n - 1) * 12;
+  for (let i = 0; i < n; i++) { const on = i === st.i, w = on ? 26 : 11, x = dx + i * 24 - w / 2 + (n > 1 ? (st.i > i ? -7 : st.i < i ? 7 : 0) : 0); ctx.fillStyle = '#15102a'; rr(x - 2, 682, w + 4, 15, 7.5); ctx.fill(); ctx.fillStyle = on ? ch.col : tone(.4, 40); rr(x, 684, w, 11, 5.5); ctx.fill(); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = .75 + .25 * Math.sin(t * 3.5); ctx.fillStyle = '#ffffff'; ctx.font = `800 15px ${FB}`;
+  ctx.fillText(tr('storyTap'), W / 2, 714); ctx.globalAlpha = 1;
   uiBtn(W - 150, 736, 130, 42, tr('storySkip'), () => storyNext(true), false);
 }
 
