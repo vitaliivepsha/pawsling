@@ -13899,7 +13899,7 @@ function drawFoeCard() {
   ctx.fillStyle = 'rgba(8,6,18,.82)'; ctx.fillRect(0, 0, W, H);
   ctx.translate(W / 2, 400); ctx.scale(sc, sc); ctx.translate(-W / 2, -400);
   // the card grows with the description; the "tap to continue" hint sits inside it, at the bottom
-  ctx.font = `800 15px ${FB}`;
+  ctx.font = `800 16px ${FB}`;
   const lines = splitLines(desc, W - 120), cb = Math.max(580, 462 + lines.length * 21 + 46);
   const cg = ctx.createLinearGradient(0, 220, 0, cb);
   cg.addColorStop(0, G.ch.hud); cg.addColorStop(1, '#15122a');
@@ -13911,9 +13911,9 @@ function drawFoeCard() {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, 330, 110, hexRgb(col), .3); ctx.restore();
   drawFoe(f.type, W / 2, 326 + (RM ? 0 : Math.sin(T * 3) * 4), 46);
   ctx.fillStyle = col; fitFont(name, W - 120, 28); ctx.fillText(name, W / 2, 422);
-  ctx.fillStyle = '#e6e1f5'; ctx.font = `800 15px ${FB}`;
+  ctx.fillStyle = '#f4efe6'; ctx.font = `800 16px ${FB}`;
   lines.forEach((ln, i) => ctx.fillText(ln, W / 2, 462 + i * 21));
-  if (f.t > .6) { ctx.globalAlpha *= .55 + .45 * Math.sin(T * 4); ctx.fillStyle = '#c9c2e6'; ctx.font = `800 13px ${FB}`; ctx.fillText(tr('storyTap'), W / 2, cb - 22); }
+  if (f.t > .6) { ctx.globalAlpha *= .55 + .45 * Math.sin(T * 4); ctx.fillStyle = '#d6d0ee'; ctx.font = `800 14px ${FB}`; ctx.fillText(tr('storyTap'), W / 2, cb - 22); }
   ctx.restore();
 }
 
@@ -15528,7 +15528,8 @@ function drawMissPop() {
   ctx.fillStyle = m.loot ? '#8a6420' : '#8a2038'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + sd * (nw / 2 - 4), ry - 12); ctx.lineTo(cx + sd * (nw / 2 + 16), ry - 12); ctx.lineTo(cx + sd * (nw / 2 + 8), ry + 4); ctx.lineTo(cx + sd * (nw / 2 + 16), ry + 20); ctx.lineTo(cx + sd * (nw / 2 - 4), ry + 20); ctx.closePath(); ctx.fill(); }
   ctx.fillStyle = col; rr(cx - nw / 2, ry - 18, nw, 36, 8); ctx.fill();
   ctx.fillStyle = '#15122a'; ctx.fillText(title, cx, ry + 1);
-  ctx.fillStyle = '#f4efe6'; ctx.font = `800 15px ${FB}`;
+  // 16px while the note takes up to four lines
+  ctx.fillStyle = '#f4efe6'; ctx.font = `800 16px ${FB}`; if (splitLines(body, cw - 48).length > 4) ctx.font = `800 15px ${FB}`;
   splitLines(body, cw - 48).forEach((ln, q) => ctx.fillText(ln, cx, y + 212 + q * 21));
   ctx.restore();
   if (k >= 1) uiBtn(x + 24, y + ch + 16, cw - 48, 52, tr('missOk'), () => { MISSPOP = null; }, true);
@@ -15705,7 +15706,7 @@ function drawEventPop() {
   // a dot per level, then the count; the harvest for a ranked event
   const dy = y + 244, dg = 26;
   for (let q = 0; q < n; q++) { const dx = cx + (q - (n - 1) / 2) * dg, on = q < done; ctx.fillStyle = on ? ev.col : 'rgba(255,255,255,.12)'; circ(dx, dy, 8); if (on) { ctx.strokeStyle = '#15122a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(dx - 3.5, dy); ctx.lineTo(dx - 1, dy + 3); ctx.lineTo(dx + 4, dy - 3); ctx.stroke(); } }
-  ctx.fillStyle = '#c9c2e6'; fitFont(tr('evSub', done, n), cw - 40, 13, 800, FB); ctx.fillText(tr('evSub', done, n), cx, dy + 24);
+  ctx.fillStyle = '#e8e2ff'; fitFont(tr('evSub', done, n), cw - 40, 15, 800, FB); ctx.fillText(tr('evSub', done, n), cx, dy + 24);
   let ty = y + 296;
   if (ev.harvest) {
     const hb = BOARD.data && BOARD.data.harvest && BOARD.data.harvest.top, me = hb && hb.find(r => r.me);
@@ -15716,8 +15717,8 @@ function drawEventPop() {
     ty += 30;
   }
   // the note, clear of the buttons
-  ctx.fillStyle = '#f4efe6'; ctx.font = `800 14px ${FB}`;
-  splitLines(tr('evPopBody'), cw - 60).slice(0, 2).forEach((ln, q) => ctx.fillText(ln, cx, ty + q * 19));
+  ctx.fillStyle = '#f4efe6'; ctx.font = `800 15px ${FB}`; if (splitLines(tr('evPopBody'), cw - 44).length > 2) ctx.font = `800 14px ${FB}`;
+  splitLines(tr('evPopBody'), cw - 44).slice(0, 2).forEach((ln, q) => ctx.fillText(ln, cx, ty + q * 19));
   ctx.restore();
   // the buttons, fixed in place
   const close = () => { EVPOP = null; };
