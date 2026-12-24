@@ -14995,16 +14995,16 @@ function chestIcon(x, y, s, open, glow) {
   }
   // the body
   const wg = ctx.createLinearGradient(0, -s * .2, 0, s * .85);
-  wg.addColorStop(0, '#b97a42'); wg.addColorStop(1, '#7a4a22');
+  wg.addColorStop(0, '#c9824a'); wg.addColorStop(1, '#84481f');
   ctx.fillStyle = wg; rr(-s, -s * .2, s * 2, s * 1.05, s * .14); ctx.fill();
   ctx.strokeStyle = 'rgba(60,30,10,.45)'; ctx.lineWidth = Math.max(1, s * .04);
   for (const py of [s * .15, s * .5]) { ctx.beginPath(); ctx.moveTo(-s, py); ctx.lineTo(s, py); ctx.stroke(); }
   if (open) { ctx.fillStyle = '#2a1608'; ctx.beginPath(); ctx.ellipse(0, -s * .2, s * .94, s * .14, 0, 0, TAU); ctx.fill(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,210,110,${.7 * k})`; ctx.beginPath(); ctx.ellipse(0, -s * .2, s * .8, s * .1, 0, 0, TAU); ctx.fill(); ctx.restore(); }
   const band = (bx) => {
     const bg2 = ctx.createLinearGradient(bx - s * .1, 0, bx + s * .1, 0);
-    bg2.addColorStop(0, '#5a5f6a'); bg2.addColorStop(.5, '#a9b2bc'); bg2.addColorStop(1, '#4a4f58');
+    bg2.addColorStop(0, '#a8660f'); bg2.addColorStop(.5, '#ffe08a'); bg2.addColorStop(1, '#96560c');
     ctx.fillStyle = bg2; ctx.fillRect(bx - s * .1, -s * .2, s * .2, s * 1.05);
-    ctx.fillStyle = '#2a2d33'; for (const py of [-s * .08, s * .35, s * .72]) circ(bx, py, s * .035);
+    ctx.fillStyle = '#6a3a08'; for (const py of [-s * .08, s * .35, s * .72]) circ(bx, py, s * .035);
   };
   band(-s * .62); band(s * .62);
   ctx.strokeStyle = '#3a2410'; ctx.lineWidth = Math.max(1.5, s * .05); rr(-s, -s * .2, s * 2, s * 1.05, s * .14); ctx.stroke();
@@ -15013,12 +15013,12 @@ function chestIcon(x, y, s, open, glow) {
   ctx.save(); ctx.translate(0, -s * .2); ctx.scale(1, Math.max(.06, Math.abs(sy)));
   const under = sy < 0;
   const lg = ctx.createLinearGradient(0, -s * .8, 0, 0);
-  lg.addColorStop(0, under ? '#4a2a12' : '#cf8f52'); lg.addColorStop(1, under ? '#2a1608' : '#94582a');
+  lg.addColorStop(0, under ? '#4a2a12' : '#e2a064'); lg.addColorStop(1, under ? '#2a1608' : '#94582a');
   ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(-s, -s * .78, 0, -s * .82); ctx.quadraticCurveTo(s, -s * .78, s, 0); ctx.closePath(); ctx.fill();
   if (!under) {
     for (const bx of [-s * .62, s * .62]) {
       const bg2 = ctx.createLinearGradient(bx - s * .1, 0, bx + s * .1, 0);
-      bg2.addColorStop(0, '#5a5f6a'); bg2.addColorStop(.5, '#a9b2bc'); bg2.addColorStop(1, '#4a4f58');
+      bg2.addColorStop(0, '#a8660f'); bg2.addColorStop(.5, '#ffe08a'); bg2.addColorStop(1, '#96560c');
       ctx.fillStyle = bg2; ctx.beginPath(); ctx.moveTo(bx - s * .1, 0); ctx.lineTo(bx - s * .1, -s * .55); ctx.quadraticCurveTo(bx, -s * .62, bx + s * .1, -s * .55); ctx.lineTo(bx + s * .1, 0); ctx.closePath(); ctx.fill();
     }
     ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(-s * .25, -s * .5, s * .35, s * .1, -.2, 0, TAU); ctx.fill();
@@ -15048,7 +15048,7 @@ function chestIcon(x, y, s, open, glow) {
 function drawChestScene(x, y, w, h, joy) {
   const t = RM ? 0 : T, cx = x + w / 2, fy = y + 112, team = teamDefs();
   ctx.save(); rr(x, y, w, h, 24); ctx.clip();
-  const wall = ctx.createLinearGradient(0, y, 0, fy); wall.addColorStop(0, joy ? '#4a2f5e' : '#2a2352'); wall.addColorStop(1, joy ? '#7a4a4a' : '#3a2f60');
+  const wall = ctx.createLinearGradient(0, y, 0, fy); wall.addColorStop(0, joy ? '#7a3f7e' : '#33307a'); wall.addColorStop(1, joy ? '#c9705a' : '#5a4a8e');
   ctx.fillStyle = wall; ctx.fillRect(x, y, w, fy - y);
   ctx.strokeStyle = 'rgba(15,10,34,.35)'; ctx.lineWidth = 2; for (let k = 1; k < 8; k++) { const px = x + k * w / 8; ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px, fy); ctx.stroke(); }
   // roof beams
@@ -15063,10 +15063,10 @@ function drawChestScene(x, y, w, h, joy) {
   ctx.fillStyle = '#6e4a2c'; rr(x + w - 104, y + 58, 56, 6, 2); ctx.fill();
   [['#ff8fb1', 0], ['#5ce1c6', 19], ['#ffc857', 38]].forEach(([c, dx]) => { const bx = x + w - 94 + dx, by = y + 50; ctx.fillStyle = c; circ(bx, by, 8); ctx.strokeStyle = 'rgba(20,12,40,.35)'; ctx.lineWidth = 1.2; for (const a of [.5, 1.3]) { ctx.beginPath(); ctx.ellipse(bx, by, 8, 3, a, 0, TAU); ctx.stroke(); } });
   // the floor fades into the card
-  const fl = ctx.createLinearGradient(0, fy, 0, y + 150); fl.addColorStop(0, '#6e4630'); fl.addColorStop(1, '#1a1636');
+  const fl = ctx.createLinearGradient(0, fy, 0, y + 150); fl.addColorStop(0, '#9a6240'); fl.addColorStop(1, '#5e3826');
   ctx.fillStyle = fl; ctx.fillRect(x, fy, w, 38);
-  ctx.fillStyle = 'rgba(217,87,127,.5)'; ctx.beginPath(); ctx.ellipse(cx, y + 133, 128, 14, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,209,102,.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(cx, y + 133, 120, 10.5, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#b8486e'; ctx.beginPath(); ctx.ellipse(cx, y + 133, 128, 14, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(cx, y + 133, 120, 10.5, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
   if (joy && !LOWFX) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, y + 88); ctx.fillStyle = 'rgba(255,214,120,.10)';
     for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + t * .2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 240, Math.sin(a) * 240); ctx.lineTo(Math.cos(a + .24) * 240, Math.sin(a + .24) * 240); ctx.closePath(); ctx.fill(); }
@@ -15080,53 +15080,75 @@ function drawChestScene(x, y, w, h, joy) {
   });
   ctx.restore();
 }
+const CHEST_MS = 6 * 3600000;
+// a title on a ribbon with folded tails, wider than the card it crosses
+function chestRibbon(text, y, w, c1, c2) {
+  const x = W / 2 - w / 2, h = 46;
+  for (const q of [-1, 1]) { ctx.save(); ctx.translate(W / 2, y); ctx.scale(q, 1); ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(w / 2 - 22, -h / 2 + 10); ctx.lineTo(w / 2 + 18, -h / 2 + 10); ctx.lineTo(w / 2 + 7, 10); ctx.lineTo(w / 2 + 18, h / 2 + 10); ctx.lineTo(w / 2 - 22, h / 2 + 10); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.moveTo(w / 2 - 22, h / 2); ctx.lineTo(w / 2, h / 2); ctx.lineTo(w / 2 - 22, h / 2 + 10); ctx.fill(); ctx.restore(); }
+  const g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; rr(x, y - h / 2, w, h, 6); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; rr(x + 5, y - h / 2 + 4, w - 10, 11, 5); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitFont(text, w - 34, 24); ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(24,10,34,.85)'; ctx.lineWidth = 6; ctx.strokeText(text, W / 2, y + 2); ctx.fillStyle = '#ffffff'; ctx.fillText(text, W / 2, y + 1);
+}
 function drawChest() {
   UI = [];
-  const c = CHEST, k = RM ? 1 : Math.min(1, (T - c.t0) / .25), ready = chestReady(), x = 40, w = W - 80, y = 220, h = 380;
+  const c = CHEST, k = RM ? 1 : Math.min(1, (T - c.t0) / .25), ready = chestReady(), x = 24, w = W - 48, y = 150, h = 450, sh = 210, sc0 = RM ? 1 : .9 + .1 * easeOutBack(k);
   UI.push({ x: 0, y: 0, w: W, h: H, cb: () => { CHEST = null; } });
   UI.push({ x, y, w, h, cb: () => {} });
   ctx.save(); ctx.globalAlpha = Math.min(1, k * 1.6);
   ctx.fillStyle = 'rgba(8,6,18,.86)'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(x, y + 8, w, h, 24); ctx.fill();
-  ctx.fillStyle = '#1a1636'; rr(x, y, w, h, 24); ctx.fill();
-  drawChestScene(x, y, w, h, ready || !!c.reward);
-  ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2.5; rr(x, y, w, h, 24); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; rr(x + 5, y + 5, w - 10, h - 10, 20); ctx.stroke();
-  const rw = c.reward, bob = RM ? 0 : Math.sin(T * 3) * 4;
-  chestIcon(W / 2, y + 96 + (rw ? 0 : bob), 42, !!rw, ready || !!rw);
+  ctx.translate(W / 2, y + h / 2); ctx.scale(sc0, sc0); ctx.translate(-W / 2, -y - h / 2);
+  const rw = c.reward, joy = ready || !!rw, bob = RM ? 0 : Math.sin(T * 3) * 4;
+  // a thick gold frame, the attic on top, a panel under the floor
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(x, y + 14, w, h, 26); ctx.fill(); ctx.fillStyle = '#9a5c10'; rr(x - 2, y + 7, w + 4, h, 26); ctx.fill();
+  const pg0 = ctx.createLinearGradient(0, y + sh, 0, y + h); pg0.addColorStop(0, joy ? '#6a3a6e' : '#3a3574'); pg0.addColorStop(1, '#1d1938'); ctx.fillStyle = pg0; rr(x, y, w, h, 24); ctx.fill();
+  // the attic is drawn 1.4 times larger
+  ctx.save(); rr(x, y, w, h, 24); ctx.clip(); ctx.beginPath(); ctx.rect(x, y, w, sh); ctx.clip(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawChestScene(0, 0, w / 1.4, 400, joy); ctx.restore();
+  ctx.fillStyle = 'rgba(10,6,20,.4)'; ctx.fillRect(x, y + sh, w, 5);
+  ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 4; rr(x, y, w, h, 24); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1.2; rr(x + 5, y + 5, w - 10, h - 10, 20); ctx.stroke();
+  chestIcon(W / 2, y + 128 + (rw ? 6 : bob), rw ? 54 : 60, !!rw, joy);
+  chestRibbon(rw ? tr('chestGot') : ready ? tr('chestReadyT') : tr('chestWaitT'), y + sh + 4, w - 26, joy ? '#ff9a4a' : '#7f74e0', joy ? '#c9502e' : '#4a3fa0');
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const title = rw ? tr('chestGot') : ready ? tr('chestReadyT') : tr('chestWaitT');
-  ctx.fillStyle = '#ffc857'; fitFont(title, w - 40, 24); ctx.fillText(title, W / 2, y + 168);
+  // what may be inside: three tokens, shown until there's something else to show
+  if (!rw && (ready || !chestOn())) [['heart', '#ff5d7a'], ['meter', '#ff8fb1'], ['wind', '#5ce1c6']].forEach(([id, col], i) => {
+    const tx = W / 2 + (i - 1) * 76, ty = y + 280 + (RM || !ready ? 0 : Math.sin(T * 3 + i * 1.3) * 3);
+    ctx.fillStyle = '#15102a'; circ(tx, ty + 4, 27); ctx.fillStyle = '#1d1938'; circ(tx, ty, 27); const cg = ctx.createLinearGradient(0, ty - 27, 0, ty + 27); cg.addColorStop(0, hexA(col, .6)); cg.addColorStop(1, hexA(col, .12)); ctx.fillStyle = cg; circ(tx, ty, 27);
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(tx, ty, 27, 0, TAU); ctx.stroke();
+    if (id === 'heart') heart(tx, ty, 14, '#ff5d7a'); else if (id === 'wind') windIcon(tx, ty, 15); else { ctx.save(); ctx.translate(tx, ty); ctx.scale(1.3, 1.3); rewardIcon({ meter: 1 }, 0, 0); ctx.restore(); }
+  });
   if (rw) {
     // what came out of it
     const k2 = Object.keys(rw)[0], name = k2 === 'wind' ? tr('secondWind') : tr(k2 === 'heart' ? 'boostHeart' : 'boostMeter');
     // the prize pops in on a gold plaque
-    const ry = y + 208, col = k2 === 'heart' ? '#ff5d7a' : k2 === 'wind' ? '#5ce1c6' : '#ff8fb1', pk = RM || c.t1 == null ? 1 : Math.max(0, Math.min(1, (T - c.t1 - .3) / .4)), sc = pk < 1 ? easeOutBack(pk) : 1;
-    fitFont('+1 ' + name, w - 130, 18, 900, FD); const tw = ctx.measureText('+1 ' + name).width, pw = tw + 76, px = W / 2 - pw / 2;
+    const ry = y + 284, col = k2 === 'heart' ? '#ff5d7a' : k2 === 'wind' ? '#5ce1c6' : '#ff8fb1', pk = RM || c.t1 == null ? 1 : Math.max(0, Math.min(1, (T - c.t1 - .3) / .4)), sc = pk < 1 ? easeOutBack(pk) : 1;
+    fitFont('+1 ' + name, w - 130, 23, 900, FD); const tw = ctx.measureText('+1 ' + name).width, pw = tw + 92, px = W / 2 - pw / 2;
     if (pk > 0) {
       ctx.save(); ctx.translate(W / 2, ry); ctx.scale(sc, sc); ctx.translate(-W / 2, -ry);
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, ry, 110, hexRgb(col), .3); ctx.restore();
-      const pg = ctx.createLinearGradient(px, 0, px + pw, 0); pg.addColorStop(0, hexA(col, .38)); pg.addColorStop(1, hexA(col, .12));
-      ctx.fillStyle = '#1d1938'; rr(px, ry - 20, pw, 40, 20); ctx.fill(); ctx.fillStyle = pg; rr(px, ry - 20, pw, 40, 20); ctx.fill();
-      ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2; rr(px, ry - 20, pw, 40, 20); ctx.stroke();
-      if (k2 === 'heart') heart(px + 28, ry, 11, '#ff5d7a'); else if (k2 === 'wind') windIcon(px + 28, ry, 12); else rewardIcon({ meter: 1 }, px + 28, ry);
-      ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; ctx.fillText('+1 ' + name, px + 54, ry + 1); ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, ry, 140, hexRgb(col), .45); ctx.restore();
+      const pg = ctx.createLinearGradient(px, 0, px + pw, 0); pg.addColorStop(0, hexA(col, .65)); pg.addColorStop(1, hexA(col, .25));
+      ctx.fillStyle = '#9a5c10'; rr(px, ry - 22, pw, 56, 27); ctx.fill(); ctx.fillStyle = '#1d1938'; rr(px, ry - 27, pw, 54, 27); ctx.fill(); ctx.fillStyle = pg; rr(px, ry - 27, pw, 54, 27); ctx.fill();
+      ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 3; rr(px, ry - 27, pw, 54, 27); ctx.stroke();
+      if (k2 === 'heart') heart(px + 34, ry, 15, '#ff5d7a'); else if (k2 === 'wind') windIcon(px + 34, ry, 16); else { ctx.save(); ctx.translate(px + 34, ry); ctx.scale(1.35, 1.35); rewardIcon({ meter: 1 }, 0, 0); ctx.restore(); fitFont('+1 ' + name, w - 130, 23, 900, FD); }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.fillText('+1 ' + name, px + 64, ry + 1); ctx.restore();
     }
     ctx.textAlign = 'center';
   } else if (!chestOn()) {
-    ctx.fillStyle = '#c9c2e6'; ctx.font = `800 14px ${FB}`; wrap(tr('dailyTgOnly'), W / 2, y + 210, w - 50, 19);
+    ctx.fillStyle = '#f0eafc'; ctx.font = `800 15px ${FB}`; wrap(tr('dailyTgOnly'), W / 2, y + 336, w - 56, 20);
   } else if (!ready) {
     const mins = Math.ceil(Math.max(0, DAILY.chestAt - Date.now()) / 60000), hh = Math.floor(mins / 60), mm = mins % 60;
     // the time left on a pill with a ticking clock
-    const lt = mins > 0 ? tr('chestLeft', hh, mm) : tr('chestSoon'), ly = y + 206; fitFont(lt, w - 110, 19); const tw = ctx.measureText(lt).width, pw = tw + 62, px = W / 2 - pw / 2;
-    ctx.fillStyle = '#0f0c22'; rr(px, ly - 18, pw, 36, 18); ctx.fill(); ctx.strokeStyle = 'rgba(255,200,87,.45)'; ctx.lineWidth = 1.5; rr(px, ly - 18, pw, 36, 18); ctx.stroke();
-    ctx.fillStyle = '#ffc857'; circ(px + 21, ly, 10); ctx.fillStyle = '#fff8e0'; circ(px + 21, ly, 7.5);
-    const ha = RM ? .6 : T * .8; ctx.strokeStyle = '#3a2f5a'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px + 21, ly - 5); ctx.lineTo(px + 21, ly); ctx.lineTo(px + 21 + Math.cos(ha) * 4.5, ly + Math.sin(ha) * 4.5); ctx.stroke();
-    ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; ctx.fillText(lt, px + 42, ly + 1); ctx.textAlign = 'center';
+    const lt = mins > 0 ? tr('chestLeft', hh, mm) : tr('chestSoon'), ly = y + 270; fitFont(lt, w - 130, 24); const tw = ctx.measureText(lt).width, pw = tw + 74, px = W / 2 - pw / 2;
+    ctx.fillStyle = '#0f0c22'; rr(px, ly - 22, pw, 44, 22); ctx.fill(); ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2; rr(px, ly - 22, pw, 44, 22); ctx.stroke();
+    ctx.fillStyle = '#ffc857'; circ(px + 25, ly, 14); ctx.fillStyle = '#fff8e0'; circ(px + 25, ly, 10.5);
+    const ha = RM ? .6 : T * .8; ctx.strokeStyle = '#3a2f5a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px + 25, ly - 7); ctx.lineTo(px + 25, ly); ctx.lineTo(px + 25 + Math.cos(ha) * 6, ly + Math.sin(ha) * 6); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.fillText(lt, px + 50, ly + 1);
+    // how far it has ripened
+    glossBar(x + 46, y + 303, w - 92, 14, Math.max(0, Math.min(1, 1 - (DAILY.chestAt - Date.now()) / CHEST_MS)), '#ffc857');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   }
-  if (chestOn() || c.msg) { ctx.fillStyle = '#b9b2da'; ctx.font = `800 13px ${FB}`; wrap(c.msg || tr('chestInfo'), W / 2, y + 244, w - 50, 18); }
-  if (ready && !rw) uiBtn(x + 30, y + h - 66, w - 60, 48, c.busy ? tr('payWait') : tr('chestOpen'), takeChest, true);
-  else uiBtn(x + 30, y + h - 66, w - 60, 48, tr('chestOk'), () => { CHEST = null; }, !!rw);
+  if (chestOn() || c.msg) { ctx.fillStyle = c.msg ? '#ffb0be' : '#e6e0f6'; ctx.font = `800 14px ${FB}`; wrap(c.msg || tr('chestInfo'), W / 2, y + 334, w - 36, 18); }
+  if (ready && !rw) uiBtn(70, y + h - 66, W - 140, 48, c.busy ? tr('payWait') : tr('chestOpen'), takeChest, true);
+  else uiBtn(70, y + h - 66, W - 140, 48, tr('chestOk'), () => { CHEST = null; }, !!rw);
   ctx.restore();
 }
 
