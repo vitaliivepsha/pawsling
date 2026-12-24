@@ -4474,16 +4474,22 @@ const STAD = { stands: TOP + 30, board: [44, TOP + 4, 92, 22], lights: [[22, TOP
 function roomStadium(b, ch) {
   // an evening match under floodlights: a crowd in the stands behind the end zone, a scoreboard, light towers in the
   // corners, mown stripes, yard lines with numbers and hash marks, a paw at midfield, and the goalposts where GOAL says
-  const R = seeded(623);
+  const R = seeded(623), C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  const paw = (x, y, k, f, q = 0) => { b.save(); b.translate(x, y); b.rotate(q); b.scale(k, k); E(0, 1.6, 4.6, 3.8, f); for (const [dx, dy] of [[-5, -2.6], [-1.8, -5.3], [1.8, -5.3], [5, -2.6]]) C(dx, dy, 1.7, f); b.restore(); };
+  const ears = (x, y, w, h, f) => { b.fillStyle = f; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(x + m * w, y); b.lineTo(x + m * w * .92, y - h); b.lineTo(x + m * w * .22, y); b.closePath(); b.fill(); } };
   const g = b.createLinearGradient(0, TOP, 0, BOT);
-  g.addColorStop(0, '#1a5a34'); g.addColorStop(.5, '#14502d'); g.addColorStop(1, '#0d3a20');
+  g.addColorStop(0, '#2b7a48'); g.addColorStop(.5, '#236c3e'); g.addColorStop(1, '#1a5631');
   b.fillStyle = g; b.fillRect(0, TOP, W, BOT - TOP);
-  for (let y = TOP + 90, k = 0; y < BOT; y += 46, k++) { b.fillStyle = k % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.07)'; b.fillRect(0, y, W, 46); }
-  for (let k = 0; k < 700; k++) { b.fillStyle = k % 2 ? 'rgba(120,220,140,.1)' : 'rgba(0,30,10,.18)'; b.fillRect(R() * W, TOP + 30 + R() * (BOT - TOP - 30), 1, 2 + R() * 2); }
+  // mown stripes with a chequer across them, blades, worn spots, daisies along the edges
+  for (let y = TOP + 90, k = 0; y < BOT; y += 46, k++) { b.fillStyle = k % 2 ? 'rgba(190,255,170,.085)' : 'rgba(0,25,8,.12)'; b.fillRect(0, y, W, 46); } for (let x = 0, k = 0; x < W; x += 56, k++) if (k % 2) { b.fillStyle = 'rgba(200,255,180,.035)'; b.fillRect(x, TOP + 90, 56, BOT - TOP); }
+  for (let k = 0; k < 1100; k++) { b.fillStyle = k % 2 ? 'rgba(165,240,150,.17)' : 'rgba(0,30,10,.22)'; const x = R() * W, y = TOP + 34 + R() * (BOT - TOP - 34), h = 2 + R() * 3; b.fillRect(x, y, 1.1, h); }
+  for (const [x, y, r] of [[225, TOP + 108, 58], [120, 602, 38], [318, 608, 34], [262, 330, 30]]) { const g2 = b.createRadialGradient(x, y, 2, x, y, r); g2.addColorStop(0, 'rgba(150,120,70,.24)'); g2.addColorStop(1, 'rgba(150,120,70,0)'); b.fillStyle = g2; b.fillRect(x - r, y - r, r * 2, r * 2); }
+  for (let k = 0; k < 20; k++) { const x = k % 2 ? 14 + R() * 11 : W - 14 - R() * 11, y = TOP + 104 + R() * (BOT - TOP - 210); for (let q = 0; q < 5; q++) C(x + Math.cos(q * TAU / 5) * 2, y + Math.sin(q * TAU / 5) * 2, 1.3, 'rgba(250,250,240,.75)'); C(x, y, 1.2, '#ffd166'); }
   // the end zone in team green with stripes
-  b.fillStyle = 'rgba(47,191,113,.22)'; b.fillRect(0, TOP, W, 90);
+  b.fillStyle = 'rgba(28,128,84,.55)'; b.fillRect(0, TOP, W, 90);
   b.strokeStyle = 'rgba(255,255,255,.08)'; b.lineWidth = 10;
   for (let x = -90; x < W + 90; x += 34) { b.beginPath(); b.moveTo(x, TOP); b.lineTo(x + 90, TOP + 90); b.stroke(); }
+  for (let k = 0; k < 10; k++) if (k < 3 || k > 6) paw(24 + k * 45, TOP + 68 - (k % 2) * 6, 1.7, 'rgba(235,255,235,.26)', k % 2 ? .25 : -.25);
   b.fillStyle = 'rgba(255,255,255,.7)'; b.fillRect(0, TOP + 88, W, 4);
   // yard lines, numbers turned to face the sidelines, hash marks
   for (let y = TOP + 138, n = 10; y < BOT - 20; y += 92, n += 10) {
@@ -4497,23 +4503,22 @@ function roomStadium(b, ch) {
   }
   // sidelines
   b.fillStyle = 'rgba(255,255,255,.5)'; b.fillRect(6, TOP + 90, 3, BOT - TOP - 90); b.fillRect(W - 9, TOP + 90, 3, BOT - TOP - 90);
-  // the midfield paw logo
-  const my = (TOP + 90 + BOT) / 2 + 20;
-  b.save(); b.globalAlpha = .13; b.strokeStyle = '#ffffff'; b.lineWidth = 3; b.beginPath(); b.arc(W / 2, my, 52, 0, TAU); b.stroke();
-  b.fillStyle = '#ffffff'; b.beginPath(); b.ellipse(W / 2, my + 20, 28, 23.5, 0, 0, TAU); b.fill();
-  for (const [dx, dy] of [[-.5, -.35], [-.18, -.62], [.18, -.62], [.5, -.35]]) { b.beginPath(); b.arc(W / 2 + dx * 56, my + 6 + dy * 56, 10.6, 0, TAU); b.fill(); }
-  b.restore();
+  // the team's emblem painted at midfield: a cat in a football helmet on a shield with laurels and stars; muted so the play stands out
+  const my = (TOP + 90 + BOT) / 2 + 20, wt = 'rgba(240,255,235,.3)', ink = 'rgba(8,40,20,.66)'; b.save(); b.translate(W / 2, my); b.lineCap = 'round'; b.lineJoin = 'round'; C(0, 0, 116, 'rgba(6,40,20,.32)'); b.strokeStyle = wt; b.lineWidth = 3; for (const r of [114, 105]) { b.beginPath(); b.arc(0, 0, r, 0, TAU); b.stroke(); }
+  for (const m of [-1, 1]) for (let k = 0; k < 7; k++) { const q = Math.PI / 2 - m * (.42 + k * .27); E(Math.cos(q) * 90, Math.sin(q) * 90, 11, 4.6, 'rgba(255,214,120,.27)', q + m * .95); E(Math.cos(q) * 78, Math.sin(q) * 78, 8, 3.6, 'rgba(255,214,120,.2)', q - m * 2.2); }
+  for (let k = -1; k <= 1; k++) { b.fillStyle = 'rgba(255,214,120,.34)'; b.beginPath(); for (let q = 0; q < 10; q++) { const u = q * TAU / 10 - Math.PI / 2, l = q % 2 ? 4 : 9; b.lineTo(k * 27 + Math.cos(u) * l, -83 + Math.abs(k) * 6 + Math.sin(u) * l); } b.closePath(); b.fill(); }
+  b.fillStyle = 'rgba(232,93,74,.36)'; b.beginPath(); b.moveTo(-54, 6); b.lineTo(-52, -56); b.lineTo(-29, -42); b.quadraticCurveTo(0, -56, 29, -42); b.lineTo(52, -56); b.lineTo(54, 6); b.quadraticCurveTo(50, 54, 0, 58); b.quadraticCurveTo(-50, 54, -54, 6); b.closePath(); b.fill(); b.fillStyle = 'rgba(255,240,215,.36)'; b.fillRect(-5, -48, 10, 34); rr(-38, -14, 76, 52, 20, b); b.fill();
+  for (const m of [-1, 1]) { E(m * 17, 4, 4.6, 6.6, ink); b.strokeStyle = ink; b.lineWidth = 2.4; b.beginPath(); b.arc(m * 4.6, 20, 4.6, .3, Math.PI - .3); b.stroke(); b.beginPath(); b.moveTo(m * 8, -4); b.lineTo(m * 24, -7); b.stroke(); b.fillStyle = 'rgba(8,40,20,.4)'; b.beginPath(); b.moveTo(m * 46, -30); b.lineTo(m * 45, -46); b.lineTo(m * 35, -39); b.closePath(); b.fill(); } E(0, 15, 4.4, 3.1, ink); b.strokeStyle = 'rgba(245,250,240,.42)'; b.lineWidth = 4.5; for (const y of [30, 42]) { b.beginPath(); b.moveTo(-46, y - 4); b.quadraticCurveTo(0, y + 7, 46, y - 4); b.stroke(); } b.beginPath(); b.moveTo(0, 35); b.lineTo(0, 47); b.stroke(); b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 20px ${FD}`; b.fillStyle = 'rgba(255,214,120,.42)'; b.fillText('23', 0, 82); b.restore();
+  for (let k = 0; k < 6; k++) paw(318 + k * 13, 612 - k * 10 + (k % 2) * 9, 1.05, `rgba(10,45,20,${.48 - k * .05})`, .9);
   // the stands behind the end zone: rows of fans, a rail, the scoreboard and two light towers
-  const sg = b.createLinearGradient(0, TOP, 0, STAD.stands); sg.addColorStop(0, '#05110a'); sg.addColorStop(1, '#0d2416');
+  const sg = b.createLinearGradient(0, TOP, 0, STAD.stands); sg.addColorStop(0, '#122a20'); sg.addColorStop(1, '#234434');
   b.fillStyle = sg; b.fillRect(0, TOP, W, STAD.stands - TOP);
   const fans = ['#e85d4a', '#2fbf71', '#ffd166', '#f4efe6', '#4cc9f0', '#2fbf71'];
-  for (let row = 0; row < 3; row++) for (let x = 4 + row * 4; x < W; x += 9) {
-    const y = TOP + 6 + row * 8;
-    b.fillStyle = 'rgba(0,0,0,.45)'; b.fillRect(x - 3, y + 2, 7, 5);
-    b.fillStyle = fans[Math.floor(R() * fans.length)]; b.globalAlpha = .55 + R() * .35; b.beginPath(); b.arc(x, y, 2.6, 0, TAU); b.fill(); b.globalAlpha = 1;
-  }
+  const fur = ['#e9a254', '#9aa3ad', '#f0e2c8', '#6e6480', '#c98a5c']; for (let row = 0; row < 3; row++) for (let x = 5 + row * 4.5; x < W; x += 11.5) { const y = TOP + 7 + row * 8, c = fur[R() * 5 | 0], t = fans[R() * fans.length | 0]; b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(x - 4.5, y + 3, 9, 5); b.fillStyle = t; b.fillRect(x - 4, y + 2.4, 8, 5); ears(x, y - 1.2, 3.8, 3.6, c); C(x, y, 3.7, c); b.fillStyle = '#1c1410'; b.fillRect(x - 1.9, y - .7, 1, 1.3); b.fillRect(x + .9, y - .7, 1, 1.3); if (R() < .1) { b.strokeStyle = '#f0e2c8'; b.lineWidth = 1; b.beginPath(); b.moveTo(x + 4, y + 4); b.lineTo(x + 6, y - 7); b.stroke(); b.fillStyle = t; b.beginPath(); b.moveTo(x + 6, y - 7); b.lineTo(x + 14, y - 5); b.lineTo(x + 5.6, y - 2.4); b.fill(); } }
   b.fillStyle = '#2a3a30'; b.fillRect(0, STAD.stands - 3, W, 4); b.fillStyle = 'rgba(255,255,255,.18)'; b.fillRect(0, STAD.stands - 3, W, 1);
-  const [bx, by, bw, bh] = STAD.board;
+  // advertising boards under the stands: a paw, a ball of yarn, a bone-shaped treat, a cat's face
+  b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(0, STAD.stands + 13, W, 5); for (let k = 0; k < 6; k++) { const x = k * 75, y = STAD.stands + 1, c = ['#e85d4a', '#2f7f9a', '#e0a63a'][k % 3], m = x + 37.5; b.fillStyle = c; b.fillRect(x + 1, y, 73, 13); b.fillStyle = 'rgba(255,255,255,.22)'; b.fillRect(x + 1, y, 73, 1.2); if (k === 0 || k === 5) for (const u of [-20, 0, 20]) paw(m + u, y + 7, .85, '#fff3dc'); else if (k % 3 === 1) for (const u of [-14, 14]) { C(m + u, y + 6.5, 5, '#f7b6cf'); b.strokeStyle = '#a84a72'; b.lineWidth = .9; for (const q of [0, 1]) { b.beginPath(); b.ellipse(m + u, y + 6.5, 4.6, 2, q, 0, TAU); b.stroke(); } } else for (const u of [-16, 16]) { ears(m + u, y + 5, 5, 4, '#fff3dc'); E(m + u, y + 7.4, 5.4, 4.2, '#fff3dc'); C(m + u - 2, y + 7, .8, '#2a1c10'); C(m + u + 2, y + 7, .8, '#2a1c10'); } }
+  const [bx, by, bw, bh] = STAD.board; ears(bx + bw / 2, by + 1, 24, 8, '#3a4a40');
   b.fillStyle = '#0a0d0c'; rr(bx, by, bw, bh, 4, b); b.fill();
   b.strokeStyle = '#3a4a40'; b.lineWidth = 2; rr(bx, by, bw, bh, 4, b); b.stroke();
   b.fillStyle = '#2fbf71'; b.fillRect(bx + 6, by + 5, 10, 12); b.fillStyle = '#e85d4a'; b.fillRect(bx + bw - 16, by + 5, 10, 12);
@@ -4534,6 +4539,15 @@ function roomStadium(b, ch) {
   b.fillStyle = '#e85d4a'; rr(W / 2 - 6, GOAL.y + 14, 12, 12, 3, b); b.fill();
   for (const x of [GOAL.x0, GOAL.x1]) { b.fillStyle = '#ff8a3c'; b.fillRect(x - 2, TOP + 2, 10, 5); }
   windowLight(b, ch, .03);
+  // pylons at the corners of the end zone, line markers on the left
+  for (const x of [9, W - 9]) { E(x + 2, TOP + 93, 6, 2.4, 'rgba(0,0,0,.35)'); b.fillStyle = '#ff8a3c'; rr(x - 4, TOP + 77, 8, 16, 2, b); b.fill(); b.fillStyle = 'rgba(255,255,255,.45)'; b.fillRect(x - 3, TOP + 78, 2, 14); }
+  b.strokeStyle = '#c9d3cc'; b.lineWidth = 1.3; b.setLineDash([3, 2]); b.beginPath(); b.moveTo(20, 304); b.quadraticCurveTo(28, 340, 20, 374); b.stroke(); b.setLineDash([]); for (const y of [302, 374]) { E(21, y + 12, 6, 2, 'rgba(0,0,0,.35)'); b.fillStyle = '#ff8a3c'; b.fillRect(18.5, y - 12, 3, 24); C(20, y - 15, 7, '#ff8a3c'); paw(20, y - 15, .75, '#3a1c08'); }
+  // bottom corners: a drinks cooler with cups, pom-poms with a megaphone
+  b.save(); b.translate(34, BOT - 38); E(2, 29, 30, 6, 'rgba(0,20,8,.45)'); b.fillStyle = '#e8803a'; rr(-20, -22, 34, 48, 6, b); b.fill(); b.fillStyle = '#f4efe6'; rr(-22, -29, 38, 10, 4, b); b.fill(); ears(-3, -28, 14, 9, '#f4efe6'); b.fillStyle = 'rgba(255,255,255,.3)'; b.fillRect(-16, -17, 4, 38); paw(-1, -3, 1.6, '#fff3dc'); b.fillStyle = '#f4efe6'; b.fillRect(-6, 13, 9, 5); for (const [x, y] of [[20, 20], [27, 24]]) { b.fillStyle = '#d5efe2'; b.beginPath(); b.moveTo(x - 4, y - 9); b.lineTo(x + 4, y - 9); b.lineTo(x + 3, y + 3); b.lineTo(x - 3, y + 3); b.closePath(); b.fill(); b.fillStyle = '#2fbf71'; b.fillRect(x - 3.6, y - 5, 7.2, 2); } b.restore();
+  b.save(); b.translate(W - 38, BOT - 26); E(0, 15, 32, 6, 'rgba(0,20,8,.45)'); for (const [x, y, c, d] of [[-13, 2, '#ffd166', '#fff0b8'], [15, 5, '#e85d4a', '#ffab98']]) for (let k = 0; k < 30; k++) { const q = k * 2.4, l = 7 + R() * 7; b.strokeStyle = k % 3 ? c : d; b.lineWidth = 2; b.beginPath(); b.moveTo(x, y); b.quadraticCurveTo(x + Math.cos(q) * l * .7, y + Math.sin(q) * l * .4 - 3, x + Math.cos(q) * l, y + Math.sin(q) * l * .8); b.stroke(); } b.restore();
+  // on the grass: a helmet with cat ears, a megaphone
+  b.save(); b.translate(132, BOT - 38); E(2, 19, 26, 6, 'rgba(0,20,8,.45)'); ears(-1, -15, 18, 16, '#c94a3a'); const hg = b.createRadialGradient(-8, -10, 3, 0, 0, 27); hg.addColorStop(0, '#ff9a80'); hg.addColorStop(.5, '#e85d4a'); hg.addColorStop(1, '#a83a2c'); b.fillStyle = hg; b.beginPath(); b.moveTo(-22, 14); b.quadraticCurveTo(-27, -22, 0, -23); b.quadraticCurveTo(23, -22, 23, 0); b.lineTo(8, 2); b.lineTo(6, 14); b.quadraticCurveTo(-8, 21, -22, 14); b.closePath(); b.fill(); b.strokeStyle = '#fff3dc'; b.lineWidth = 5; b.beginPath(); b.moveTo(-3, -21); b.quadraticCurveTo(-16, -15, -20, 6); b.stroke(); C(-3, 5, 4, '#7a2a20'); b.strokeStyle = '#e6ece8'; b.lineWidth = 3; b.beginPath(); b.moveTo(8, 4); b.lineTo(28, 3); b.quadraticCurveTo(30, 12, 23, 17); b.lineTo(5, 14); b.moveTo(7, 9); b.lineTo(28, 10); b.stroke(); b.restore();
+  b.save(); b.translate(300, BOT - 32); b.rotate(-.3); E(4, 13, 26, 5, 'rgba(0,20,8,.42)', .3); const mg2 = b.createLinearGradient(0, -14, 0, 14); mg2.addColorStop(0, '#fff6e0'); mg2.addColorStop(1, '#cfc4ac'); b.fillStyle = mg2; b.beginPath(); b.moveTo(-18, -5); b.lineTo(18, -15); b.lineTo(18, 15); b.lineTo(-18, 5); b.closePath(); b.fill(); b.fillStyle = '#2fbf71'; b.beginPath(); b.moveTo(-8, -7.6); b.lineTo(3, -10.6); b.lineTo(3, 10.6); b.lineTo(-8, 7.6); b.closePath(); b.fill(); E(18, 0, 4.4, 15, '#8a7f68'); rr(-23, -6, 7, 12, 2, b); b.fillStyle = '#e85d4a'; b.fill(); paw(-2, 0, .95, '#fff3dc', .3); b.restore();
   vignette(b, '2,8,4', .45);
   hudBars(b, ch, c => {
     for (let x = 6; x < W; x += 22) { c.fillStyle = (x / 22 | 0) % 2 ? 'rgba(255,255,255,.35)' : 'rgba(47,191,113,.55)'; c.fillRect(x, 1, 3, 8); }
