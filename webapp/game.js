@@ -13415,7 +13415,7 @@ function drawPrep() {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffc857';
   const title = pev ? `${tr('ev.' + pev.id)} · ${PREP.ev + 1}/${EVENT_LEVELS[pev.id].length}` : PREP.li < 0 ? tr('night') : tr('levelRoom', PREP.li + 1, ch.name);
   fitFont(title, W - 60, 26); ctx.fillText(title, W / 2, 200);
-  ctx.fillStyle = '#c9c2e6'; ctx.font = `800 14px ${FB}`; ctx.fillText(tr('boosters'), W / 2, 238);
+  ctx.fillStyle = '#c9c2e6'; ctx.font = `800 15px ${FB}`; ctx.fillText(tr('boosters'), W / 2, 236);
   // a row: an icon tile on the left, the name and a two-line note, a switch and the count on the right
   const row = (y, on, enabled, tint, icon, name, desc, right, cb) => {
     UI.push({ x: 40, y, w: W - 80, h: 70, cb });
@@ -13430,16 +13430,16 @@ function drawPrep() {
     ctx.fillStyle = tg; rr(52, y + 15, 42, 42, 12); ctx.fill();
     ctx.save(); if (!enabled) ctx.globalAlpha = .45; icon(73, y + 36); ctx.restore();
     // text
-    ctx.textAlign = 'left'; ctx.fillStyle = enabled ? '#f4efe6' : '#6f6893'; fitFont(name, W - 240, 16); ctx.fillText(name, 106, y + 21);
-    ctx.font = `700 11.5px ${FB}`; let lines = splitLines(desc, W - 220);
-    if (lines.length > 2) { ctx.font = `700 10.5px ${FB}`; lines = splitLines(desc, W - 220); }
-    ctx.fillStyle = '#b9b2da'; lines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 106, y + 41 + i * 14));
+    ctx.textAlign = 'left'; ctx.fillStyle = enabled ? '#f4efe6' : '#a29bc6'; fitFont(name, W - 240, 16); ctx.fillText(name, 106, y + 21);
+    // the note: the largest size that fits two lines beside the count
+    let lines; for (const fs of [13, 12, 11, 10.5]) { ctx.font = `700 ${fs}px ${FB}`; lines = splitLines(desc, W - 230); if (lines.length < 3) break; }
+    ctx.fillStyle = enabled ? '#d6d0ee' : '#a29bc6'; lines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 106, y + 41 + i * 15));
     // the switch
     const sx = W - 100, sy = y + 16;
     ctx.fillStyle = on ? tint : '#2a2548'; rr(sx, sy, 44, 24, 12); ctx.fill();
     ctx.strokeStyle = on ? 'rgba(255,255,255,.35)' : '#4a4278'; ctx.lineWidth = 1.5; rr(sx, sy, 44, 24, 12); ctx.stroke();
     ctx.fillStyle = on ? '#fff' : (enabled ? '#8f88b5' : '#4a4278'); circ(on ? sx + 32 : sx + 12, sy + 12, 9);
-    if (right) { ctx.textAlign = 'right'; ctx.fillStyle = enabled ? '#ffc857' : '#8f88b5'; fitFont(right, 70, 12, 900, FD); ctx.fillText(right, W - 56, y + 54); }
+    if (right) { ctx.textAlign = 'right'; ctx.fillStyle = enabled ? '#ffc857' : '#a29bc6'; fitFont(right, 70, 13, 900, FD); ctx.fillText(right, W - 56, y + 54); }
   };
   const hv = INV.heart || 0, mv = INV.meter || 0;
   const av = INV.armor || 0, gv = INV.hourglass || 0, parOk = PREP.li >= 0 || PREP.ev != null; // Night Shift has no par
@@ -15586,10 +15586,11 @@ function drawAdvent() {
   for (let q = 0; q <= 8; q++) { const gx = x + 14 + q * (cw - 28) / 8, gy = y + 8 + (q % 2 ? 12 : 2), on = RM || (q + Math.floor(tt * 3)) % 3 !== 0, col = ['#e5484d', '#ffd166', '#4cc9f0', '#2fbf71'][q % 4]; ctx.fillStyle = col; circ(gx, gy + 6, 4); if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(gx, gy + 6, 12, hexRgb(col), .7); ctx.restore(); } }
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffd166'; fitFont(tr('advTitle'), cw - 60, 26); ctx.lineJoin = 'round'; ctx.strokeStyle = '#2a1028'; ctx.lineWidth = 5; ctx.strokeText(tr('advTitle'), W / 2, y + 46); ctx.fillText(tr('advTitle'), W / 2, y + 46);
-  ctx.fillStyle = '#e8d8f0'; ctx.font = `800 13px ${FB}`;
-  splitLines(adventBehind(a) && !adventReady() ? tr('advCatch') : tr('advInfo', a.total), cw - 60).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, y + 72 + i * 17));
+  ctx.fillStyle = '#f0e4f6'; const note = adventBehind(a) && !adventReady() ? tr('advCatch') : tr('advInfo', a.total);
+  ctx.font = `800 14px ${FB}`; if (splitLines(note, cw - 44).length > 2) ctx.font = `800 13px ${FB}`;
+  splitLines(note, cw - 44).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, y + 72 + i * 17));
   // the doors
-  const cols = 5, gw = 56, gh = 46, gx0 = W / 2 - (cols * gw + (cols - 1) * 8) / 2, justOpened = ADVPOP.openAt != null ? a.n - 1 : -1;
+  const cols = 5, gw = 62, gh = 46, gx0 = W / 2 - (cols * gw + (cols - 1) * 8) / 2, justOpened = ADVPOP.openAt != null ? a.n - 1 : -1;
   for (let i = 0; i < a.total; i++) {
     const cx = gx0 + (i % cols) * (gw + 8), cy = y + 104 + Math.floor(i / cols) * (gh + 8), open = i < a.n, next = i === a.n && adventReady(), last = i === a.total - 1;
     ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(cx, cy + 3, gw, gh, 8); ctx.fill();
@@ -15597,7 +15598,7 @@ function drawAdvent() {
       // the nook: warm light, the present (the last one holds the elf hat), the door ajar on the left
       const ng = ctx.createRadialGradient(cx + gw / 2, cy + gh / 2, 2, cx + gw / 2, cy + gh / 2, gw * .6); ng.addColorStop(0, '#ffe7a8'); ng.addColorStop(1, '#b8621a');
       ctx.fillStyle = ng; rr(cx, cy, gw, gh, 8); ctx.fill();
-      if (last) { ctx.save(); ctx.translate(cx + gw / 2, cy + gh * .78); drawHat('elf', 22); ctx.restore(); } else drawEventIcon('gift', cx + gw / 2 + 4, cy + gh / 2 + 4, 10);
+      if (last) { ctx.save(); ctx.translate(cx + gw / 2 + 4, cy + gh * .84); drawHat('elf', 18); ctx.restore(); } else drawEventIcon('gift', cx + gw / 2 + 4, cy + gh / 2 + 4, 11);
       const sw = i === justOpened ? Math.min(1, (T - ADVPOP.openAt) / .6) : 1, dw = gw * (1 - .78 * easeOutBack(sw));
       ctx.fillStyle = '#a8282f'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dw, cy + 4); ctx.lineTo(cx + dw, cy + gh - 4); ctx.lineTo(cx, cy + gh); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -15611,8 +15612,8 @@ function drawAdvent() {
       ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1.5; rr(cx + 5, cy + 5, gw - 10, gh - 10, 5); ctx.stroke();
       ctx.strokeStyle = next ? '#ffd166' : '#e0a0a6'; ctx.lineWidth = next ? 2.5 : 1.5; rr(cx, cy, gw, gh, 8); ctx.stroke();
       if (last) { ctx.fillStyle = '#ffd166'; star(cx + gw - 9, cy + 9, 5, '#ffd166'); }
-      ctx.fillStyle = next ? '#ffd166' : '#f4efe6'; circ(cx + gw / 2, cy + gh / 2, 12);
-      ctx.fillStyle = '#5a1626'; ctx.font = `900 13px ${FD}`; ctx.fillText(String(i + 1), cx + gw / 2, cy + gh / 2 + 1);
+      ctx.fillStyle = next ? '#ffd166' : '#f4efe6'; circ(cx + gw / 2, cy + gh / 2, 13);
+      ctx.fillStyle = '#5a1626'; ctx.font = `900 15px ${FD}`; ctx.fillText(String(i + 1), cx + gw / 2, cy + gh / 2 + 1);
       ctx.fillStyle = '#ffd166'; circ(cx + gw - 8, cy + gh / 2 + 10, 2.2);
       ctx.restore();
       if (next) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx + gw / 2, cy + gh / 2, 44, '255,209,102', .25 + .12 * Math.sin(tt * 4)); ctx.restore(); }
