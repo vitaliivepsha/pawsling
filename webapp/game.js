@@ -11964,13 +11964,23 @@ function drawFx() {
     }
     ctx.globalAlpha = a; ctx.strokeStyle = b.col; ctx.lineWidth = b.w * a + 1;
     if (!LOWFX) { ctx.shadowColor = b.col; ctx.shadowBlur = 14; }
-    ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    // lightning runs in a jagged line that jumps; the other beams are straight. Both have a white core and a flash at the end
+    const L = Math.hypot(b.x2 - b.x1, b.y2 - b.y1) || 1, nx = -(b.y2 - b.y1) / L, ny = (b.x2 - b.x1) / L, bolt = b.col === '#ffe14d', n = bolt ? Math.max(3, Math.min(12, Math.round(L / 26))) : 1, sd = RM ? 0 : Math.floor(T * 20);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(b.x1, b.y1);
+    for (let q = 1; q <= n; q++) { const u = q / n, j = q < n ? (frac(Math.sin(q * 12.9 + sd * 7.3 + b.x2) * 437.5) - .5) * 26 : 0; ctx.lineTo(b.x1 + (b.x2 - b.x1) * u + nx * j, b.y1 + (b.y2 - b.y1) * u + ny * j); }
+    ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = a * .85; ctx.lineWidth = Math.max(1, Math.min(6, b.w * a * .38)); ctx.stroke();
+    if (!LOWFX && /^#[0-9a-f]{6}$/i.test(b.col)) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(b.x2, b.y2, 14 + Math.min(20, b.w * 1.6), hexRgb(b.col), .7 * a); ctx.restore(); }
   }
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 0; ctx.lineCap = 'butt';
   for (const r of G.rings) {
     const a = r.life / r.max;
-    ctx.globalAlpha = a; ctx.strokeStyle = r.col; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (1 - a * .7), 0, TAU); ctx.stroke();
+    // a shock wave: a faint disc, a thick rim that thins out, a white inner line and short rays flying off it
+    const q = r.r * (1 - a * .7);
+    ctx.globalAlpha = a * .16; ctx.fillStyle = r.col; circ(r.x, r.y, q);
+    ctx.globalAlpha = a; ctx.strokeStyle = r.col; ctx.lineWidth = 2 + 5 * a; ctx.beginPath(); ctx.arc(r.x, r.y, q, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = a * .7; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, Math.max(0, q - 3 - 3 * a), 0, TAU); ctx.stroke();
+    if (!RM && !LOWFX) { ctx.globalAlpha = a * .8; ctx.strokeStyle = r.col; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k < 10; k++) { const an = k * TAU / 10 + r.x, c = Math.cos(an), d = Math.sin(an); ctx.moveTo(r.x + c * (q + 4), r.y + d * (q + 4)); ctx.lineTo(r.x + c * (q + 4 + 9 * a), r.y + d * (q + 4 + 9 * a)); } ctx.stroke(); }
   }
   for (const k of G.knotMarks || []) {
     const u = 1 - k.life / k.max, pop = RM ? 1 : u < .15 ? .6 + u / .15 * .7 : 1.3 - Math.min(.3, (u - .15) * .6);
