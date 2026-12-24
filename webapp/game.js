@@ -7274,7 +7274,7 @@ function drawBossIntro() {
       const x = x0 + i * (cw + gap), yy = 488 + (1 - statK) * 14;
       ctx.fillStyle = '#231e44'; rr(x, yy, cw, 46, 12); ctx.fill();
       ctx.strokeStyle = '#3b3563'; ctx.lineWidth = 1.5; rr(x, yy, cw, 46, 12); ctx.stroke();
-      ctx.fillStyle = '#8f88b5'; ctx.font = `800 11px ${FB}`; ctx.fillText(label, x + cw / 2, yy + 14);
+      ctx.fillStyle = '#c0b9de'; fitFont(label, cw - 12, 13, 800, FB); ctx.fillText(label, x + cw / 2, yy + 14);
       ctx.fillStyle = '#f4efe6'; fitFont(String(val), cw - 12, typeof val === 'number' ? 18 : 13); ctx.fillText(String(val), x + cw / 2, yy + 32);
     });
   }
@@ -7289,7 +7289,7 @@ function drawBossIntro() {
     ctx.strokeStyle = bc; ctx.lineWidth = 2; rr(30, sy, W - 60, boxH, 14); ctx.stroke();
     I.hintY = sy + boxH + 10;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#8f88b5'; ctx.font = `800 11px ${FB}`; ctx.fillText(tr('skillLabel').toUpperCase(), 46, sy + 16);
+    ctx.fillStyle = '#c0b9de'; ctx.font = `800 12px ${FB}`; ctx.fillText(tr('skillLabel').toUpperCase(), 46, sy + 16);
     const lw = ctx.measureText(tr('skillLabel').toUpperCase()).width;
     ctx.fillStyle = bc; fitFont(sName, W - 120 - lw, 15); ctx.fillText(sName, 54 + lw, sy + 16);
     ctx.fillStyle = '#f4efe6'; ctx.font = `800 13px ${FB}`;
@@ -12165,7 +12165,7 @@ function drawHUD() {
     else { ctx.moveTo(bx - 4.5, by); ctx.lineTo(bx + 4.5, by); ctx.moveTo(bx + 1.5, by - 3); ctx.lineTo(bx + 4.5, by); ctx.lineTo(bx + 1.5, by + 3); }
     ctx.stroke();
     if (h.ko) {
-      ctx.fillStyle = '#8f88b5'; ctx.font = `800 11px ${FB}`; ctx.textAlign = 'center';
+      ctx.fillStyle = '#d6d0ee'; ctx.textAlign = 'center'; fitFont(tr('koCount', h.ko), many ? 46 : 57, 13, 800, FB);
       ctx.fillText(tr('koCount', h.ko), x, y + 35);
     } else heartsRow(h, x, y + 35, 4);
   });
@@ -12195,7 +12195,7 @@ function drawHUD() {
   if (full) {
     ctx.fillStyle = '#15122a'; ctx.font = `900 17px ${FD}`;
     fitFont(tr('zoomies'), B.w - 12, 17); ctx.fillText(tr('zoomies'), B.x + B.w / 2, B.y + 20);
-    fitFont(G.zoomArmed ? tr('zoomReady') : tr('zoomTap'), B.w - 12, 11, 800, FB);
+    fitFont(G.zoomArmed ? tr('zoomReady') : tr('zoomTap'), B.w - 12, 13, 800, FB);
     ctx.fillText(G.zoomArmed ? tr('zoomReady') : tr('zoomTap'), B.x + B.w / 2, B.y + 37);
   } else {
     ctx.fillStyle = '#fff'; ctx.font = `900 15px ${FD}`;
@@ -12227,7 +12227,7 @@ function drawHUD() {
   ctx.fillStyle = '#15122a'; circ(26, 765, 12);
   ctx.strokeStyle = '#f4efe6'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
   ctx.beginPath(); ctx.moveTo(20, 765); ctx.lineTo(26, 759); ctx.lineTo(32, 765); ctx.moveTo(22, 764); ctx.lineTo(22, 770); ctx.lineTo(30, 770); ctx.lineTo(30, 764); ctx.stroke();
-  ctx.font = `900 11px ${FB}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  ctx.font = `900 13px ${FB}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
   ctx.strokeStyle = '#15122a'; ctx.lineWidth = 3;
   const hpText = tr('homeHp', Math.ceil(G.hp), G.maxHp);
   ctx.strokeText(hpText, W / 2, 765.5); ctx.fillStyle = '#fff'; ctx.fillText(hpText, W / 2, 765.5);
@@ -12320,7 +12320,7 @@ function drawBanner() {
 }
 
 // ---------- drawing: overlays & screens ----------
-const FEATURE_COLS = ['#ff8fb1', '#ff3b5c', '#c68a4f', '#5ce1c6', '#9aa0ad'];
+const FEATURE_COLS = ['#ff8fb1', '#ff3b5c', '#c68a4f', '#5ce1c6', '#c3cbe0'];
 const FEATURES = () => tr('features').map((f, i) => [FEATURE_COLS[i], ...f]);
 
 // the title screen's stage: the living room in lamplight behind the whole cast
@@ -12398,13 +12398,13 @@ function drawHowto() {
     ctx.strokeStyle = hexA(col, .28); ctx.lineWidth = 1.5; rr(14, y - 14, W - 28, rh, 14); ctx.stroke();
     featureIcon(i, 38, y - 14 + rh / 2, col);
     ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.font = `900 16px ${FD}`; ctx.fillText(title, 62, y);
-    ctx.fillStyle = '#c9c2e6'; ctx.font = `700 12.5px ${FB}`;
+    ctx.fillStyle = '#d6d0ee'; ctx.font = `700 12.5px ${FB}`;
     const end = wrap(desc, 62, y + 20, W - 100, 16);
     y = end + 32;
   }
   uiBtn(75, 700, W - 150, 56, tr('play'), closeHowto, true);
   // links to the privacy policy and the terms, opened in the browser
-  ctx.font = `800 12px ${FB}`; ctx.textAlign = 'center'; ctx.fillStyle = '#8f88b5';
+  ctx.font = `800 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillStyle = '#b0a8d2';
   const docs = [[tr('privacy'), 'privacy.html'], [tr('terms'), 'terms.html']];
   const ws = docs.map(([t]) => ctx.measureText(t).width), gap = 28, total = ws[0] + ws[1] + gap;
   let lx = W / 2 - total / 2;
@@ -13523,7 +13523,7 @@ function shopAction(id) {
   return { label, cb, primary, perm, have, on };
 }
 function shopSection(text, y, xEnd = W - 22) {
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#8f88b5'; ctx.font = `900 12px ${FD}`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#b0a8d2'; ctx.font = `900 12px ${FD}`;
   const t = text.toUpperCase(); fitFont(t, xEnd - 24, 12); ctx.fillText(t, 22, y);
   const w = ctx.measureText(t).width;
   ctx.fillStyle = '#2a2548'; if (xEnd > 30 + w) ctx.fillRect(30 + w, y - 1, xEnd - 30 - w, 2);
@@ -13796,9 +13796,9 @@ function drawChallengeCard(y) {
     if (full) { ctx.fillStyle = '#e6e1f5'; fitFont(names[i], nwid, 11, 800, FB); ctx.textAlign = 'left'; ctx.fillText(names[i], mx + 24, y + 48.5); }
     mx += bw2 + 6;
   });
-  ctx.fillStyle = '#b9b2da'; ctx.font = `800 12px ${FB}`;
+  ctx.fillStyle = '#d6d0ee'; ctx.font = `800 13px ${FB}`;
   const info = !open ? tr('chalLocked', CHAL_UNLOCK) : d && d.me ? tr('chalBest', d.me.value, d.me.rank, d.total) : tr('chalInfo');
-  ctx.textAlign = 'left'; fitFont(info, W - 64, 12, 800, FB); ctx.fillText(info, 32, y + 77);
+  ctx.textAlign = 'left'; fitFont(info, W - 64, 14, 800, FB); ctx.fillText(info, 32, y + 77);
   if (open) {
     uiBtn(32, y + 92, (W - 80) * .58, 44, tr('chalPlay'), startWeekChal, true);
     uiBtn(40 + (W - 80) * .58, y + 92, (W - 80) * .42, 44, tr('board'), () => openBoard('chal'), false);
@@ -14226,11 +14226,12 @@ function drawGuide() {
     ctx.fillText(tr('albumSum', got, cards.length * 3), W / 2, y + 10);
     const sw = Math.min(W - 100, ctx.measureText(tr('albumSum', got, cards.length * 3)).width);
     albumMedal(W / 2 - sw / 2 - 18, y + 10, 8, 3, true); albumMedal(W / 2 + sw / 2 + 18, y + 10, 8, 3, true);
-    ctx.fillStyle = '#b9b2da'; fitFont(tr('albumHint'), W - 40, 12, 800, FB); ctx.fillText(tr('albumHint'), W / 2, y + 30);
-    y += 48;
+    ctx.fillStyle = '#c9c2e6'; ctx.font = `800 13px ${FB}`; const hl = splitLines(tr('albumHint'), W - 60);
+    hl.forEach((ln, i) => ctx.fillText(ln, W / 2, y + 32 + i * 17));
+    y += 32 + hl.length * 17;
   }
   for (const e of guideEntries()) {
-    ctx.font = `800 13px ${FB}`;
+    ctx.font = `800 14px ${FB}`;
     const lines = splitLines(e.desc, tw), h = Math.max(92, 44 + lines.length * 18 + 12) + (e.kills >= 0 ? 14 : 0);
     if (y - GUIDE.y < H && y + h - GUIDE.y > GUIDE_TOP) {
       const cg = ctx.createLinearGradient(16, 0, W - 16, 0); cg.addColorStop(0, '#26204a'); cg.addColorStop(1, '#1a1633');
@@ -14250,12 +14251,12 @@ function drawGuide() {
         const tier = albumTier(e.kills);
         tierFrame(16, y, W - 32, h, tier);
         for (let k = 0; k < 3; k++) albumMedal(W - 76 + k * 19, y + 24, 7.5, k + 1, k < tier);
-        ctx.textAlign = 'right'; ctx.fillStyle = '#b9b2da'; ctx.font = `800 11px ${FB}`;
+        ctx.textAlign = 'right'; ctx.fillStyle = '#d6d0ee'; ctx.font = `800 13px ${FB}`;
         const next = ALBUM_TIERS[tier];
         ctx.fillText(next ? tr('albumWins', e.kills, next) : tr('albumWinsMax', e.kills), W - 30, y + 42);
         ctx.textAlign = 'left';
       }
-      ctx.fillStyle = '#c9c2e6'; ctx.font = `800 13px ${FB}`;
+      ctx.fillStyle = '#d6d0ee'; ctx.font = `800 14px ${FB}`;
       lines.forEach((ln, i) => ctx.fillText(ln, 114, y + 48 + (e.kills >= 0 ? 14 : 0) + i * 18));
     }
     y += h + 10;
@@ -15138,7 +15139,7 @@ function drawHeroes() {
   iconBtn(12, 13, 'back', () => setScreen('map'));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffc857'; fitFont(tr('heroes'), W - 120, 30); ctx.fillText(tr('heroes'), W / 2, 32);
-  ctx.fillStyle = '#8f88b5'; fitFont(`${tr('teamRule')} · ${tr('perAll')}`, W - 30, 11, 800, FB); ctx.fillText(`${tr('teamRule')} · ${tr('perAll')}`, W / 2, 58);
+  ctx.fillStyle = '#c0b9de'; fitFont(`${tr('teamRule')} · ${tr('perAll')}`, W - 24, 13, 800, FB); ctx.fillText(`${tr('teamRule')} · ${tr('perAll')}`, W / 2, 58);
   const team = teamDefs().map(d => d.id), tt = RM ? 0 : T;
   // the turn order: a track of numbered tokens with arrows. Tap one to lift it (gold, bobbing), the others pulse to
   // say "swap with me"; after a swap the portraits slide to their new places
@@ -15146,7 +15147,7 @@ function drawHeroes() {
   const sy = 70, sh = 68, cy = sy + 38;
   ctx.fillStyle = '#1a1733'; rr(16, sy, W - 32, sh, 16); ctx.fill();
   ctx.strokeStyle = HORD.sel ? '#ffc857' : '#3b3563'; ctx.lineWidth = 1.5; rr(16, sy, W - 32, sh, 16); ctx.stroke();
-  ctx.textAlign = 'left'; ctx.fillStyle = '#8f88b5'; fitFont(tr('turnOrder').toUpperCase(), W - 60, 10, 900, FD); ctx.fillText(tr('turnOrder').toUpperCase(), 28, sy + 11);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#b0a8d2'; fitFont(tr('turnOrder').toUpperCase(), W - 56, 12, 900, FD); ctx.fillText(tr('turnOrder').toUpperCase(), 28, sy + 11);
   const gap = Math.min(74, (W - 80) / Math.max(1, team.length - 1)), sx0 = W / 2 - gap * (team.length - 1) / 2;
   // the track
   ctx.strokeStyle = 'rgba(255,200,87,.25)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -tt * 14;
@@ -16544,7 +16545,7 @@ function drawGameScene() {
         const a = (RM ? 0 : T * 3) + k * TAU / 3;
         star(h.x + Math.cos(a) * h.r * .9, h.y - h.r - 6 + Math.sin(a) * 5, 5, '#ffe066');
       }
-      ctx.fillStyle = '#c9c2e6'; ctx.font = `900 11px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f4efe6'; ctx.font = `900 13px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(`zZ ${h.ko}`, h.x, h.y + h.r + 12);
       return;
     }
