@@ -13518,7 +13518,7 @@ function dropUnderlay() { if (UNDER) { UNDER.pic.width = UNDER.pic.height = 0; U
 // the prep screen's stage: a wide window onto the level's room, the team on the left faces the level's robots on the
 // right (the ones not met yet stay a question mark). Picked Heart+, Armour and the challenge's crown show on the team's side
 function drawPrepStage(c, pev, col) {
-  const x = 22, y = 54, w = W - 44, h = 118, t = RM ? 0 : T, fy = y + h - 14;
+  const x = 22, y = 32, w = W - 44, h = 148, t = RM ? 0 : T, fy = y + h - 26;
   ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, w, h, 22); ctx.fill();
   ctx.save(); rr(x, y, w, h, 22); ctx.clip();
   ctx.fillStyle = '#15122a'; ctx.fillRect(x, y, w, h);
@@ -13527,7 +13527,7 @@ function drawPrepStage(c, pev, col) {
     drawRoomPart(c, 0, sy, W, sh, x, y, w, h);
     if (pev && pev.id === 'newyear') ctx.drawImage(nyDecor(), 0, sy * 2, W * 2, sh * 2, x, y, w, h);
   } else for (let k = 0; k < 40; k++) { ctx.globalAlpha = .5 + .5 * Math.sin(t * 2 + k); star(x + frac(k * .618) * w, y + frac(k * .37) * (h - 30), 1.8, '#fff3c4'); ctx.globalAlpha = 1; }
-  ctx.fillStyle = 'rgba(14,11,32,.3)'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(14,11,32,.2)'; ctx.fillRect(x, y, w, h);
   // the sides' own light: gold behind the team, red behind the robots
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   glowAt(x + 90, fy, 130, '255,200,87', .24); glowAt(x + w - 70, fy, 120, '255,77,109', .26); ctx.restore();
@@ -13538,6 +13538,16 @@ function drawPrepStage(c, pev, col) {
   const lv = pev ? EVENT_LEVELS[pev.id][PREP.ev] : PREP.li >= 0 ? LEVELS[PREP.li] : null;
   let foes = [...new Set(((lv && lv.waves) || []).flat().map(e => e[0]))].filter(q => q !== 'boss' && ENEMY_DRAW[q]).slice(0, 3);
   if (!foes.length) foes = ['vac'];
+  if (lv && lv.boss) {
+    // the level's boss looms behind its robots; not beaten yet, it's a spiky question mark
+    const bx = x + w - 66, by = y + 47 + Math.sin(t * 1.8) * 3, beat = !pev && PROG.stars[String(PREP.li + 1)];
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(bx, by, 80, '255,59,92', .35 + .1 * Math.sin(t * 3)); ctx.restore();
+    if (beat) { ctx.save(); ctx.translate(bx, by); drawBoss({ ...foeStub('boss', 34), kind: lv.bossKind != null ? lv.bossKind : lv.ch % BOSS_COUNT }, 34, t); ctx.restore(); }
+    else {
+      ctx.fillStyle = '#e8324f'; ctx.beginPath(); for (let q = 0; q < 28; q++) { const a = q / 28 * TAU + t * .3, d = q % 2 ? 29 : 37; ctx.lineTo(bx + Math.cos(a) * d, by + Math.sin(a) * d); } ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#2a0c1c'; circ(bx, by, 26); ctx.fillStyle = '#ffb3c0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 32px ${FD}`; ctx.fillText('?', bx, by + 2);
+    }
+  }
   foes.forEach((q, i) => {
     const ex = x + w - 38 - i * 51, ey = fy - 23 - Math.abs(Math.sin(t * 2.6 + i * 1.3)) * 4;
     shade(ex, 22);
@@ -13546,79 +13556,109 @@ function drawPrepStage(c, pev, col) {
     ctx.fillStyle = '#ff8fb1'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 18px ${FD}`; ctx.fillText('?', ex, ey + 1);
   });
   // the team
-  const team = teamDefs(), n = team.length, step = n > 4 ? 40 : 47, r = 25;
+  const team = teamDefs(), n = team.length, step = n > 4 ? 40 : 47, r = n > 4 ? 25 : 28;
   for (let i = n - 1; i >= 0; i--) {
     const hx = x + 38 + i * step, hy = fy - r * .92 - Math.abs(Math.sin(t * 3 + i * .9)) * 2.5;
     shade(hx, 23);
     drawHero(team[i], hx, hy, r, null, { look: [1, -.05], ...(PREP.hard ? { hat: 'crown' } : {}) });
   }
   if (PREP.heart) for (let i = 0; i < n; i++) {
-    const hx = x + 38 + i * step, hy = fy - 54 - (PREP.hard ? 14 : 4) + Math.sin(t * 4 + i) * 1.5;
+    const hx = x + 38 + i * step, hy = fy - 60 - (PREP.hard ? 14 : 4) + Math.sin(t * 4 + i) * 1.5;
     heart(hx, hy, 8, '#15122a'); heart(hx, hy, 6.5, '#ff5d7a');
   }
   if (PREP.armor) {
     // Armour guards the home: one dome over the whole team
-    const dx = x + 38 + (n - 1) * step / 2, dr = (n - 1) * step / 2 + 36, dh = 84;
+    const dx = x + 38 + (n - 1) * step / 2, dr = (n - 1) * step / 2 + 36, dh = 96;
     const dg = ctx.createLinearGradient(0, fy - dh, 0, fy); dg.addColorStop(0, 'rgba(110,195,255,.30)'); dg.addColorStop(1, 'rgba(110,195,255,.05)');
     ctx.beginPath(); ctx.ellipse(dx, fy + 4, dr, dh, 0, Math.PI, TAU); ctx.closePath(); ctx.fillStyle = dg; ctx.fill();
     ctx.strokeStyle = `rgba(159,220,255,${.75 + .2 * Math.sin(t * 3)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(dx, fy + 4, dr, dh, 0, Math.PI, TAU); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(dx, fy + 4, dr - 7, dh - 7, 0, Math.PI * 1.2, Math.PI * 1.36); ctx.stroke();
   }
   ctx.restore();
-  ctx.strokeStyle = col; ctx.lineWidth = 2.5; rr(x, y, w, h, 22); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = 3; rr(x, y, w, h, 22); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; rr(x + 5, y + 5, w - 10, h - 10, 18); ctx.stroke();
   // the room's badge on the top edge
   ctx.fillStyle = '#15122a'; circ(W / 2, y, 24); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(W / 2, y, 23, 0, TAU); ctx.stroke();
   if (pev) drawEventIcon(pev.id, W / 2, y, 14); else if (c != null) chIcon(c, W / 2, y, 24, col); else moonIcon(W / 2, y, 13);
 }
+// a booster was just switched: its picture and switch give a little hop
+function prepFlip(k) { PREP[k] = !PREP[k]; PREP.at = PREP.at || {}; PREP.at[k] = T; }
 function drawPrep() {
   underlay(PREP, drawMap); UI = [];
   const pev = PREP.ev != null ? activeEvent() : null;
   const c = pev ? pev.ch : PREP.li < 0 ? null : LEVELS[PREP.li].ch, ch = c == null ? null : CHAPTERS[c], col = pev ? pev.col : ch ? ch.col : '#9fa8ff';
   ctx.fillStyle = 'rgba(12,10,26,.94)'; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, 150, 260, hexRgb(col), .16); ctx.restore();
+  // the plate everything stands on, in the room's colour, the title on a ribbon over its top edge
+  const top = 176, bot = 622, dark = ch ? ch.hud : '#2b2456';
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(14, top + 6, W - 28, bot - top, 26); ctx.fill();
+  const pg = ctx.createLinearGradient(0, top, 0, bot); pg.addColorStop(0, dark); pg.addColorStop(.6, '#17132e'); pg.addColorStop(1, '#14112a'); ctx.fillStyle = pg; rr(14, top, W - 28, bot - top, 26); ctx.fill();
+  ctx.save(); rr(14, top, W - 28, bot - top, 26); ctx.clip(); ctx.translate(W / 2, 200); ctx.rotate(RM ? 0 : T * .06); ctx.fillStyle = hexA(col, .05);
+  for (let q = 0; q < 14; q++) { ctx.rotate(TAU / 14); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-36, -460); ctx.lineTo(36, -460); ctx.fill(); } ctx.restore();
+  ctx.strokeStyle = hexA(col, .55); ctx.lineWidth = 2; rr(14, top, W - 28, bot - top, 26); ctx.stroke();
   drawPrepStage(c, pev, col);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffc857';
   const title = pev ? `${tr('ev.' + pev.id)} · ${PREP.ev + 1}/${EVENT_LEVELS[pev.id].length}` : PREP.li < 0 ? tr('night') : tr('levelRoom', PREP.li + 1, ch.name);
-  fitFont(title, W - 60, 26); ctx.fillText(title, W / 2, 200);
-  ctx.fillStyle = '#c9c2e6'; ctx.font = `800 15px ${FB}`; ctx.fillText(tr('boosters'), W / 2, 236);
-  // a row: an icon tile on the left, the name and a two-line note, a switch and the count on the right
-  const row = (y, on, enabled, tint, icon, name, desc, right, cb) => {
-    UI.push({ x: 40, y, w: W - 80, h: 70, cb });
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(40, y + 3, W - 80, 70, 16); ctx.fill();
-    const g = ctx.createLinearGradient(40, 0, W - 40, 0);
-    g.addColorStop(0, on ? hexA(tint, .22) : '#1f1a3e'); g.addColorStop(1, on ? hexA(tint, .08) : '#1a1633');
-    ctx.fillStyle = g; rr(40, y, W - 80, 70, 16); ctx.fill();
-    ctx.strokeStyle = on ? tint : '#3b3563'; ctx.lineWidth = on ? 2.5 : 1.5; rr(40, y, W - 80, 70, 16); ctx.stroke();
-    // icon tile
-    const tg = ctx.createLinearGradient(52, y + 14, 92, y + 56);
-    tg.addColorStop(0, hexA(tint, enabled ? .55 : .2)); tg.addColorStop(1, hexA(tint, enabled ? .18 : .06));
-    ctx.fillStyle = tg; rr(52, y + 15, 42, 42, 12); ctx.fill();
-    ctx.save(); if (!enabled) ctx.globalAlpha = .45; icon(73, y + 36); ctx.restore();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitFont(title, W - 118, 25);
+  const rw = Math.max(210, ctx.measureText(title).width + 48), ry = 196;
+  for (const pass of [0, 1]) {
+    // the tails and the band: the room's colour, darkened for the tails
+    const band = () => { if (pass) { rr(W / 2 - rw / 2, ry - 21, rw, 40, 11); ctx.fill(); } else for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(W / 2 + sd * (rw / 2 - 12), ry - 11); ctx.lineTo(W / 2 + sd * (rw / 2 + 22), ry - 11); ctx.lineTo(W / 2 + sd * (rw / 2 + 12), ry + 7); ctx.lineTo(W / 2 + sd * (rw / 2 + 22), ry + 26); ctx.lineTo(W / 2 + sd * (rw / 2 - 12), ry + 26); ctx.closePath(); ctx.fill(); } };
+    ctx.fillStyle = col; band();
+    if (!pass) { ctx.fillStyle = 'rgba(10,6,24,.5)'; band(); rr(W / 2 - rw / 2, ry - 18, rw, 42, 11); ctx.fill(); }
+    else { const rg = ctx.createLinearGradient(0, ry - 21, 0, ry + 19); rg.addColorStop(0, 'rgba(255,255,255,.45)'); rg.addColorStop(.5, 'rgba(255,255,255,.08)'); rg.addColorStop(1, 'rgba(10,6,24,.14)'); ctx.fillStyle = rg; band(); }
+  }
+  ctx.fillStyle = '#15102a'; fitFont(title, W - 118, 25); ctx.fillText(title, W / 2, ry);
+  // the stars this level already has
+  const got = PREP.li >= 0 ? PROG.stars[String(PREP.li + 1)] || 0 : 0;
+  ctx.fillStyle = '#e6e1f5'; fitFont(tr('boosters'), W - (got ? 170 : 110), 15, 800, FB); const bw = ctx.measureText(tr('boosters')).width, bx = got ? W / 2 - 32 : W / 2;
+  ctx.fillText(tr('boosters'), bx, 235);
+  if (got) for (let q = 0; q < 3; q++) star(bx + bw / 2 + 20 + q * 19, 234, 9, q < got ? '#ffc857' : '#3b3563', q < got ? '#8a5412' : '#5b5488');
+  // a row: a big picture on the left with a hop when it's switched, the name and a two-line note, a switch and the count on the right
+  const row = (y, key, enabled, tint, icon, name, desc, right, cb) => {
+    const on = PREP[key], age = PREP.at && PREP.at[key] != null && !RM ? Math.min(1, (T - PREP.at[key]) / .35) : 1, X = 28, RW = W - 56;
+    UI.push({ x: X, y, w: RW, h: 70, cb });
+    if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(X + 36, y + 34, 70, hexRgb(tint), .3); ctx.restore(); }
+    ctx.fillStyle = on ? hexA(tint, .45) : '#0d0b1d'; rr(X, y + 4, RW, 66, 17); ctx.fill();
+    const g = ctx.createLinearGradient(0, y, 0, y + 66); g.addColorStop(0, enabled ? '#352d66' : '#221d42'); g.addColorStop(1, enabled ? '#211b44' : '#1a1633');
+    ctx.fillStyle = g; rr(X, y, RW, 66, 17); ctx.fill();
+    if (on) { const og = ctx.createLinearGradient(X, 0, X + RW, 0); og.addColorStop(0, hexA(tint, .42)); og.addColorStop(1, hexA(tint, .12)); ctx.fillStyle = og; rr(X, y, RW, 66, 17); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; rr(X + 6, y + 4, RW - 12, 18, 11); ctx.fill();
+    ctx.strokeStyle = on ? tint : enabled ? '#51488a' : '#332d58'; ctx.lineWidth = on ? 3 : 1.5; rr(X, y, RW, 66, 17); ctx.stroke();
+    // the picture's tile
+    const tx = X + 9, ty = y + 8, ts = 50, tg = ctx.createLinearGradient(0, ty, 0, ty + ts);
+    tg.addColorStop(0, hexA(tint, enabled ? .75 : .2)); tg.addColorStop(1, hexA(tint, enabled ? .28 : .07));
+    ctx.fillStyle = '#15102a'; rr(tx, ty, ts, ts, 14); ctx.fill(); ctx.fillStyle = tg; rr(tx, ty, ts, ts, 14); ctx.fill();
+    ctx.fillStyle = `rgba(255,255,255,${enabled ? .2 : .05})`; rr(tx + 4, ty + 3, ts - 8, 14, 9); ctx.fill();
+    ctx.strokeStyle = hexA(tint, enabled ? .9 : .25); ctx.lineWidth = 1.5; rr(tx, ty, ts, ts, 14); ctx.stroke();
+    ctx.save(); if (!enabled) ctx.globalAlpha = .45; ctx.translate(tx + ts / 2, ty + ts / 2); const k = 1.35 + Math.sin(age * Math.PI) * .35; ctx.scale(k, k); if (age < 1) ctx.rotate(Math.sin(age * TAU) * .25); icon(0, 0); ctx.restore();
     // text
-    ctx.textAlign = 'left'; ctx.fillStyle = enabled ? '#f4efe6' : '#a29bc6'; fitFont(name, W - 240, 16); ctx.fillText(name, 106, y + 21);
+    const rx = X + RW - 14, nx = tx + ts + 12, tw = rx - 62 - nx;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = enabled ? '#ffffff' : '#a29bc6'; fitFont(name, tw, 17); ctx.fillText(name, nx, y + 18);
     // the note: the largest size that fits two lines beside the count
-    let lines; for (const fs of [13, 12, 11, 10.5]) { ctx.font = `700 ${fs}px ${FB}`; lines = splitLines(desc, W - 230); if (lines.length < 3) break; }
-    ctx.fillStyle = enabled ? '#d6d0ee' : '#a29bc6'; lines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 106, y + 41 + i * 15));
-    // the switch
-    const sx = W - 100, sy = y + 16;
-    ctx.fillStyle = on ? tint : '#2a2548'; rr(sx, sy, 44, 24, 12); ctx.fill();
-    ctx.strokeStyle = on ? 'rgba(255,255,255,.35)' : '#4a4278'; ctx.lineWidth = 1.5; rr(sx, sy, 44, 24, 12); ctx.stroke();
-    ctx.fillStyle = on ? '#fff' : (enabled ? '#8f88b5' : '#4a4278'); circ(on ? sx + 32 : sx + 12, sy + 12, 9);
-    if (right) { ctx.textAlign = 'right'; ctx.fillStyle = enabled ? '#ffc857' : '#a29bc6'; fitFont(right, 70, 13, 900, FD); ctx.fillText(right, W - 56, y + 54); }
+    let lines; for (const fs of [13, 12, 11, 10.5]) { ctx.font = `700 ${fs}px ${FB}`; lines = splitLines(desc, tw - 4); if (lines.length < 3) break; }
+    ctx.fillStyle = enabled ? '#e0daf3' : '#a29bc6'; lines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, nx, y + 38 + i * 15));
+    // the switch: the knob slides over and gets a tick
+    const sx = rx - 50, sy = y + 9, sl = on ? age : 1 - age;
+    ctx.fillStyle = '#0d0b1d'; rr(sx - 1.5, sy - 1.5, 53, 29, 14.5); ctx.fill();
+    ctx.fillStyle = on ? tint : enabled ? '#453c78' : '#2a2548'; rr(sx, sy, 50, 26, 13); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; rr(sx + 2, sy + 1, 46, 9, 6); ctx.fill();
+    const kx = sx + 13 + 24 * sl; ctx.fillStyle = 'rgba(0,0,0,.35)'; circ(kx, sy + 14.5, 11); ctx.fillStyle = on ? '#fff' : enabled ? '#d0c9ea' : '#5b5488'; circ(kx, sy + 13, 10.5);
+    if (on) { ctx.strokeStyle = '#1d1838'; ctx.lineWidth = 2.6; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(kx - 4.5, sy + 13); ctx.lineTo(kx - 1, sy + 16.5); ctx.lineTo(kx + 5, sy + 9.5); ctx.stroke(); }
+    if (right) { ctx.textAlign = 'right'; ctx.fillStyle = enabled ? '#ffc857' : '#a29bc6'; fitFont(right, 72, 13, 900, FD); ctx.fillText(right, rx, y + 52); }
   };
   const hv = INV.heart || 0, mv = INV.meter || 0;
   const av = INV.armor || 0, gv = INV.hourglass || 0, parOk = PREP.li >= 0 || PREP.ev != null; // Night Shift has no par
-  row(250, PREP.heart, hv > 0, '#ff5d7a', (x, y) => heart(x, y + 1, 12, '#ff5d7a'), tr('boostHeart'), tr('boostHeartD'), tr('owned', hv), () => { if (hv) PREP.heart = !PREP.heart; });
-  row(324, PREP.meter, mv > 0, '#ff8fb1', (x, y) => { ctx.fillStyle = '#15122a'; rr(x - 15, y - 7, 30, 14, 7); ctx.fill(); ctx.fillStyle = '#ff8fb1'; rr(x - 15, y - 7, 16, 14, 7); ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; rr(x - 15, y - 7, 30, 14, 7); ctx.stroke(); }, tr('boostMeter'), tr('boostMeterD'), tr('owned', mv), () => { if (mv) PREP.meter = !PREP.meter; });
-  row(398, PREP.armor, av > 0, '#6ec3ff', (x, y) => boostIcon('armor', x, y, 13), tr('boostArmor'), tr('boostArmorD'), tr('owned', av), () => { if (av) PREP.armor = !PREP.armor; });
+  row(250, 'heart', hv > 0, '#ff5d7a', (x, y) => heart(x, y + 1, 12, '#ff5d7a'), tr('boostHeart'), tr('boostHeartD'), tr('owned', hv), () => { if (hv) prepFlip('heart'); });
+  row(324, 'meter', mv > 0, '#ff8fb1', (x, y) => { ctx.fillStyle = '#15122a'; rr(x - 15, y - 7, 30, 14, 7); ctx.fill(); ctx.fillStyle = '#ff8fb1'; rr(x - 15, y - 7, 16, 14, 7); ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; rr(x - 15, y - 7, 30, 14, 7); ctx.stroke(); }, tr('boostMeter'), tr('boostMeterD'), tr('owned', mv), () => { if (mv) prepFlip('meter'); });
+  row(398, 'armor', av > 0, '#6ec3ff', (x, y) => boostIcon('armor', x, y, 13), tr('boostArmor'), tr('boostArmorD'), tr('owned', av), () => { if (av) prepFlip('armor'); });
   const hgOk = gv > 0 && parOk && !PREP.hard; // the crown's limit stays as it is, so no Hourglass with it
   if (!hgOk) PREP.hourglass = false;
-  row(472, PREP.hourglass, hgOk, '#ffd166', (x, y) => boostIcon('hourglass', x, y, 13), tr('boostHourglass'), tr('boostHourglassD'), tr('owned', gv), () => { if (hgOk) PREP.hourglass = !PREP.hourglass; });
+  row(472, 'hourglass', hgOk, '#ffd166', (x, y) => boostIcon('hourglass', x, y, 13), tr('boostHourglass'), tr('boostHourglassD'), tr('owned', gv), () => { if (hgOk) prepFlip('hourglass'); });
   if (PREP.hardOk) {
     const won = PROG.hard && PROG.hard[String(PREP.li + 1)];
-    row(546, PREP.hard, true, '#ffc857', (x, y) => { ctx.save(); ctx.translate(x, y + 12); drawHat('crown', 22); ctx.restore(); }, tr('hardName'), tr('hardDesc', LEVELS[PREP.li].par), won ? '✓' : '', () => { PREP.hard = !PREP.hard; });
+    row(546, 'hard', true, '#ffc857', (x, y) => { ctx.save(); ctx.translate(x, y + 12); drawHat('crown', 22); ctx.restore(); }, tr('hardName'), tr('hardDesc', LEVELS[PREP.li].par), won ? '✓' : '', () => prepFlip('hard'));
   }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, 658, 170, '255,200,87', RM ? .16 : .16 + .08 * Math.sin(T * 3)); ctx.restore();
   uiBtn(75, 630, W - 150, 56, tr('startLvl'), startPrepared, true);
   uiBtn(75, 698, W - 150, 46, tr('cancel'), () => { PREP = null; setScreen('map'); }, false);
 }
