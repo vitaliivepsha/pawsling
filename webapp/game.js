@@ -3723,38 +3723,23 @@ function labFlask(b, kind, x, y, s, col, fill = .55) {
 }
 const LAB = { tanks: [110, 225, 340], vat: [30, BOT - 52], cart: [W - 30, BOT - 40] };
 function roomLab(b, ch) {
-  const R = seeded(277);
-  // glossy lab tiles gone dim and green, with grout, stains and a floor drain
-  b.fillStyle = '#18221a'; b.fillRect(0, TOP, W, BOT - TOP);
-  const S = 45;
-  for (let y = TOP, j = 0; y < BOT; y += S, j++) for (let x = 0, i = 0; x < W; x += S, i++) {
-    const tg = b.createLinearGradient(x, y, x + S, y + S);
-    const c0 = (i + j) % 2 ? [36, 50, 38] : [31, 44, 33];
-    tg.addColorStop(0, `rgb(${c0[0] + 10},${c0[1] + 14},${c0[2] + 10})`); tg.addColorStop(1, `rgb(${c0.join(',')})`);
-    b.fillStyle = tg; b.fillRect(x + 1.5, y + 1.5, S - 3, S - 3);
-    b.fillStyle = 'rgba(230,255,220,.06)'; b.fillRect(x + 3, y + 3, S - 6, 2); b.fillRect(x + 3, y + 3, 2, S - 6);
-  }
-  b.fillStyle = 'rgba(0,0,0,.45)';
-  for (let y = TOP; y <= BOT; y += S) b.fillRect(0, y - 1.5, W, 3);
-  for (let x = 0; x <= W; x += S) b.fillRect(x - 1.5, TOP, 3, BOT - TOP);
-  for (let k = 0; k < 1100; k++) { b.fillStyle = `rgba(${R() < .5 ? '210,255,180' : '0,0,0'},${.02 + R() * .04})`; b.fillRect(R() * W, TOP + R() * (BOT - TOP), 1.5, 1.5); }
-  for (let k = 0; k < 7; k++) {
-    const x = 70 + R() * 310, y = TOP + 120 + R() * 420, rad = 8 + R() * 18, col = R() < .6 ? '120,200,20' : '160,90,220';
-    const g = b.createRadialGradient(x, y, 0, x, y, rad);
-    g.addColorStop(0, `rgba(${col},.16)`); g.addColorStop(1, `rgba(${col},0)`);
-    b.fillStyle = g; b.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-  }
-  b.save(); b.translate(225, 560);
-  b.fillStyle = '#0d140e'; b.beginPath(); b.arc(0, 0, 15, 0, TAU); b.fill();
-  b.strokeStyle = '#4a5a48'; b.lineWidth = 2.5; b.beginPath(); b.arc(0, 0, 15, 0, TAU); b.stroke();
-  b.lineWidth = 2; for (let k = -2; k <= 2; k++) { b.beginPath(); b.moveTo(k * 5, -13 + Math.abs(k) * 1.5); b.lineTo(k * 5, 13 - Math.abs(k) * 1.5); b.stroke(); }
+  const R = seeded(277), C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  const paw = (x, y, k, f, q = 0) => { b.save(); b.translate(x, y); b.rotate(q); b.scale(k, k); E(0, 1.6, 4.6, 3.8, f); for (const [dx, dy] of [[-5, -2.6], [-1.8, -5.3], [1.8, -5.3], [5, -2.6]]) C(dx, dy, 1.7, f); b.restore(); };
+  // glazed hexagonal tiles in greens and slate, a lit edge on each, a few cracked
+  b.fillStyle = '#0f1812'; b.fillRect(0, TOP, W, BOT - TOP); b.save(); b.beginPath(); b.rect(0, TOP, W, BOT - TOP); b.clip(); b.lineCap = 'round'; b.lineJoin = 'round';
+  const hx = 21, hw = hx * Math.sqrt(3); for (let j = 0, y = TOP; y < BOT + hx; y += hx * 1.5, j++) for (let x = j % 2 ? hw / 2 : 0; x < W + hw; x += hw) {
+    const c = [['#3b5344', '#2a3d32'], ['#364c3f', '#26382e'], ['#3c4f50', '#2b3a3c'], ['#415a48', '#2e4335']][R() * 4 | 0], g = b.createLinearGradient(x - 14, y - 18, x + 14, y + 18); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]); b.fillStyle = g; b.beginPath(); for (let k = 0; k < 6; k++) { const q = k * TAU / 6 + Math.PI / 6; b.lineTo(x + Math.cos(q) * (hx - 1.3), y + Math.sin(q) * (hx - 1.3)); } b.closePath(); b.fill();
+    b.strokeStyle = 'rgba(225,255,230,.13)'; b.lineWidth = 1.2; b.beginPath(); for (const k of [2, 3, 4]) { const q = k * TAU / 6 + Math.PI / 6; b.lineTo(x + Math.cos(q) * (hx - 3), y + Math.sin(q) * (hx - 3)); } b.stroke(); if (R() < .3) E(x - 5, y - 7, 5, 1.8, 'rgba(235,255,240,.06)', -.5); if (R() < .05) { b.strokeStyle = 'rgba(0,0,0,.45)'; b.beginPath(); b.moveTo(x - 9, y - 12); b.lineTo(x - 1 + R() * 5, y); b.lineTo(x + 6, y + 14); b.stroke(); } }
   b.restore();
-  // a hazard symbol stencilled on the floor
-  b.save(); b.translate(225, 400); b.globalAlpha = .07; b.fillStyle = '#b4ff39';
-  for (let k = 0; k < 3; k++) { b.save(); b.rotate(k * TAU / 3); b.beginPath(); b.arc(0, -46, 34, 0, TAU); b.arc(0, -58, 22, 0, TAU, true); b.fill('evenodd'); b.restore(); }
-  b.beginPath(); b.arc(0, 0, 16, 0, TAU); b.arc(0, 0, 9, 0, TAU, true); b.fill('evenodd');
-  b.globalAlpha = .09; b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 40px ${FD}`; b.fillText('15', 0, 92);
-  b.restore();
+  // the lab's emblem inlaid in the floor: a flask with a cat's ears, paws for bubbles, a ring of measuring ticks; muted so the play stands out
+  b.save(); b.translate(225, 378); C(0, 0, 140, 'rgba(10,18,13,.4)'); b.globalAlpha = .34; b.strokeStyle = '#b9dca0'; b.fillStyle = '#b9dca0'; b.lineWidth = 3; for (const r of [138, 112]) { b.beginPath(); b.arc(0, 0, r, 0, TAU); b.stroke(); } b.lineWidth = 2; for (let k = 0; k < 72; k++) { const q = k / 72 * TAU, l = k % 6 ? 6 : 14; b.beginPath(); b.moveTo(Math.cos(q) * 134, Math.sin(q) * 134); b.lineTo(Math.cos(q) * (134 - l), Math.sin(q) * (134 - l)); b.stroke(); }
+  const flask = () => { b.beginPath(); b.moveTo(-17, -78); b.lineTo(-17, -36); b.lineTo(-40, 2); b.lineTo(-52, -16); b.lineTo(-60, 38); b.quadraticCurveTo(-66, 68, -38, 68); b.lineTo(38, 68); b.quadraticCurveTo(66, 68, 60, 38); b.lineTo(52, -16); b.lineTo(40, 2); b.lineTo(17, -36); b.lineTo(17, -78); b.closePath(); };
+  flask(); b.globalAlpha = .1; b.fill(); b.globalAlpha = .4; b.lineWidth = 5; b.stroke(); rr(-24, -88, 48, 11, 5, b); b.fill(); b.save(); flask(); b.clip(); b.globalAlpha = .2; b.fillStyle = '#9ed05c'; b.beginPath(); b.moveTo(-70, 16); for (let x = -70; x <= 70; x += 7) b.lineTo(x, 14 + Math.sin(x * .09) * 5); b.lineTo(70, 80); b.lineTo(-70, 80); b.fill(); b.restore();
+  b.globalAlpha = 1; const ink = 'rgba(16,28,18,.62)'; for (const m of [-1, 1]) { E(m * 21, 28, 5.4, 7.4, ink); b.strokeStyle = ink; b.lineWidth = 2.6; for (const d of [-1, 1]) { b.beginPath(); b.moveTo(m * 32, 43 + d * 3); b.lineTo(m * 50, 41 + d * 7); b.stroke(); } b.beginPath(); b.arc(m * 5, 45, 5, .3, Math.PI - .3); b.stroke(); } E(0, 41, 4.6, 3.2, ink);
+  paw(-4, -14, 1.3, 'rgba(185,220,160,.4)', -.3); paw(7, -42, 1, 'rgba(185,220,160,.36)', .3); paw(-3, -104, 1.1, 'rgba(185,220,160,.3)', -.2); b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 24px ${FD}`; b.fillStyle = 'rgba(185,220,160,.36)'; b.fillText('15', 0, 91); b.restore();
+  // the drain in the floor; purple paw prints from a broken beaker
+  b.save(); b.translate(225, 560); C(1, 2, 16, 'rgba(0,0,0,.5)'); C(0, 0, 15, '#0b120d'); b.strokeStyle = '#6d806c'; b.lineWidth = 2.5; b.beginPath(); b.arc(0, 0, 15, 0, TAU); b.stroke(); b.lineWidth = 2; for (let k = -2; k <= 2; k++) { b.beginPath(); b.moveTo(k * 5, -12 + Math.abs(k) * 1.5); b.lineTo(k * 5, 12 - Math.abs(k) * 1.5); b.stroke(); } b.restore();
+  for (let k = 0; k < 7; k++) paw(352 - k * 15, 588 + (k % 2) * 9 + k * 2, 1, `rgba(190,140,235,${.5 - k * .055})`, -1.5); for (const [x, y, q] of [[366, 582, .3], [374, 592, 1.4], [362, 596, 2.6]]) { b.save(); b.translate(x, y); b.rotate(q); b.fillStyle = 'rgba(215,240,235,.5)'; b.beginPath(); b.moveTo(-5, -3); b.lineTo(6, -1); b.lineTo(-1, 5); b.closePath(); b.fill(); b.strokeStyle = 'rgba(255,255,255,.6)'; b.lineWidth = .8; b.stroke(); b.restore(); }
   windowLight(b, ch, .05);
   // the top wall: specimen tanks in a row, joined by pipes, with lime light strips
   b.fillStyle = '#0e1610'; b.fillRect(0, TOP, W, 70);
@@ -3768,9 +3753,16 @@ function roomLab(b, ch) {
     const gg = b.createLinearGradient(tx - 20, 0, tx + 20, 0);
     gg.addColorStop(0, 'rgba(140,220,60,.35)'); gg.addColorStop(.5, 'rgba(190,255,90,.55)'); gg.addColorStop(1, 'rgba(110,190,40,.35)');
     b.fillStyle = gg; b.fillRect(tx - 20, TOP + 10, 40, 46);
+    if (tx === LAB.tanks[0]) { for (const [dx, h, q] of [[-3, 24, -.4], [2, 30, .1], [6, 20, .6]]) { b.strokeStyle = '#2f6b34'; b.lineWidth = 2.4; b.beginPath(); b.moveTo(tx, TOP + 55); b.quadraticCurveTo(tx + dx, TOP + 55 - h * .6, tx + dx + q * 9, TOP + 55 - h); b.stroke(); E(tx + dx + q * 9, TOP + 53 - h, 6, 3.4, '#3f8a42', q); } paw(tx + 1, TOP + 22, 1.05, '#d98ab8'); }
+    else if (tx === LAB.tanks[1]) { E(tx, TOP + 38, 11, 9, '#f2c94c'); C(tx + 5, TOP + 27, 7, '#f2c94c'); b.fillStyle = '#e8823c'; b.beginPath(); b.moveTo(tx + 11, TOP + 25); b.lineTo(tx + 18, TOP + 28); b.lineTo(tx + 11, TOP + 30.5); b.fill(); C(tx + 7, TOP + 25.4, 1.4, '#2a2118'); E(tx - 3, TOP + 38, 6, 4, '#d9ab30', .2); }
+    else { E(tx, TOP + 41, 11, 9, '#8d98a6'); for (const m of [-1, 1]) { C(tx + m * 8, TOP + 28, 5.4, '#8d98a6'); C(tx + m * 8, TOP + 28, 3, '#e39ab0'); C(tx + m * 4, TOP + 38, 1.6, '#ff5a5a'); } C(tx, TOP + 43, 1.8, '#e39ab0'); b.strokeStyle = '#5b6572'; b.lineWidth = 1.4; b.beginPath(); b.moveTo(tx, TOP + 32); b.lineTo(tx, TOP + 22); b.stroke(); C(tx, TOP + 21, 2, '#ffd166'); }
+    b.fillStyle = 'rgba(170,235,80,.2)'; b.fillRect(tx - 20, TOP + 10, 40, 46);
     b.fillStyle = 'rgba(255,255,255,.3)'; b.fillRect(tx - 15, TOP + 12, 4, 42);
     b.strokeStyle = 'rgba(220,255,200,.5)'; b.lineWidth = 1.5; b.strokeRect(tx - 20, TOP + 10, 40, 46);
   }
+  const dg = b.createLinearGradient(0, TOP + 70, 0, TOP + 86); dg.addColorStop(0, 'rgba(0,0,0,.45)'); dg.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = dg; b.fillRect(0, TOP + 70, W, 16);
+  b.fillStyle = '#7a5a3a'; rr(142, TOP + 26, 52, 34, 2, b); b.fill(); b.fillStyle = '#1f3a30'; b.fillRect(145, TOP + 29, 46, 28); b.strokeStyle = 'rgba(240,250,240,.75)'; b.lineWidth = 1.2; b.beginPath(); b.moveTo(150, TOP + 47); b.lineTo(150, TOP + 38); b.lineTo(154, TOP + 41); b.lineTo(158, TOP + 41); b.lineTo(162, TOP + 38); b.lineTo(162, TOP + 47); b.quadraticCurveTo(156, TOP + 52, 150, TOP + 47); b.moveTo(166, TOP + 42); b.lineTo(172, TOP + 42); b.moveTo(169, TOP + 39); b.lineTo(169, TOP + 45); b.stroke(); b.strokeStyle = 'rgba(255,215,130,.85)'; b.beginPath(); b.moveTo(182, TOP + 35); b.lineTo(178, TOP + 43); b.lineTo(183, TOP + 43); b.lineTo(179, TOP + 51); b.stroke();
+  b.fillStyle = '#e6e2d2'; rr(257, TOP + 26, 52, 34, 2, b); b.fill(); for (let r = 0; r < 4; r++) for (let k = 0; k < 8; k++) { if (r === 0 && k > 0 && k < 7) continue; b.fillStyle = ['#7fae6a', '#b48ad0', '#6ab8ae', '#d99aa8', '#d8bd6a'][(r * 3 + k) % 5]; b.fillRect(260 + k * 5.8, TOP + 30 + r * 7, 4.8, 5.8); }
   // shelves of flasks on both walls
   const cols = ['rgba(180,255,57,.85)', 'rgba(199,125,255,.85)', 'rgba(92,225,198,.85)', 'rgba(255,143,177,.8)'];
   for (const side of [0, 1]) {
@@ -3805,6 +3797,12 @@ function roomLab(b, ch) {
   labFlask(b, 1, cx - 12, cy - 12, 13, cols[1], .5); labFlask(b, 0, cx + 12, cy - 12, 12, cols[0], .6);
   b.fillStyle = '#7a5a3a'; b.fillRect(cx - 22, cy + 12, 44, 4);
   for (let k = 0; k < 4; k++) labFlask(b, 2, cx - 15 + k * 10, cy + 12, 9, cols[(k + 2) % 4], .5);
+  // a yellow waste bin under the left shelves, a lab coat on a hook on the right
+  E(24, 592, 19, 6, 'rgba(0,0,0,.45)'); b.fillStyle = '#c79a2c'; b.beginPath(); b.moveTo(8, 556); b.lineTo(40, 556); b.lineTo(37, 591); b.lineTo(11, 591); b.closePath(); b.fill(); b.fillStyle = 'rgba(255,255,255,.22)'; b.fillRect(12, 560, 4, 28); b.fillStyle = '#e3b742'; rr(5, 551, 38, 7, 3, b); b.fill(); paw(25, 575, 1.5, '#3a2c0e');
+  b.fillStyle = '#8a969e'; b.fillRect(W - 24, 550, 4, 7); b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(W - 40, 562, 36, 42); b.fillStyle = '#dfe6e6'; b.beginPath(); b.moveTo(W - 28, 556); b.lineTo(W - 16, 556); b.lineTo(W - 4, 564); b.lineTo(W - 5, 602); b.lineTo(W - 39, 602); b.lineTo(W - 40, 564); b.closePath(); b.fill(); b.strokeStyle = 'rgba(80,100,105,.55)'; b.lineWidth = 1.2; b.beginPath(); b.moveTo(W - 28, 556); b.lineTo(W - 22, 570); b.lineTo(W - 16, 556); b.moveTo(W - 22, 570); b.lineTo(W - 22, 602); b.stroke(); b.strokeRect(W - 16, 584, 8, 9); b.strokeStyle = '#4d8ad0'; b.lineWidth = 1.6; b.beginPath(); b.moveTo(W - 13, 587); b.lineTo(W - 13, 580); b.stroke();
+  // on the floor: an open notebook with a sketch of a cat, a pencil, a microscope
+  b.save(); b.translate(130, BOT - 38); b.rotate(-.1); b.fillStyle = 'rgba(0,0,0,.4)'; rr(-33, -18, 70, 44, 3, b); b.fill(); b.fillStyle = '#5a3f7a'; rr(-37, -23, 72, 45, 3, b); b.fill(); b.fillStyle = '#efead9'; b.fillRect(-34, -21, 32, 40); b.fillRect(0, -21, 32, 40); b.fillStyle = 'rgba(0,0,0,.14)'; b.fillRect(-6, -21, 4, 40); b.fillRect(0, -21, 3, 40); b.strokeStyle = 'rgba(70,90,140,.4)'; b.lineWidth = 1; for (let k = 0; k < 6; k++) { b.beginPath(); b.moveTo(5, -15 + k * 6); b.lineTo(5 + [23, 18, 24, 14, 22, 10][k], -15 + k * 6); b.stroke(); } b.strokeStyle = '#4a4660'; b.lineWidth = 1.4; b.beginPath(); b.moveTo(-28, 2); b.lineTo(-28, -13); b.lineTo(-23, -8); b.lineTo(-16, -8); b.lineTo(-11, -13); b.lineTo(-11, 2); b.quadraticCurveTo(-19.5, 9, -28, 2); b.moveTo(-10, -4); b.lineTo(-6, -8); b.stroke(); C(-23, -2, 1.2, '#4a4660'); C(-16, -2, 1.2, '#4a4660'); b.fillStyle = '#8a86a0'; b.fillRect(-27, 12, 16, 1.6); b.save(); b.translate(38, 6); b.rotate(1.2); b.fillStyle = '#e0a63a'; b.fillRect(-15, -2, 25, 4); b.fillStyle = '#d98aa0'; b.fillRect(-19, -2, 4, 4); b.fillStyle = '#ecd3a8'; b.beginPath(); b.moveTo(10, -2); b.lineTo(16, 0); b.lineTo(10, 2); b.fill(); b.restore(); b.restore();
+  b.save(); b.translate(322, BOT - 24); E(3, 3, 25, 7, 'rgba(0,0,0,.4)'); b.fillStyle = '#39454c'; rr(-20, -6, 40, 8, 4, b); b.fill(); b.strokeStyle = '#d5dde0'; b.lineWidth = 6; b.beginPath(); b.moveTo(9, -7); b.quadraticCurveTo(24, -27, 6, -41); b.stroke(); b.fillStyle = '#39454c'; b.fillRect(-15, -17, 25, 4); b.fillStyle = 'rgba(190,140,235,.8)'; b.fillRect(-10, -19, 10, 2); b.save(); b.translate(-1, -36); b.rotate(.32); b.fillStyle = '#d5dde0'; rr(-5, -15, 10, 27, 3, b); b.fill(); b.fillStyle = '#39454c'; b.fillRect(-4, -22, 8, 8); b.fillRect(-3, 12, 6, 6); b.fillStyle = 'rgba(255,255,255,.55)'; b.fillRect(-3, -12, 2, 21); b.restore(); C(16, -22, 4, '#5f6d75'); b.restore();
   vignette(b, '4,10,2', .6);
   hudBars(b, ch, c => {
     c.fillStyle = 'rgba(180,255,57,.1)';
