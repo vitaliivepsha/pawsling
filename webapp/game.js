@@ -4628,14 +4628,19 @@ function roomSnowyard(b, ch) {
   // a snowy yard on a winter evening: a navy sky with stars and a moon, snowy firs, a cottage under a thick snow roof
   // with a smoking chimney, warm windows (a little tree in one), a wreath on the door and lights along the roof, a
   // fence with snow caps and a garland, a street lamp throwing a warm pool, and soft snow with blue shadows and tracks
-  const R = seeded(2512), hz = TOP + 236;
+  const R = seeded(2512), hz = TOP + 236, C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  const paw = (x, y, k, f, q = 0) => { b.save(); b.translate(x, y); b.rotate(q); b.scale(k, k); E(0, 1.6, 4.6, 3.8, f); for (const [dx, dy] of [[-5, -2.6], [-1.8, -5.3], [1.8, -5.3], [5, -2.6]]) C(dx, dy, 1.7, f); b.restore(); };
+  const ears = (x, y, w, h, f) => { b.fillStyle = f; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(x + m * w, y); b.lineTo(x + m * w * .92, y - h); b.lineTo(x + m * w * .22, y); b.closePath(); b.fill(); } };
   const g = b.createLinearGradient(0, TOP, 0, hz);
   g.addColorStop(0, '#0e1a34'); g.addColorStop(.7, '#2a3a66'); g.addColorStop(1, '#4a4f80');
   b.fillStyle = g; b.fillRect(0, TOP, W, hz - TOP);
   for (let k = 0; k < 55; k++) { b.fillStyle = `rgba(255,255,255,${.4 + R() * .55})`; circ2(b, R() * W, TOP + R() * 180, .5 + R() * 1.1); }
   const mg = b.createRadialGradient(60, TOP + 46, 2, 60, TOP + 46, 60); mg.addColorStop(0, 'rgba(230,240,255,.35)'); mg.addColorStop(1, 'rgba(230,240,255,0)');
   b.fillStyle = mg; b.fillRect(0, TOP, 140, 120);
-  b.fillStyle = '#eef4ff'; circ2(b, 60, TOP + 46, 16); b.fillStyle = '#0e1a34'; circ2(b, 67, TOP + 41, 14);
+  b.save(); b.beginPath(); b.rect(30, TOP + 16, 60, 60); b.arc(67, TOP + 41, 14, 0, TAU); b.clip('evenodd'); b.fillStyle = '#eef4ff'; circ2(b, 60, TOP + 46, 16); b.restore();
+  b.save(); b.translate(57, TOP + 58); b.fillStyle = '#c99ad8'; b.beginPath(); b.ellipse(0, 0, 10, 5.4, .25, 0, TAU); b.fill(); C(-8, -4, 4.6, '#c99ad8'); ears(-8, -6.5, 4.5, 4.6, '#c99ad8'); b.strokeStyle = '#c99ad8'; b.lineWidth = 2.6; b.lineCap = 'round'; b.beginPath(); b.moveTo(8, 3); b.quadraticCurveTo(15, 8, 11, 15); b.stroke(); b.strokeStyle = '#3a2350'; b.lineWidth = .9; for (const u of [-10, -6.4]) { b.beginPath(); b.arc(u, -4.4, 1.2, .2, Math.PI - .2); b.stroke(); } b.restore();
+  // far snowy hills with lit windows of the village
+  for (const [c, y0, am, ph] of [['#3a4a7c', hz - 52, 13, .4], ['#4f6092', hz - 34, 10, 2.2]]) { b.fillStyle = c; b.beginPath(); b.moveTo(0, hz); for (let x = 0; x <= W; x += 10) b.lineTo(x, y0 - Math.sin(x * .021 + ph) * am); b.lineTo(W, hz); b.closePath(); b.fill(); } for (const [x, y] of [[143, 47], [190, 50], [207, 44], [232, 52], [436, 46]]) { b.fillStyle = '#24305a'; b.fillRect(x - 6, hz - y, 12, 9); b.fillStyle = '#dfe8f8'; b.beginPath(); b.moveTo(x - 8, hz - y); b.lineTo(x, hz - y - 7); b.lineTo(x + 8, hz - y); b.fill(); b.fillStyle = '#ffd27a'; b.fillRect(x - 2, hz - y + 2.5, 4, 4); }
   // snowy firs in the distance
   for (const [fx, fs] of [[24, 1.1], [70, .8], [118, .95], [165, .7]]) {
     const by = hz - 2;
@@ -4645,8 +4650,8 @@ function roomSnowyard(b, ch) {
   }
   // the cottage
   b.fillStyle = '#3a2a2a'; b.fillRect(388, TOP + 64, 18, 40);
-  b.fillStyle = '#f4f8ff'; b.fillRect(385, TOP + 60, 24, 7);
-  const hg = b.createLinearGradient(250, 0, 420, 0); hg.addColorStop(0, '#5a3a2a'); hg.addColorStop(1, '#3a2418');
+  b.fillStyle = '#f4f8ff'; b.fillRect(385, TOP + 60, 24, 7); ears(397, TOP + 61, 12, 9, '#f4f8ff');
+  const hg = b.createLinearGradient(250, 0, 420, 0); hg.addColorStop(0, '#7f5238'); hg.addColorStop(1, '#583622');
   b.fillStyle = hg; b.fillRect(252, TOP + 120, 166, 120);
   b.strokeStyle = 'rgba(0,0,0,.25)'; b.lineWidth = 1; for (let y = TOP + 132; y < TOP + 240; y += 12) { b.beginPath(); b.moveTo(252, y); b.lineTo(418, y); b.stroke(); }
   b.fillStyle = '#2a1a14'; b.beginPath(); b.moveTo(240, TOP + 124); b.lineTo(335, TOP + 66); b.lineTo(430, TOP + 124); b.closePath(); b.fill();
@@ -4662,6 +4667,9 @@ function roomSnowyard(b, ch) {
   }
   b.fillStyle = '#2a1a14'; b.fillRect(398, TOP + 176, 16, 64);
   b.strokeStyle = '#2f8a4a'; b.lineWidth = 3; b.beginPath(); b.arc(406, TOP + 192, 6, 0, TAU); b.stroke(); b.fillStyle = '#e5484d'; circ2(b, 406, TOP + 198, 2.2);
+  // a cat at the second window, a paw over the door, a mat, a string of icicles
+  { const [x, y] = SNOWY.win[1]; b.fillStyle = '#4a2a1a'; b.beginPath(); b.ellipse(x + 9, y + 33, 7, 10, 0, Math.PI, 0); b.fill(); C(x + 9, y + 20, 5.4, '#4a2a1a'); ears(x + 9, y + 17, 5.2, 5.6, '#4a2a1a'); C(x + 7, y + 20, 1, '#ffe08a'); C(x + 11, y + 20, 1, '#ffe08a'); } C(335, TOP + 109, 9, '#3a2418'); C(335, TOP + 109, 7, '#ffcf7a'); paw(335, TOP + 110, .85, '#6a3c1a'); b.fillStyle = '#c9493f'; b.fillRect(396, hz - 1, 21, 4); C(410.5, TOP + 211, 1.4, '#ffd166');
+  b.fillStyle = 'rgba(215,235,255,.9)'; for (let x = 256, k = 0; x < 416; x += 9, k++) if (Math.abs(x - 335) > 46) { const y = TOP + 136 - Math.max(0, 1 - Math.abs(x - 335) / 78) * 22; b.beginPath(); b.moveTo(x - 1.8, y); b.lineTo(x + 1.8, y); b.lineTo(x, y + 6 + (k * 5) % 7); b.fill(); }
   // lights along the roof
   SNOWY.bulbs.length = 0;
   for (let k = 0; k <= 12; k++) { const f = k / 12, x = 236 + f * 198, y = TOP + 130 + 4 * Math.sin(f * Math.PI * 6) - (1 - Math.pow(f * 2 - 1, 2)) * 2; SNOWY.bulbs.push([x, y + 4]); }
@@ -4670,11 +4678,14 @@ function roomSnowyard(b, ch) {
   b.beginPath(); SNOWY.bulbs.slice(13).forEach(([x, y], k) => k ? b.lineTo(x, y - 2) : b.moveTo(x, y - 2)); b.stroke();
   SNOWY.bulbs.forEach(([x, y], k) => { b.fillStyle = ['#e5484d', '#ffd166', '#4cc9f0', '#2fbf71'][k % 4]; circ2(b, x, y, 2.6); });
   // the fence with snow caps
-  b.fillStyle = '#6a5240';
+  b.fillStyle = '#8f6c50';
   for (let x = 6; x < 240; x += 22) b.fillRect(x, TOP + 170, 10, 70);
   b.fillRect(0, TOP + 196, 240, 7); b.fillRect(0, TOP + 222, 240, 7);
   b.fillStyle = '#f4f8ff'; for (let x = 6; x < 240; x += 22) { b.beginPath(); b.ellipse(x + 5, TOP + 169, 8, 4, 0, 0, TAU); b.fill(); }
   b.fillRect(0, TOP + 194, 240, 3);
+  // on the fence: a ginger cat in a hat and two bullfinches
+  b.save(); b.translate(116, TOP + 167); b.fillStyle = '#e9a254'; b.beginPath(); b.ellipse(0, 0, 10, 16, 0, Math.PI, 0); b.fill(); b.strokeStyle = '#e9a254'; b.lineWidth = 4; b.lineCap = 'round'; b.beginPath(); b.moveTo(8, -1); b.quadraticCurveTo(17, 7, 12, 17); b.stroke(); C(0, -19, 8, '#e9a254'); ears(0, -22, 8, 8, '#e9a254'); b.fillStyle = '#c9493f'; b.beginPath(); b.arc(0, -22, 6.4, Math.PI, 0); b.fill(); C(0, -29, 2.6, '#fff'); b.fillStyle = '#fff'; rr(-7, -23, 14, 3, 1.5, b); b.fill(); C(-3, -18, 1.1, '#2a1a14'); C(3, -18, 1.1, '#2a1a14'); E(0, -15.4, 1.4, 1, '#a8483a'); b.fillStyle = '#3a7bd5'; rr(-8, -12, 16, 4, 2, b); b.fill(); b.restore();
+  for (const [x, m] of [[55, 1], [187, -1]]) { b.save(); b.translate(x, TOP + 161); b.scale(m, 1); E(0, 0, 6.4, 5.4, '#7f8fa8'); E(2, 1.2, 4.6, 4, '#e8604c'); C(4, -5, 3.2, '#232b3a'); C(5, -5.4, .8, '#fff'); b.fillStyle = '#232b3a'; b.beginPath(); b.moveTo(-5, -1); b.lineTo(-12, 3); b.lineTo(-5, 3); b.fill(); b.restore(); }
   // the street lamp
   const [lx, ly] = SNOWY.lamp;
   b.fillStyle = '#1c2230'; b.fillRect(lx - 2, ly + 8, 4, hz + 12 - ly); b.fillRect(lx - 7, hz + 8, 14, 6);
@@ -4682,15 +4693,27 @@ function roomSnowyard(b, ch) {
   b.fillStyle = '#ffe7a8'; b.fillRect(lx - 5, ly + 2, 10, 7);
   b.fillStyle = '#f4f8ff'; b.beginPath(); b.ellipse(lx, ly - 1, 11, 3.5, 0, 0, TAU); b.fill();
   // the snow
-  const sg = b.createLinearGradient(0, hz, 0, BOT); sg.addColorStop(0, '#e8f0fa'); sg.addColorStop(1, '#c6d6ea');
+  const sg = b.createLinearGradient(0, hz, 0, BOT); sg.addColorStop(0, '#d5e3f4'); sg.addColorStop(.5, '#c0d3ea'); sg.addColorStop(1, '#a6bedb');
   b.fillStyle = sg; b.fillRect(0, hz, W, BOT - hz);
   b.fillStyle = 'rgba(255,255,255,.9)'; b.beginPath(); b.moveTo(0, hz + 6); for (let x = 0; x <= W; x += 30) b.quadraticCurveTo(x + 15, hz - 6 + (x / 30 % 2) * 6, x + 30, hz + 4); b.lineTo(W, hz + 14); b.lineTo(0, hz + 14); b.fill();
   const pg = b.createRadialGradient(lx, hz + 30, 5, lx, hz + 40, 120); pg.addColorStop(0, 'rgba(255,220,150,.35)'); pg.addColorStop(1, 'rgba(255,220,150,0)');
   b.fillStyle = pg; b.beginPath(); b.ellipse(lx, hz + 40, 130, 50, 0, 0, TAU); b.fill();
-  for (let k = 0; k < 10; k++) { b.fillStyle = 'rgba(120,150,200,.14)'; b.beginPath(); b.ellipse(R() * W, hz + 60 + R() * (BOT - hz - 80), 50 + R() * 60, 8 + R() * 8, 0, 0, TAU); b.fill(); }
-  b.fillStyle = 'rgba(110,140,190,.28)';
-  for (let k = 0; k < 16; k++) { const x = 60 + k * 22 + Math.sin(k) * 6, y = BOT - 60 - k * 24 + (k % 2) * 9; b.beginPath(); b.ellipse(x, y, 4.5, 7, .3, 0, TAU); b.fill(); }
-  b.fillStyle = 'rgba(255,255,255,.7)'; for (let k = 0; k < 60; k++) circ2(b, R() * W, hz + 20 + R() * (BOT - hz - 20), .6 + R() * .8);
+  // light from the cottage's windows on the snow; long soft ripples blown by the wind (never round, so they don't look like drifts)
+  for (const [x] of SNOWY.win) { const wl = b.createLinearGradient(0, hz + 8, 0, hz + 92); wl.addColorStop(0, 'rgba(255,205,120,.34)'); wl.addColorStop(1, 'rgba(255,205,120,0)'); b.fillStyle = wl; b.beginPath(); b.moveTo(x, hz + 8); b.lineTo(x + 34, hz + 8); b.lineTo(x + 30, hz + 92); b.lineTo(x - 26, hz + 92); b.closePath(); b.fill(); }
+  b.lineCap = 'round'; for (let k = 0; k < 30; k++) { const x = R() * W - 30, y = hz + 34 + R() * (BOT - hz - 44), l = 40 + R() * 70; for (const [d, c] of [[0, 'rgba(95,130,180,.17)'], [2, 'rgba(255,255,255,.42)']]) { b.strokeStyle = c; b.lineWidth = 1.8; b.beginPath(); b.moveTo(x, y + d); b.bezierCurveTo(x + l * .3, y - 5 + d, x + l * .6, y + 5 + d, x + l, y - 1 + d); b.stroke(); } }
+  for (let k = 0; k < 260; k++) { b.fillStyle = k % 4 ? 'rgba(255,255,255,.7)' : 'rgba(110,145,195,.3)'; const z = .8 + R() * 1.3; b.fillRect(R() * W, hz + 18 + R() * (BOT - hz - 20), z, z); }
+  // a snow angel left by a cat, paw prints in a ring round it and leading home; muted so the play stands out
+  b.save(); b.translate(225, 440); b.lineJoin = 'round'; const body = () => { b.beginPath(); b.moveTo(-31, -34); b.lineTo(-30, -78); b.lineTo(-13, -62); b.quadraticCurveTo(0, -66, 13, -62); b.lineTo(30, -78); b.lineTo(31, -34); b.quadraticCurveTo(28, -18, 18, -11); b.quadraticCurveTo(54, -32, 82, -20); b.quadraticCurveTo(92, 8, 72, 32); b.quadraticCurveTo(50, 24, 30, 26); b.quadraticCurveTo(37, 48, 47, 68); b.quadraticCurveTo(36, 81, 23, 74); b.quadraticCurveTo(10, 58, 0, 54); b.quadraticCurveTo(-10, 58, -23, 74); b.quadraticCurveTo(-36, 81, -47, 68); b.quadraticCurveTo(-37, 48, -30, 26); b.quadraticCurveTo(-50, 24, -72, 32); b.quadraticCurveTo(-92, 8, -82, -20); b.quadraticCurveTo(-54, -32, -18, -11); b.quadraticCurveTo(-28, -18, -31, -34); b.closePath(); };
+  b.save(); b.translate(2, 3); b.strokeStyle = 'rgba(255,255,255,.8)'; b.lineWidth = 5; body(); b.stroke(); b.restore(); b.fillStyle = 'rgba(88,128,182,.36)'; body(); b.fill(); b.save(); body(); b.clip(); b.strokeStyle = 'rgba(60,98,155,.3)'; b.lineWidth = 6; b.translate(-1, -2); body(); b.stroke(); b.strokeStyle = 'rgba(235,244,255,.22)'; b.lineWidth = 2; for (const m of [-1, 1]) for (let k = 0; k < 4; k++) { b.beginPath(); b.arc(m * 14, 4, 34 + k * 13, m > 0 ? -.42 : Math.PI - .5, m > 0 ? .5 : Math.PI + .42); b.stroke(); } b.restore();
+  const ink = 'rgba(48,80,135,.5)'; for (const m of [-1, 1]) { b.strokeStyle = ink; b.lineWidth = 2.3; b.beginPath(); b.arc(m * 12, -42, 4.4, Math.PI + .25, -.25); b.stroke(); for (const d of [-1, 1]) { b.beginPath(); b.moveTo(m * 18, -31 + d * 2); b.lineTo(m * 29, -33 + d * 5); b.stroke(); } b.beginPath(); b.arc(m * 3.4, -30, 3.4, .3, Math.PI - .3); b.stroke(); paw(m * 35, 71, 1.4, ink, -m * .3 + Math.PI); } E(0, -33, 3.2, 2.2, ink); b.beginPath(); b.moveTo(0, 54); b.bezierCurveTo(4, 78, 24, 84, 14, 100); b.lineWidth = 8; b.strokeStyle = 'rgba(88,128,182,.36)'; b.stroke();
+  for (let k = 0; k < 18; k++) { const q = k * TAU / 18; if (k === 9) continue; paw(Math.sin(q) * 118, 4 - Math.cos(q) * 118, 1.1, 'rgba(80,118,172,.4)', q + Math.PI / 2); } b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 20px ${FD}`; b.fillStyle = 'rgba(70,108,165,.5)'; b.fillText('25', -20, 100); b.restore();
+  for (let k = 0; k < 7; k++) paw(322 + k * 12.5 + (k % 2) * 7, 356 - k * 8.6, 1 - k * .05, 'rgba(80,118,172,.45)', .95);
+  // bottom corners: a little fir with toys, a sled with presents
+  b.save(); b.translate(34, BOT - 12); E(3, 0, 30, 6, 'rgba(70,105,155,.4)'); b.fillStyle = '#6a4a30'; b.fillRect(-4, -12, 8, 12); for (let q = 2; q >= 0; q--) { const y = -8 - q * 21, w = 29 - q * 6.5; b.fillStyle = q % 2 ? '#2f7a4c' : '#286b42'; b.beginPath(); b.moveTo(0, y - 33); b.quadraticCurveTo(w * .4, y - 12, w, y); b.quadraticCurveTo(0, y + 7, -w, y); b.quadraticCurveTo(-w * .4, y - 12, 0, y - 33); b.fill(); b.fillStyle = 'rgba(245,250,255,.9)'; b.beginPath(); b.moveTo(-w, y); b.quadraticCurveTo(-w * .55, y - 10, -w * .3, y - 5); b.quadraticCurveTo(-w * .4, y + 1, -w, y); b.fill(); } for (const [x, y, c] of [[-13, -12, '#e5484d'], [9, -10, '#ffd166'], [-4, -29, '#4cc9f0'], [12, -31, '#e5484d'], [-8, -48, '#ffd166'], [5, -52, '#c98ae0']]) { C(x, y, 3.4, c); C(x - 1, y - 1, 1, 'rgba(255,255,255,.8)'); } ears(0, -84, 7, 6, '#ffd166'); C(0, -82, 6, '#ffd166'); C(-2, -82.4, .9, '#6a4410'); C(2, -82.4, .9, '#6a4410'); b.restore();
+  b.save(); b.translate(W - 46, BOT - 22); E(2, 15, 38, 5, 'rgba(70,105,155,.4)'); b.strokeStyle = '#8a4a2c'; b.lineWidth = 3.4; b.beginPath(); b.moveTo(32, 12); b.lineTo(-24, 12); b.quadraticCurveTo(-37, 12, -36, -1); b.moveTo(-18, 12); b.lineTo(-18, 2); b.moveTo(20, 12); b.lineTo(20, 2); b.stroke(); b.fillStyle = '#b8653a'; rr(-29, -3, 62, 6, 2, b); b.fill(); for (const [x, w, h, c, r] of [[-22, 23, 21, '#3a7bd5', '#ffe6a8'], [4, 25, 27, '#c9493f', '#f4f8ff']]) { b.fillStyle = c; rr(x, -3 - h, w, h, 2, b); b.fill(); b.fillStyle = r; b.fillRect(x + w / 2 - 2, -3 - h, 4, h); b.fillRect(x, -3 - h * .6, w, 3.4); for (const m of [-1, 1]) E(x + w / 2 + m * 5, -5 - h, 5, 2.8, r, m * -.4); } paw(-17, -8, .6, '#d5e6ff'); b.restore();
+  // on the snow: a shovel stuck by a lantern, a mug of cocoa with a scarf round it
+  b.save(); b.translate(134, BOT - 30); E(4, 14, 24, 5, 'rgba(70,105,155,.38)'); b.save(); b.translate(13, 4); b.rotate(.2); b.strokeStyle = '#a8713f'; b.lineWidth = 3.6; b.beginPath(); b.moveTo(0, -4); b.lineTo(0, -40); b.moveTo(-5, -41); b.lineTo(5, -41); b.stroke(); b.fillStyle = '#c9493f'; rr(-9, -7, 18, 17, 3, b); b.fill(); b.restore(); E(16, 14, 13, 4.4, '#e6effa'); const lg = b.createRadialGradient(-10, -4, 3, -10, -4, 34); lg.addColorStop(0, 'rgba(255,214,120,.5)'); lg.addColorStop(1, 'rgba(255,214,120,0)'); b.fillStyle = lg; b.fillRect(-44, -38, 68, 68); b.strokeStyle = '#33405c'; b.lineWidth = 2; b.beginPath(); b.arc(-10, -20, 6, Math.PI, 0); b.stroke(); ears(-10, -16, 11, 7, '#33405c'); b.fillStyle = '#33405c'; rr(-21, -17, 22, 5, 2, b); b.fill(); rr(-22, 9, 24, 5, 2, b); b.fill(); b.fillStyle = '#ffe3a0'; b.fillRect(-19, -12, 18, 21); E(-10, 1, 3.4, 6, '#ff9f43'); E(-10, 3, 1.8, 3.4, '#fff3c4'); b.strokeStyle = '#33405c'; b.lineWidth = 2; for (const x of [-19, -1]) { b.beginPath(); b.moveTo(x, -12); b.lineTo(x, 9); b.stroke(); } b.restore();
+  b.save(); b.translate(292, BOT - 30); E(3, 14, 20, 4.4, 'rgba(70,105,155,.38)'); b.fillStyle = '#eef3fa'; rr(-13, -14, 25, 28, 5, b); b.fill(); b.strokeStyle = '#eef3fa'; b.lineWidth = 4; b.beginPath(); b.arc(14, -1, 6, -1.4, 1.4); b.stroke(); b.fillStyle = 'rgba(90,125,175,.2)'; rr(4, -12, 8, 25, 4, b); b.fill(); E(-.5, -13, 11, 3.2, '#6a3f28'); C(-4, -14, 2.6, '#fff'); C(2, -13.4, 2.3, '#ffe0ea'); b.fillStyle = '#c9493f'; rr(-15, -5, 29, 7, 3, b); b.fill(); rr(-12, 0, 7, 12, 2, b); b.fill(); b.fillStyle = '#fff'; b.fillRect(-12, 7, 7, 2); paw(3, 8, .8, '#c9493f'); b.strokeStyle = 'rgba(255,255,255,.85)'; b.lineWidth = 1.8; for (const x of [-5, 3]) { b.beginPath(); b.moveTo(x, -19); b.quadraticCurveTo(x + 5, -25, x, -31); b.stroke(); } b.restore();
   windowLight(b, ch, .03);
   vignette(b, '8,12,24', .4);
   hudBars(b, ch, c => { for (let x = 6; x < W; x += 18) { c.fillStyle = ['#e5484d', '#ffd166', '#4cc9f0', '#2fbf71'][(x / 18 | 0) % 4]; c.beginPath(); c.arc(x + 4, 5, 2.6, 0, TAU); c.fill(); } });
