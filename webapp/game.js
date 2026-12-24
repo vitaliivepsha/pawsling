@@ -2936,48 +2936,74 @@ function roomBath(b, ch) {
 }
 
 function roomBalcony(b, ch) {
-  const R = seeded(41), PW = 36;
-  for (let x = 0, i = 0; x < W; x += PW, i++) {
-    b.fillStyle = i % 2 ? '#3a2a1c' : '#33251a'; b.fillRect(x, TOP, PW, BOT - TOP);
-    b.fillStyle = 'rgba(0,0,0,.45)'; b.fillRect(x, TOP, 2, BOT - TOP);
-    for (let y = TOP + (i * 97) % 140; y < BOT; y += 160 + R() * 80) b.fillRect(x, y, PW, 1.5);
-    b.strokeStyle = 'rgba(255,220,180,.04)'; b.lineWidth = 1;
-    for (let g = 0; g < 3; g++) {
-      b.beginPath(); b.moveTo(x + 8 + g * 9, TOP);
-      for (let gy = TOP; gy <= BOT; gy += 30) b.lineTo(x + 8 + g * 9 + Math.sin(gy * .05 + i + g) * 2, gy);
-      b.stroke();
-    }
+  const R = seeded(41), PW = 30, C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  // the deck: boards of different shades with grain, knots and screws
+  for (let x = 0, i = 0; x < W; x += PW, i++) for (let y = TOP - ((i * 97) % 150); y < BOT;) {
+    const h = 130 + R() * 90; b.fillStyle = ['#443120', '#3a2a1c', '#4b3724', '#36271a'][R() * 4 | 0]; b.fillRect(x, y, PW, h);
+    const g = b.createLinearGradient(x, 0, x + PW, 0); g.addColorStop(0, 'rgba(255,225,180,.1)'); g.addColorStop(.25, 'rgba(255,225,180,0)'); g.addColorStop(1, 'rgba(0,0,0,.2)'); b.fillStyle = g; b.fillRect(x, y, PW, h);
+    b.save(); b.beginPath(); b.rect(x, y, PW, h); b.clip(); b.strokeStyle = 'rgba(255,215,165,.075)'; b.lineWidth = 1;
+    for (let q = 0; q < 4; q++) { b.beginPath(); for (let gy = 0; gy <= h; gy += 14) b.lineTo(x + 5 + q * 7 + Math.sin((y + gy) * .05 + i * 2 + q) * 1.8, y + gy); b.stroke(); }
+    if (R() < .35) { const ky = y + 25 + R() * (h - 50); E(x + PW / 2, ky, 3.4, 6, 'rgba(0,0,0,.25)'); b.strokeStyle = 'rgba(255,215,165,.1)'; b.beginPath(); b.ellipse(x + PW / 2, ky, 6, 10, 0, 0, TAU); b.stroke(); }
+    b.restore();
+    b.fillStyle = 'rgba(0,0,0,.5)'; b.fillRect(x, y, PW, 1.6); for (const q of [7, PW - 7]) { C(x + q, y + 6, 1.2, 'rgba(0,0,0,.55)'); C(x + q, y + h - 5, 1.2, 'rgba(0,0,0,.55)'); }
+    y += h;
   }
-  // night sky and the city behind the railing
+  b.fillStyle = 'rgba(0,0,0,.5)'; for (let x = 0; x < W; x += PW) b.fillRect(x, TOP, 2, BOT - TOP);
+  // the night city behind the railing: a moon, far and near houses with lit windows
   const sy = TOP, sh = 60;
-  const sg = b.createLinearGradient(0, sy, 0, sy + sh); sg.addColorStop(0, '#0b1430'); sg.addColorStop(1, '#23305a');
-  b.fillStyle = sg; b.fillRect(0, sy, W, sh);
-  for (let i = 0; i < 30; i++) { b.fillStyle = `rgba(230,240,255,${.3 + R() * .6})`; b.fillRect(R() * W, sy + R() * 26, 1.3, 1.3); }
-  for (let x = 0; x < W; x += 22 + R() * 18) {
-    const bh = 14 + R() * 26, bw = 18 + R() * 16;
-    b.fillStyle = '#121a33'; b.fillRect(x, sy + sh - bh, bw, bh);
-    for (let wy = sy + sh - bh + 4; wy < sy + sh - 3; wy += 6) for (let wx = x + 3; wx < x + bw - 3; wx += 5) {
-      if (R() < .35) { b.fillStyle = 'rgba(255,214,120,.7)'; b.fillRect(wx, wy, 2, 3); }
-    }
+  const sg = b.createLinearGradient(0, sy, 0, sy + sh); sg.addColorStop(0, '#0d1638'); sg.addColorStop(.6, '#2b3568'); sg.addColorStop(1, '#5a4a78'); b.fillStyle = sg; b.fillRect(0, sy, W, sh);
+  for (let i = 0; i < 46; i++) { b.fillStyle = `rgba(230,240,255,${.3 + R() * .6})`; b.fillRect(R() * W, sy + 3 + R() * 26, 1.4, 1.4); }
+  const mg = b.createRadialGradient(330, sy + 19, 4, 330, sy + 19, 44); mg.addColorStop(0, 'rgba(255,240,200,.45)'); mg.addColorStop(1, 'rgba(255,240,200,0)'); b.fillStyle = mg; b.fillRect(280, sy, 100, sh); C(330, sy + 19, 11, '#fff0c8'); C(326, sy + 16, 2.2, 'rgba(200,175,120,.45)'); C(333, sy + 22, 2.8, 'rgba(200,175,120,.4)');
+  for (let x = -6; x < W;) { const w = 16 + R() * 22, h = 18 + R() * 20; b.fillStyle = '#2c3160'; b.fillRect(x, sy + sh - h, w, h); if (R() < .3) b.fillRect(x + w / 2 - 1, sy + sh - h - 7, 2, 7); x += w + R() * 5; }
+  for (let x = -4; x < W;) {
+    const bh = 12 + R() * 25, bw = 20 + R() * 18, y0 = sy + sh - bh; b.fillStyle = '#141b38'; b.fillRect(x, y0, bw, bh);
+    const rf = R(); if (rf < .3) { b.beginPath(); b.moveTo(x - 2, y0); b.lineTo(x + bw / 2, y0 - 9); b.lineTo(x + bw + 2, y0); b.fill(); } else if (rf < .5) { b.fillRect(x + 4, y0 - 6, 4, 6); }
+    for (let wy = y0 + 4; wy < sy + sh - 4; wy += 6) for (let wx = x + 3; wx < x + bw - 3; wx += 5) if (R() < .42) { b.fillStyle = ['rgba(255,214,120,.85)', 'rgba(255,180,100,.75)', 'rgba(160,215,255,.7)'][R() * 3 | 0]; b.fillRect(wx, wy, 2.4, 3.2); }
+    x += bw + 1 + R() * 6;
   }
-  b.fillStyle = '#6b4a30'; b.fillRect(0, sy + sh, W, 7);
-  b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(0, sy + sh + 7, W, 6);
-  b.fillStyle = '#5a3d27'; for (let x = 6; x < W; x += 18) b.fillRect(x, sy, 4, sh);
-  b.fillStyle = '#7a5638'; b.fillRect(0, sy, W, 4);
-  // striped outdoor rug
-  b.fillStyle = 'rgba(0,0,0,.4)'; rr(100, 256, 260, 262, 8, b); b.fill();
-  for (let i = 0; i < 13; i++) { b.fillStyle = i % 2 ? '#2f5a3a' : '#3f7a4a'; b.fillRect(95, 250 + i * 20, 260, 20); }
-  b.strokeStyle = 'rgba(232,255,208,.3)'; b.lineWidth = 1.5; b.strokeRect(101, 256, 248, 248);
-  b.strokeStyle = 'rgba(232,255,208,.4)';
-  for (let x = 100; x < 352; x += 5) { b.beginPath(); b.moveTo(x, 250); b.lineTo(x, 243); b.moveTo(x, 510); b.lineTo(x, 517); b.stroke(); }
-  windowLight(b, ch, .04);
+  // the railing, and the wire of the string lights: the bulbs of the live layer hang on it
+  const dg = b.createLinearGradient(0, sy + sh + 7, 0, sy + sh + 24); dg.addColorStop(0, 'rgba(0,0,0,.5)'); dg.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = dg; b.fillRect(0, sy + sh + 7, W, 17);
+  for (let x = 6; x < W; x += 18) { b.fillStyle = '#5a3d27'; b.fillRect(x, sy, 4.5, sh); b.fillStyle = 'rgba(255,215,165,.22)'; b.fillRect(x, sy, 1.2, sh); C(x + 2.2, sy + 30, 3, '#6b4a30'); }
+  b.fillStyle = '#86603f'; b.fillRect(0, sy, W, 5); b.fillStyle = '#74512f'; b.fillRect(0, sy + sh, W, 8); b.fillStyle = 'rgba(255,220,170,.25)'; b.fillRect(0, sy + sh, W, 1.4);
+  // flower boxes hung on the railing
+  for (const [x, c1, c2] of [[62, '#e8607a', '#ffb3c4'], [176, '#f0b440', '#ffe29a'], [404, '#b78cf0', '#e2ccff']]) {
+    b.fillStyle = 'rgba(0,0,0,.35)'; rr(x - 34, sy + 47, 72, 19, 4, b); b.fill(); b.fillStyle = '#a85a3c'; rr(x - 36, sy + 42, 72, 19, 4, b); b.fill(); b.fillStyle = 'rgba(255,225,195,.3)'; b.fillRect(x - 33, sy + 45, 66, 2);
+    for (let k = 0; k < 17; k++) E(x - 33 + k * 4.1, sy + 41 + (k % 3) * 3 - 3, 5.5, 2.8, k % 2 ? '#3f8a4c' : '#5aa860', k * 1.1);
+    for (let k = 0; k < 7; k++) { const fx = x - 29 + k * 9.6, fy = sy + 35 + (k % 2) * 6; for (let q = 0; q < 5; q++) C(fx + Math.cos(q / 5 * TAU) * 2.9, fy + Math.sin(q / 5 * TAU) * 2.9, 2.3, k % 3 ? c1 : c2); C(fx, fy, 1.6, '#fff3c4'); }
+  }
+  b.strokeStyle = '#1c1712'; b.lineWidth = 1.6; b.beginPath(); for (let k = 0; k < 15; k++) { const x = 16 + k * 31, y = TOP + 61 + Math.sin(k * 1.3) * 4; if (!k) b.moveTo(0, y - 5); b.quadraticCurveTo(x - 15, y + 4, x, y); } b.stroke();
+  // a woven outdoor rug: a border of paws and leaves, big jungle leaves on the field; muted so the play stands out
+  const X = 78, Y = 232, RW = 294, RH = 306;
+  b.fillStyle = 'rgba(0,0,0,.42)'; rr(X + 5, Y + 8, RW, RH, 7, b); b.fill();
+  b.strokeStyle = '#a9b98a'; b.lineWidth = 2; for (let x = X + 6; x < X + RW - 3; x += 7) { const w = Math.sin(x * 1.3) * 2; b.beginPath(); b.moveTo(x, Y); b.lineTo(x + w, Y - 10); b.moveTo(x, Y + RH); b.lineTo(x - w, Y + RH + 10); b.stroke(); C(x + w * .4, Y - 3.5, 1.5, '#c6d2a6'); C(x - w * .4, Y + RH + 3.5, 1.5, '#c6d2a6'); }
+  b.fillStyle = '#2f6040'; rr(X, Y, RW, RH, 6, b); b.fill(); b.fillStyle = '#8fa86e'; b.fillRect(X + 7, Y + 7, RW - 14, RH - 14); b.fillStyle = '#2b573b'; b.fillRect(X + 10, Y + 10, RW - 20, RH - 20); b.fillStyle = '#8fa86e'; b.fillRect(X + 34, Y + 34, RW - 68, RH - 68); b.fillStyle = '#245036'; b.fillRect(X + 36.5, Y + 36.5, RW - 73, RH - 73);
+  const mk = (x, y, k) => { const c = 'rgba(205,222,160,.55)'; if (k % 2) { E(x, y + 1.6, 4.2, 3.5, c); for (const [dx, dy] of [[-4.6, -2.3], [-1.6, -4.8], [1.6, -4.8], [4.6, -2.3]]) C(x + dx, y + dy, 1.5, c); } else { E(x - 3.5, y, 5.5, 2.6, 'rgba(130,185,110,.75)', .7); E(x + 3.5, y, 5.5, 2.6, 'rgba(130,185,110,.75)', -.7); } };
+  for (let k = 0; k <= 12; k++) { const x = X + 22 + k * (RW - 44) / 12; mk(x, Y + 22, k); mk(x, Y + RH - 22, k); } for (let k = 1; k < 12; k++) { const y = Y + 22 + k * (RH - 44) / 12; mk(X + 22, y, k); mk(X + RW - 22, y, k); }
+  // a split leaf: a heart shape with slits cut to the midrib
+  const leaf = (x, y, r, q, f, v) => {
+    b.save(); b.translate(x, y); b.rotate(q); b.fillStyle = f; b.beginPath(); b.moveTo(0, r * .55); b.bezierCurveTo(-r * 1.15, r * .95, -r * 1.05, -r * .55, 0, -r * 1.15); b.bezierCurveTo(r * 1.05, -r * .55, r * 1.15, r * .95, 0, r * .55); b.fill();
+    b.strokeStyle = '#245036'; b.lineCap = 'round'; b.lineWidth = r * .085; for (const m of [-1, 1]) for (let k = 0; k < 4; k++) { const y0 = r * (.32 - k * .3); b.beginPath(); b.moveTo(m * r * .3, y0 - r * .06); b.lineTo(m * r * 1.02, y0 - r * .2 + k * r * .015); b.stroke(); }
+    b.strokeStyle = v; b.lineWidth = 1.8; b.beginPath(); b.moveTo(0, r * .85); b.lineTo(0, -r * 1.02); b.stroke(); b.lineWidth = 1; for (const m of [-1, 1]) for (let k = 0; k < 4; k++) { const y0 = r * (.45 - k * .3); b.beginPath(); b.moveTo(0, y0); b.lineTo(m * r * .55, y0 - r * .16); b.stroke(); } b.restore();
+  };
+  b.save(); b.beginPath(); b.rect(X + 36.5, Y + 36.5, RW - 73, RH - 73); b.clip(); const mx = X + RW / 2, my = Y + RH / 2;
+  for (const [dx, dy, r, q, k] of [[-86, -92, 44, 2.4, 0], [88, -88, 46, -2.4, 1], [-88, 92, 46, .75, 1], [86, 94, 44, -.75, 0], [0, -98, 32, 3.14, 1], [0, 100, 32, 0, 0], [-96, 2, 32, 1.57, 0], [96, 2, 32, -1.57, 1]]) leaf(mx + dx, my + dy, r, q, k ? '#3f7d4c' : '#356e4a', 'rgba(190,220,150,.4)');
+  for (let k = 0; k < 10; k++) { const q = k / 10 * TAU; E(mx + Math.cos(q) * 34, my + Math.sin(q) * 34, 15, 6.5, k % 2 ? '#c98a6a' : '#b8a45c', q); } C(mx, my, 24, '#2b573b'); C(mx, my, 19, '#c4b468'); b.fillStyle = '#2b573b'; E(mx, my + 5, 8, 6.6, '#2b573b'); for (const [dx, dy] of [[-9, -2.5], [-3.4, -8], [3.4, -8], [9, -2.5]]) E(mx + dx, my + dy, 2.7, 3.5, '#2b573b');
+  b.restore(); b.fillStyle = 'rgba(8,20,12,.3)'; b.fillRect(X, Y, RW, RH);
+  windowLight(b, ch, .06);
+  // plants, a watering can, pots of herbs
   plant(b, 30, BOT - 40); plant(b, W - 30, BOT - 40); plant(b, W - 30, TOP + 100);
-  // deck chair
-  b.save(); b.translate(46, 190); b.rotate(.12);
-  b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(-22, -38, 50, 84);
-  for (let i = 0; i < 6; i++) { b.fillStyle = i % 2 ? '#f4efe6' : '#ff6b6b'; b.fillRect(-26, -42 + i * 14, 46, 14); }
-  b.strokeStyle = '#8a6a48'; b.lineWidth = 3; b.strokeRect(-26, -42, 46, 84);
-  b.restore();
+  E(92, BOT - 20, 17, 13, 'rgba(0,0,0,.35)'); b.strokeStyle = '#3d7f8c'; b.lineWidth = 5; b.lineCap = 'round'; b.beginPath(); b.moveTo(100, BOT - 28); b.lineTo(119, BOT - 39); b.stroke(); E(121, BOT - 40, 4, 6.5, '#5aa3b0', .5); E(89, BOT - 24, 16, 13, '#4b95a3'); E(89, BOT - 24, 11, 8.5, '#26515a'); E(87, BOT - 26, 6, 3.4, 'rgba(170,225,240,.4)'); b.strokeStyle = '#6cb6c2'; b.lineWidth = 3; b.beginPath(); b.moveTo(75, BOT - 24); b.lineTo(103, BOT - 24); b.stroke();
+  for (const [x, y, c1] of [[W - 14, 250, '#7ab85a'], [W - 16, 282, '#b8d070'], [W - 13, 312, '#5a9a6a']]) { C(x + 2, y + 3, 13, 'rgba(0,0,0,.35)'); C(x, y, 12.5, '#b0643f'); C(x, y, 9.5, '#3a2618'); for (let k = 0; k < 9; k++) { const q = k / 9 * TAU; E(x + Math.cos(q) * 6, y + Math.sin(q) * 6, 5, 2.8, k % 2 ? c1 : '#4f8a4a', q); } C(x, y, 2.6, c1); }
+  // the deck chair with a pillow and a book, a stool with lemonade beside it
+  b.save(); b.translate(46, 190); b.rotate(.12); b.fillStyle = 'rgba(0,0,0,.4)'; rr(-24, -40, 56, 92, 4, b); b.fill();
+  for (let i = 0; i < 9; i++) { b.fillStyle = i % 2 ? '#e8ddcc' : '#d8606a'; b.fillRect(-26, -44 + i * 10, 46, 10.2); } const cg = b.createLinearGradient(-26, 0, 20, 0); cg.addColorStop(0, 'rgba(0,0,0,.2)'); cg.addColorStop(.5, 'rgba(255,255,255,.12)'); cg.addColorStop(1, 'rgba(0,0,0,.2)'); b.fillStyle = cg; b.fillRect(-26, -44, 46, 90);
+  b.strokeStyle = '#a07a52'; b.lineWidth = 4; b.strokeRect(-27, -45, 48, 92); b.fillStyle = 'rgba(0,0,0,.25)'; rr(-19, -37, 34, 19, 6, b); b.fill(); b.fillStyle = '#f0c35a'; rr(-20, -39, 34, 19, 6, b); b.fill(); b.strokeStyle = 'rgba(255,255,255,.45)'; b.lineWidth = 1.2; rr(-17.5, -36.5, 29, 14, 4, b); b.stroke(); b.restore();
+  C(28, 268, 17, 'rgba(0,0,0,.35)'); C(25, 264, 16.5, '#8a6340'); b.strokeStyle = 'rgba(40,22,10,.4)'; b.lineWidth = 1.2; for (const r of [13, 9, 5]) { b.beginPath(); b.arc(25, 264, r, 0, TAU); b.stroke(); } C(23, 262, 8, 'rgba(230,245,255,.75)'); C(23, 262, 6.4, '#ffe07a'); C(24.5, 263, 3.4, '#fff2b8'); b.strokeStyle = '#e8506a'; b.lineWidth = 2; b.beginPath(); b.moveTo(24, 261); b.lineTo(33, 253); b.stroke();
+  // a telescope aimed at the moon
+  b.save(); b.translate(W - 62, 176); b.strokeStyle = 'rgba(0,0,0,.35)'; b.lineWidth = 4; for (const q of [.7, 2.6, 4.7]) { b.beginPath(); b.moveTo(2, 4); b.lineTo(2 + Math.cos(q) * 23, 4 + Math.sin(q) * 23); b.stroke(); } b.strokeStyle = '#6d4c30'; b.lineWidth = 3.4; for (const q of [.7, 2.6, 4.7]) { b.beginPath(); b.moveTo(0, 0); b.lineTo(Math.cos(q) * 23, Math.sin(q) * 23); b.stroke(); }
+  b.rotate(-.62); b.fillStyle = '#39608c'; rr(-6.5, -33, 13, 46, 3, b); b.fill(); b.fillStyle = 'rgba(255,255,255,.25)'; b.fillRect(-4, -31, 2.4, 42); b.fillStyle = '#d2a552'; rr(-8.5, -38, 17, 8, 2, b); b.fill(); b.fillRect(-7.5, -8, 15, 4); rr(-4, 13, 8, 9, 2, b); b.fill(); b.restore();
+  // petals on the boards
+  for (let k = 0; k < 16; k++) E(20 + R() * 410, TOP + 84 + R() * (BOT - TOP - 110), 3.2, 1.7, ['rgba(232,96,122,.4)', 'rgba(240,180,64,.36)', 'rgba(183,140,240,.36)'][k % 3], R() * TAU);
   vignette(b, '4,10,4', .55);
   hudBars(b, ch, c => {
     const r2 = seeded(13); c.fillStyle = 'rgba(158,224,106,.07)';
