@@ -8137,21 +8137,34 @@ function drawRc(e, r, t) {
 }
 
 function drawShield(e, r, t) {
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  glowAt(0, 0, r * 2, '110,195,255', .15 + .05 * Math.sin(t * 3 + e.ph)); ctx.restore();
-  const g = ctx.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r);
-  g.addColorStop(0, '#e6f0fa'); g.addColorStop(1, '#7d8ea3');
-  ctx.fillStyle = g; circ(0, 0, r);
-  ctx.strokeStyle = '#4a5a70'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
-  ctx.fillStyle = '#6ec3ff'; ctx.beginPath(); ctx.arc(0, -r * .5, r * .34, Math.PI, 0); ctx.fill();
-  ctx.strokeStyle = '#bfe6ff'; ctx.lineWidth = 1.5;
-  for (let k = 0; k < 2; k++) {
-    const ph = frac(t * .9 + k * .5);
-    ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.arc(0, -r * .5, r * .34 + ph * r * .9, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#1b1e27'; rr(-r * .56, -r * .08, r * 1.12, r * .38, r * .19); ctx.fill();
-  angryEyes(0, r * .11, r * .62, '#6ec3ff');
+  // a knight that covers its neighbours: a steel helm with a brass comb, a field projector on top sending waves out,
+  // pauldrons, and a big glowing shield with a star held in front
+  const p = RM ? .5 : .5 + .5 * Math.sin(t * 3 + e.ph);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(0, 0, r * 2, '110,195,255', .15 + .05 * Math.sin(t * 3 + e.ph)); ctx.restore();
+  // feet and pauldrons
+  for (const m of [-1, 1]) { ctx.fillStyle = '#33425a'; rr(m * r * .36 - r * .22, r * .76, r * .44, r * .22, r * .09); ctx.fill(); const pg = ctx.createRadialGradient(m * r * .72, r * .02, r * .04, m * r * .78, r * .16, r * .34); pg.addColorStop(0, '#dcecfb'); pg.addColorStop(1, '#5f7896'); ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(m * r * .76, r * .16, r * .25, r * .32, m * -.25, 0, TAU); ctx.fill(); ctx.strokeStyle = '#35475f'; ctx.lineWidth = r * .055; ctx.stroke(); }
+  // the projector and its waves
+  ctx.fillStyle = '#4a5f7c'; ctx.fillRect(-r * .06, -r * 1.0, r * .12, r * .22);
+  ctx.strokeStyle = '#bfe6ff'; ctx.lineWidth = r * .07; ctx.lineCap = 'round';
+  for (let k = 0; k < 2; k++) { const ph = frac(t * .9 + k * .5); ctx.save(); ctx.globalAlpha *= 1 - ph; ctx.beginPath(); ctx.arc(0, -r * .98, r * (.2 + ph * .75), Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.restore(); }
+  ctx.lineCap = 'butt';
+  // the helm
+  const g = ctx.createRadialGradient(-r * .3, -r * .5, r * .08, 0, -r * .1, r); g.addColorStop(0, '#f4faff'); g.addColorStop(.45, '#b4c9de'); g.addColorStop(1, '#5d7592');
+  ctx.beginPath(); ctx.moveTo(-r * .74, r * .3); ctx.bezierCurveTo(-r * .86, -r * 1.12, r * .86, -r * 1.12, r * .74, r * .3); ctx.quadraticCurveTo(r * .68, r * .78, r * .3, r * .84); ctx.lineTo(-r * .3, r * .84); ctx.quadraticCurveTo(-r * .68, r * .78, -r * .74, r * .3); ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#35475f'; ctx.lineWidth = r * .07; ctx.stroke();
+  // the brass comb, the crystal
+  ctx.fillStyle = '#e6b04a'; ctx.beginPath(); ctx.moveTo(-r * .1, -r * .3); ctx.lineTo(-r * .13, -r * .78); ctx.quadraticCurveTo(0, -r * .92, r * .13, -r * .78); ctx.lineTo(r * .1, -r * .3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#8a5f16'; ctx.lineWidth = r * .04; ctx.stroke();
+  ctx.fillStyle = '#6ec3ff'; circ(0, -r * .98, r * .16); ctx.fillStyle = `rgba(255,255,255,${.6 + .4 * p})`; circ(-r * .03, -r * 1.01, r * .07);
+  // the visor under a heavy brow
+  ctx.fillStyle = '#141a26'; rr(-r * .6, -r * .4, r * 1.2, r * .36, r * .15); ctx.fill();
+  ctx.fillStyle = '#7f98b5'; ctx.beginPath(); ctx.moveTo(-r * .58, -r * .43); ctx.lineTo(0, -r * .28); ctx.lineTo(r * .58, -r * .43); ctx.lineTo(r * .5, -r * .51); ctx.lineTo(0, -r * .4); ctx.lineTo(-r * .5, -r * .51); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#35475f'; ctx.lineWidth = r * .035; ctx.stroke();
+  angryEyes(0, -r * .19, r * .68, '#6ec3ff');
+  // the shield, its rim glowing with the field
+  const sh = q => { ctx.beginPath(); ctx.moveTo(0, r * (.06 - q)); ctx.quadraticCurveTo(r * .24, r * (.14 - q), r * (.5 + q), r * (.1 - q)); ctx.quadraticCurveTo(r * (.56 + q), r * .66, 0, r * (.98 + q)); ctx.quadraticCurveTo(-r * (.56 + q), r * .66, -r * (.5 + q), r * (.1 - q)); ctx.quadraticCurveTo(-r * .24, r * (.14 - q), 0, r * (.06 - q)); ctx.closePath(); };
+  ctx.fillStyle = `rgba(140,215,255,${.3 + .3 * p})`; sh(.1); ctx.fill();
+  ctx.fillStyle = '#f0f7ff'; sh(.02); ctx.fill(); ctx.strokeStyle = '#2b4a78'; ctx.lineWidth = r * .045; ctx.stroke();
+  const sg = ctx.createLinearGradient(-r * .4, 0, r * .4, r); sg.addColorStop(0, '#7fd0ff'); sg.addColorStop(1, '#2468c4'); ctx.fillStyle = sg; sh(-.06); ctx.fill();
+  ctx.save(); sh(-.06); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(-r * .6, 0, r * .6, r * 1.1); ctx.restore();
+  star(0, r * .47, r * .23, '#ffe08a');
 }
 
 function drawSplit(e, r, t) {
