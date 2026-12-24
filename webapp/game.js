@@ -15867,35 +15867,44 @@ function missRaidScene(x, y, w, h, room) {
   ctx.fillStyle = '#3a3462'; rr(cx - s * .8, sy + s * .2, s * 1.6, s * .35, s * .1); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(cx - s * .74, sy + s * .24, s * 1.48, s * .1, 2); ctx.fill();
   for (let q = 0; q < 5; q++) { const u = RM ? q / 5 : frac(tt * .28 + q / 5); ctx.fillStyle = `rgba(226,214,236,${.34 * Math.sin(u * Math.PI)})`; circ(cx + Math.sin(u * 5 + q) * 7, sy - s * .62 - u * 52, 4 + u * 8); }
 }
+// the night behind a popup over the map: dark, with slow rays and a glow of the popup's colour from behind the card
+function popNight(col, k, y) {
+  ctx.fillStyle = `rgba(8,6,18,${.84 * k})`; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = k; ctx.globalCompositeOperation = 'lighter';
+  if (!LOWFX) { ctx.save(); ctx.translate(W / 2, y); ctx.rotate(RM ? 0 : T * .06); ctx.fillStyle = hexA(col, .1); ctx.beginPath(); for (let q = 0; q < 14; q++) { const a = q / 14 * TAU; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 700, Math.sin(a) * 700); ctx.lineTo(Math.cos(a + .22) * 700, Math.sin(a + .22) * 700); ctx.closePath(); } ctx.fill(); ctx.restore(); }
+  glowAt(W / 2, y, 320, hexRgb(col), .3); ctx.restore();
+}
+// the popup's card: a thick frame of its colour with a light edge, its picture on top (pic paints it, ph high)
+function popCard(x, y, w, h, col, top, ph, pic) {
+  const dark = `rgb(${hexRgb(col).split(',').map(v => Math.round(v * .45 + 10)).join()})`;
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(x - 4, y + 8, w + 8, h + 6, 28); ctx.fill();
+  ctx.fillStyle = dark; rr(x - 4, y + 2, w + 8, h + 6, 28); ctx.fill(); ctx.fillStyle = col; rr(x - 4, y - 4, w + 8, h + 8, 28); ctx.fill();
+  const g = ctx.createLinearGradient(0, y + ph, 0, y + h); g.addColorStop(0, top); g.addColorStop(1, '#1a1634'); ctx.fillStyle = g; rr(x + 3, y + 3, w - 6, h - 6, 22); ctx.fill();
+  if (pic) {
+    ctx.save(); rr(x + 3, y + 3, w - 6, h - 6, 22); ctx.clip(); ctx.beginPath(); ctx.rect(x, y, w, ph); ctx.clip(); pic(); ctx.restore();
+    ctx.fillStyle = dark; ctx.fillRect(x + 3, y + ph, w - 6, 6); ctx.fillStyle = col; ctx.fillRect(x + 3, y + ph - 1, w - 6, 4);
+  }
+  ctx.strokeStyle = dark; ctx.lineWidth = 2; rr(x + 3, y + 3, w - 6, h - 6, 22); ctx.stroke();
+}
 function drawMissPop() {
   const { m } = MISSPOP, room = CHAPTERS[m.room] || CHAPTERS[0], col = m.loot ? '#ffd166' : '#ff6b85';
   const k = RM ? 1 : Math.min(1, (T - MISSPOP.t0) / .35), sc = RM ? 1 : .85 + .15 * easeOutBack(k);
   UI = []; UI.push({ x: 0, y: 0, w: W, h: H, cb: () => {} });
-  ctx.fillStyle = `rgba(8,6,18,${.82 * k})`; ctx.fillRect(0, 0, W, H);
-  const x = 34, y = 200, cw = W - 68, ch = 320, cx = W / 2;
+  const x = 24, y = 130, cw = W - 48, ch = 390, cx = W / 2, ph = 206;
+  popNight(col, k, y + 130);
   ctx.save(); ctx.globalAlpha = k; ctx.translate(cx, y + ch / 2); ctx.scale(sc, sc); ctx.translate(-cx, -(y + ch / 2));
-  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, cw, ch, 24); ctx.fill();
-  const g = ctx.createLinearGradient(0, y, 0, y + ch); g.addColorStop(0, m.loot ? '#1f4a1a' : '#4a0f1c'); g.addColorStop(.6, '#1d1938'); g.addColorStop(1, '#15122a');
-  ctx.fillStyle = g; rr(x, y, cw, ch, 24); ctx.fill();
-  // the picture fills the top of the card, down to the ribbon
-  ctx.save(); rr(x, y, cw, ch, 24); ctx.clip(); ctx.beginPath(); ctx.rect(x, y, cw, 172); ctx.clip();
-  if (m.loot) missHeistScene(x, y, cw, 172); else missRaidScene(x, y, cw, 172, m.room);
+  popCard(x, y, cw, ch, col, m.loot ? '#2c5a26' : '#6a1a30', ph, () => {
+    ctx.translate(x, y); ctx.scale(1.2, 1.2);
+    if (m.loot) missHeistScene(0, 0, cw / 1.2, ph / 1.2); else missRaidScene(0, 0, cw / 1.2, ph / 1.2, m.room);
+  });
+  const title = tr(m.loot ? 'heistMiss' : 'raidMiss'), body = m.loot ? tr('heistMissBody', m.loot).replace(/ 🎁/g, '\u00a0🎁') : tr('raidMissBody', room.name);
+  ctx.font = `900 24px ${FD}`; chestRibbon(title, y + 2, Math.max(200, Math.min(cw - 36, ctx.measureText(title).width + 60)), m.loot ? '#ffb52e' : '#ff5c7a', m.loot ? '#a8620c' : '#9a1f3e');
+  // the note in the middle of what is left, 18px while it takes up to five lines
+  let fs = 19, ls; do { fs--; ctx.font = `800 ${fs}px ${FB}`; ls = splitLines(body, cw - 52); } while (fs > 14 && ls.length > 5);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff';
+  const lh = Math.round(fs * 1.38), my = y + ph + 5 + (ch - ph - 5) / 2; ls.forEach((ln, q) => ctx.fillText(ln, cx, my + (q - (ls.length - 1) / 2) * lh));
   ctx.restore();
-  ctx.strokeStyle = col; ctx.lineWidth = 3; rr(x, y, cw, ch, 24); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1.5; rr(x + 5, y + 5, cw - 10, ch - 10, 20); ctx.stroke();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const title = tr(m.loot ? 'heistMiss' : 'raidMiss'), body = m.loot ? tr('heistMissBody', m.loot) : tr('raidMissBody', room.name);
-  // the title on a ribbon, like the event reminder's
-  fitFont(title, cw - 96, 24);
-  const nw = Math.min(cw - 44, ctx.measureText(title).width + 44), ry = y + 172;
-  ctx.fillStyle = m.loot ? '#8a6420' : '#8a2038'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + sd * (nw / 2 - 4), ry - 12); ctx.lineTo(cx + sd * (nw / 2 + 16), ry - 12); ctx.lineTo(cx + sd * (nw / 2 + 8), ry + 4); ctx.lineTo(cx + sd * (nw / 2 + 16), ry + 20); ctx.lineTo(cx + sd * (nw / 2 - 4), ry + 20); ctx.closePath(); ctx.fill(); }
-  ctx.fillStyle = col; rr(cx - nw / 2, ry - 18, nw, 36, 8); ctx.fill();
-  ctx.fillStyle = '#15122a'; ctx.fillText(title, cx, ry + 1);
-  // 16px while the note takes up to four lines
-  ctx.fillStyle = '#f4efe6'; ctx.font = `800 16px ${FB}`; if (splitLines(body, cw - 48).length > 4) ctx.font = `800 15px ${FB}`;
-  splitLines(body, cw - 48).forEach((ln, q) => ctx.fillText(ln, cx, y + 212 + q * 21));
-  ctx.restore();
-  if (k >= 1) uiBtn(x + 24, y + ch + 16, cw - 48, 52, tr('missOk'), () => { MISSPOP = null; }, true);
+  if (k >= 1) uiBtn(58, 536, W - 116, 52, tr('missOk'), () => { MISSPOP = null; }, true);
 }
 // the advent calendar: one window a day while the event runs (the server keeps count and pays), shown over the map
 let ADVPOP = null;
@@ -15931,17 +15940,12 @@ function drawAdvent() {
   const a = DAILY.advent || { n: 0, total: 20, today: false }, k = Math.min(1, (T - ADVPOP.t0) / .25), tt = RM ? 0 : T;
   if (ADVPOP.reward && ADVPOP.openAt == null) ADVPOP.openAt = T;
   UI = [];
-  ctx.fillStyle = `rgba(8,6,18,${.82 * k})`; ctx.fillRect(0, 0, W, H);
-  const x = 24, y = 140, cw = W - 48, ch = 470;
+  const x = 24, y = 96, cw = W - 48, ch = 514;
+  popNight('#ff5a64', k, 300);
   ctx.save(); ctx.globalAlpha = k;
-  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, cw, ch, 22); ctx.fill();
-  const fg = ctx.createLinearGradient(x, y, x, y + ch); fg.addColorStop(0, '#7a3a20'); fg.addColorStop(1, '#4a2212');
-  ctx.fillStyle = fg; rr(x, y, cw, ch, 22); ctx.fill();
-  const g = ctx.createLinearGradient(x, y, x, y + ch); g.addColorStop(0, '#5a1626'); g.addColorStop(.6, '#2a1028'); g.addColorStop(1, '#15122a');
-  ctx.fillStyle = g; rr(x + 8, y + 8, cw - 16, ch - 16, 16); ctx.fill();
-  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; rr(x + 8, y + 8, cw - 16, ch - 16, 16); ctx.stroke();
+  popCard(x, y, cw, ch, '#ffc857', '#8a2038', 0);
   // snow drifting over the board
-  ctx.save(); rr(x + 8, y + 8, cw - 16, ch - 16, 16); ctx.clip();
+  ctx.save(); rr(x + 3, y + 3, cw - 6, ch - 6, 22); ctx.clip();
   for (let q = 0; q < 26; q++) { const sx = x + frac(q * .618 + Math.sin(tt * .5 + q) * .02) * cw, sy = y + frac(q * .37 + tt * .05 * (1 + q % 3 * .3)) * ch; ctx.fillStyle = `rgba(255,255,255,${q % 3 ? .35 : .6})`; circ(sx, sy, 1 + q % 3 * .7); }
   ctx.restore();
   // a garland with bulbs along the top
@@ -15950,20 +15954,20 @@ function drawAdvent() {
   ctx.stroke();
   for (let q = 0; q <= 8; q++) { const gx = x + 14 + q * (cw - 28) / 8, gy = y + 8 + (q % 2 ? 12 : 2), on = RM || (q + Math.floor(tt * 3)) % 3 !== 0, col = ['#e5484d', '#ffd166', '#4cc9f0', '#2fbf71'][q % 4]; ctx.fillStyle = col; circ(gx, gy + 6, 4); if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(gx, gy + 6, 12, hexRgb(col), .7); ctx.restore(); } }
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffd166'; fitFont(tr('advTitle'), cw - 60, 26); ctx.lineJoin = 'round'; ctx.strokeStyle = '#2a1028'; ctx.lineWidth = 5; ctx.strokeText(tr('advTitle'), W / 2, y + 46); ctx.fillText(tr('advTitle'), W / 2, y + 46);
-  ctx.fillStyle = '#f0e4f6'; const note = adventBehind(a) && !adventReady() ? tr('advCatch') : tr('advInfo', a.total);
-  ctx.font = `800 14px ${FB}`; if (splitLines(note, cw - 44).length > 2) ctx.font = `800 13px ${FB}`;
-  splitLines(note, cw - 44).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, y + 72 + i * 17));
+  ctx.font = `900 24px ${FD}`; chestRibbon(tr('advTitle'), y + 4, Math.min(cw - 36, ctx.measureText(tr('advTitle')).width + 60), '#ff5a64', '#9a1826');
+  ctx.fillStyle = '#ffffff'; const note = adventBehind(a) && !adventReady() ? tr('advCatch') : tr('advInfo', a.total);
+  let ns = 16, nl; do { ns -= .5; ctx.font = `800 ${ns}px ${FB}`; nl = splitLines(note, cw - 40); } while (ns > 12 && nl.length > 2);
+  nl.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, y + (nl.length > 1 ? 53 : 62) + i * 19));
   // the doors
-  const cols = 5, gw = 62, gh = 46, gx0 = W / 2 - (cols * gw + (cols - 1) * 8) / 2, justOpened = ADVPOP.openAt != null ? a.n - 1 : -1;
+  const cols = 5, gw = 68, gh = 57, gx0 = W / 2 - (cols * gw + (cols - 1) * 8) / 2, justOpened = ADVPOP.openAt != null ? a.n - 1 : -1;
   for (let i = 0; i < a.total; i++) {
-    const cx = gx0 + (i % cols) * (gw + 8), cy = y + 104 + Math.floor(i / cols) * (gh + 8), open = i < a.n, next = i === a.n && adventReady(), last = i === a.total - 1;
+    const cx = gx0 + (i % cols) * (gw + 8), cy = y + 90 + Math.floor(i / cols) * (gh + 8), open = i < a.n, next = i === a.n && adventReady(), last = i === a.total - 1;
     ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(cx, cy + 3, gw, gh, 8); ctx.fill();
     if (open) {
       // the nook: warm light, the present (the last one holds the elf hat), the door ajar on the left
       const ng = ctx.createRadialGradient(cx + gw / 2, cy + gh / 2, 2, cx + gw / 2, cy + gh / 2, gw * .6); ng.addColorStop(0, '#ffe7a8'); ng.addColorStop(1, '#b8621a');
       ctx.fillStyle = ng; rr(cx, cy, gw, gh, 8); ctx.fill();
-      if (last) { ctx.save(); ctx.translate(cx + gw / 2 + 4, cy + gh * .84); drawHat('elf', 18); ctx.restore(); } else drawEventIcon('gift', cx + gw / 2 + 4, cy + gh / 2 + 4, 11);
+      if (last) { ctx.save(); ctx.translate(cx + gw / 2 + 4, cy + gh * .84); drawHat('elf', 23); ctx.restore(); } else drawEventIcon('gift', cx + gw / 2 + 4, cy + gh / 2 + 4, 14);
       const sw = i === justOpened ? Math.min(1, (T - ADVPOP.openAt) / .6) : 1, dw = gw * (1 - .78 * easeOutBack(sw));
       ctx.fillStyle = '#a8282f'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dw, cy + 4); ctx.lineTo(cx + dw, cy + gh - 4); ctx.lineTo(cx, cy + gh); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -15972,13 +15976,13 @@ function drawAdvent() {
       // a closed door: panelled, a number on a round tag, a little knob; today's glows gold and wobbles
       const wob = next && !RM ? Math.sin(tt * 6) * .04 : 0;
       ctx.save(); ctx.translate(cx + gw / 2, cy + gh / 2); ctx.rotate(wob); ctx.translate(-cx - gw / 2, -cy - gh / 2);
-      const dg = ctx.createLinearGradient(cx, cy, cx, cy + gh); dg.addColorStop(0, next ? '#ff6b6b' : '#c0303a'); dg.addColorStop(1, next ? '#d6363c' : '#8a1f28');
+      const dg = ctx.createLinearGradient(cx, cy, cx, cy + gh); dg.addColorStop(0, next ? '#ff7a7a' : '#d83a46'); dg.addColorStop(1, next ? '#e0363e' : '#9a2230');
       ctx.fillStyle = dg; rr(cx, cy, gw, gh, 8); ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1.5; rr(cx + 5, cy + 5, gw - 10, gh - 10, 5); ctx.stroke();
       ctx.strokeStyle = next ? '#ffd166' : '#e0a0a6'; ctx.lineWidth = next ? 2.5 : 1.5; rr(cx, cy, gw, gh, 8); ctx.stroke();
       if (last) { ctx.fillStyle = '#ffd166'; star(cx + gw - 9, cy + 9, 5, '#ffd166'); }
-      ctx.fillStyle = next ? '#ffd166' : '#f4efe6'; circ(cx + gw / 2, cy + gh / 2, 13);
-      ctx.fillStyle = '#5a1626'; ctx.font = `900 15px ${FD}`; ctx.fillText(String(i + 1), cx + gw / 2, cy + gh / 2 + 1);
+      ctx.fillStyle = next ? '#ffd166' : '#f4efe6'; circ(cx + gw / 2, cy + gh / 2, 16);
+      ctx.fillStyle = '#5a1626'; ctx.font = `900 18px ${FD}`; ctx.fillText(String(i + 1), cx + gw / 2, cy + gh / 2 + 1);
       ctx.fillStyle = '#ffd166'; circ(cx + gw - 8, cy + gh / 2 + 10, 2.2);
       ctx.restore();
       if (next) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx + gw / 2, cy + gh / 2, 44, '255,209,102', .25 + .12 * Math.sin(tt * 4)); ctx.restore(); }
@@ -15987,11 +15991,11 @@ function drawAdvent() {
   const by = y + ch - 124, done = ADVPOP.reward ? adventPrize(ADVPOP.reward) : null;
   const line = done ? tr('advGot', done) : ADVPOP.msg || (a.n >= a.total ? tr('advAll') : a.today && !adventBehind(a) ? tr('advDone') : '');
   if (line) {
-    fitFont(line, cw - 60, 14, 800, FB);
+    fitFont(line, cw - 60, 15, 800, FB);
     const lw = Math.min(cw - 30, ctx.measureText(line).width + 30);
-    ctx.fillStyle = done ? 'rgba(92,225,198,.14)' : 'rgba(0,0,0,.3)'; rr(W / 2 - lw / 2, by - 28, lw, 26, 13); ctx.fill();
+    ctx.fillStyle = done ? 'rgba(20,70,62,.9)' : 'rgba(20,10,34,.7)'; rr(W / 2 - lw / 2, by - 28, lw, 26, 13); ctx.fill();
     if (done) { ctx.strokeStyle = 'rgba(92,225,198,.6)'; ctx.lineWidth = 1.5; rr(W / 2 - lw / 2, by - 28, lw, 26, 13); ctx.stroke(); }
-    ctx.fillStyle = done ? '#5ce1c6' : ADVPOP.msg ? '#ff8fb1' : '#f4efe6'; ctx.fillText(line, W / 2, by - 14);
+    ctx.fillStyle = done ? '#5ce1c6' : ADVPOP.msg ? '#ffb3c8' : '#ffffff'; ctx.fillText(line, W / 2, by - 14);
   }
   ctx.restore();
   const close = () => { ADVPOP = null; };
@@ -16029,78 +16033,77 @@ function drawEventPop() {
   const { ev } = EVPOP, n = EVENT_LEVELS[ev.id].length, done = evDone(ev), tt = RM ? 0 : T;
   const k = RM ? 1 : Math.min(1, (T - EVPOP.t0) / .4), sc = RM ? 1 : easeOutBack(k);
   UI = [];
-  ctx.fillStyle = `rgba(8,6,18,${.82 * Math.min(1, k * 2)})`; ctx.fillRect(0, 0, W, H);
-  const cw = W - 48, ch = ev.harvest ? 384 : 354, x = 24, y = 150, cx = W / 2, rgb = hexRgb(ev.col);
+  const cw = W - 48, x = 24, y = 96, bottom = 150 + (ev.harvest ? 384 : 354), ch = bottom - y, cx = W / 2, rgb = hexRgb(ev.col), ph = 194;
+  const dark = `rgb(${rgb.split(',').map(v => Math.round(v * .45 + 10)).join()})`;
+  popNight(ev.col, Math.min(1, k * 2), y + 130);
   ctx.save(); ctx.globalAlpha = Math.min(1, k * 2.5);
   ctx.translate(cx, y + ch / 2); ctx.scale(sc, sc); ctx.translate(-cx, -(y + ch / 2));
-  // the card
-  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, cw, ch, 24); ctx.fill();
-  const g = ctx.createLinearGradient(x, y, x, y + ch); g.addColorStop(0, ev.bg); g.addColorStop(.6, '#1d1938'); g.addColorStop(1, '#15122a');
-  ctx.fillStyle = g; rr(x, y, cw, ch, 24); ctx.fill();
-  ctx.save(); rr(x, y, cw, ch, 24); ctx.clip();
-  // rays behind the icon
-  ctx.save(); ctx.translate(cx, y + 92); ctx.rotate(tt * .12);
-  for (let q = 0; q < 14; q++) { ctx.rotate(TAU / 14); ctx.fillStyle = `rgba(${rgb},.09)`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-22, -260); ctx.lineTo(22, -260); ctx.closePath(); ctx.fill(); }
-  ctx.restore();
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, y + 92, 120, rgb, .35); ctx.restore();
-  // drifting sparkles
-  for (let q = 0; q < 12; q++) { const f = frac(tt * .15 + q * .27), sx = x + 20 + frac(q * .618) * (cw - 40), sy = y + ch - f * (ch - 30); star(sx, sy, 2.5 + (q % 3), `rgba(255,243,196,${.5 * Math.sin(f * Math.PI)})`); }
-  ctx.restore();
-  ctx.strokeStyle = ev.col; ctx.lineWidth = 3; rr(x, y, cw, ch, 24); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1.5; rr(x + 5, y + 5, cw - 10, ch - 10, 20); ctx.stroke();
-  // the icon, bobbing, with the event's hat as the prize
-  const bob = RM ? 0 : Math.sin(tt * 2.2) * 4;
-  drawEventIcon(ev.id, cx - 10, y + 92 + bob, 40);
-  ctx.save(); ctx.translate(cx + 50, y + 74 - bob * .5); ctx.rotate(.25 + (RM ? 0 : Math.sin(tt * 1.7) * .06)); drawHat(ev.hat, 26); ctx.restore();
-  // the name on a ribbon
-  ctx.font = `900 24px ${FD}`; const name = tr('ev.' + ev.id); fitFont(name, cw - 90, 24);
-  const nw = Math.min(cw - 40, ctx.measureText(name).width + 56), ry = y + 160;
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + sd * nw / 2, ry - 12); ctx.lineTo(cx + sd * (nw / 2 + 18), ry - 12); ctx.lineTo(cx + sd * (nw / 2 + 10), ry + 4); ctx.lineTo(cx + sd * (nw / 2 + 18), ry + 20); ctx.lineTo(cx + sd * nw / 2, ry + 20); ctx.closePath(); ctx.fill(); }
-  ctx.fillStyle = ev.col; rr(cx - nw / 2, ry - 18, nw, 36, 8); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.2)'; rr(cx - nw / 2 + 6, ry - 15, nw - 12, 9, 5); ctx.fill();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#15122a'; ctx.fillText(name, cx, ry + 1);
-  // days left on a chip with a little clock
-  const left = evDaysLeft(ev), lt = tr('evPopLeft', left), lc = left <= 1 ? '#ff8fb1' : '#ffc857';
-  ctx.font = `900 14px ${FD}`; const lw = ctx.measureText(lt).width + 44, ly = y + 208;
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(cx - lw / 2, ly - 14, lw, 28, 14); ctx.fill();
-  ctx.strokeStyle = lc; ctx.lineWidth = 1.5; rr(cx - lw / 2, ly - 14, lw, 28, 14); ctx.stroke();
-  const kx = cx - lw / 2 + 17; ctx.strokeStyle = lc; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(kx, ly, 7, 0, TAU); ctx.moveTo(kx, ly); ctx.lineTo(kx, ly - 4.5); ctx.moveTo(kx, ly); ctx.lineTo(kx + 3.5, ly + 1.5); ctx.stroke();
-  ctx.fillStyle = lc; ctx.fillText(lt, cx + 10, ly + 1);
-  // a dot per level, then the count; the harvest for a ranked event
-  const dy = y + 244, dg = 26;
-  for (let q = 0; q < n; q++) { const dx = cx + (q - (n - 1) / 2) * dg, on = q < done; ctx.fillStyle = on ? ev.col : 'rgba(255,255,255,.12)'; circ(dx, dy, 8); if (on) { ctx.strokeStyle = '#15122a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(dx - 3.5, dy); ctx.lineTo(dx - 1, dy + 3); ctx.lineTo(dx + 4, dy - 3); ctx.stroke(); } }
-  ctx.fillStyle = '#e8e2ff'; fitFont(tr('evSub', done, n), cw - 40, 15, 800, FB); ctx.fillText(tr('evSub', done, n), cx, dy + 24);
-  let ty = y + 296;
+  popCard(x, y, cw, ch, ev.col, `rgb(${rgb.split(',').map(v => Math.round(v * .34 + 16)).join()})`, ph, () => {
+    // the event's room in its light, the team on a rug in the hats that can be won, the event's icon between them
+    drawRoomPart(ev.ch, 0, TOP + 30, W, W * ph / cw, x, y, cw, ph);
+    const dg = ctx.createLinearGradient(0, y, 0, y + ph); dg.addColorStop(0, hexA(ev.col, .5)); dg.addColorStop(1, 'rgba(20,10,34,.35)'); ctx.fillStyle = dg; ctx.fillRect(x, y, cw, ph);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, y + 104); ctx.rotate(tt * .12); ctx.fillStyle = 'rgba(255,226,150,.13)'; ctx.beginPath();
+    for (let q = 0; q < 14; q++) { const aa = q / 14 * TAU; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa) * 320, Math.sin(aa) * 320); ctx.lineTo(Math.cos(aa + .2) * 320, Math.sin(aa + .2) * 320); ctx.closePath(); }
+    ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, y + 104, 150, '255,214,130', .5); ctx.restore();
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(cx, y + 176, cw / 2 - 12, 30, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.setLineDash([8, 7]); ctx.beginPath(); ctx.ellipse(cx, y + 176, cw / 2 - 24, 23, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    [[0, -158], [2, -92], [3, 92], [1, 158]].forEach(([hi, ox], q) => {
+      const hop = RM ? 0 : Math.abs(Math.sin(tt * 2.6 + q * .9)) * 6, hy = y + (Math.abs(ox) > 100 ? 134 : 142);
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx + ox, hy + 29, 25, 6, 0, 0, TAU); ctx.fill();
+      drawHero(HEROES[hi], cx + ox, hy - hop, 29, null, { look: [ox < 0 ? .4 : -.4, 0], mood: 'happy', hat: ev.hat });
+    });
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx, y + 164, 42, 8, 0, 0, TAU); ctx.fill();
+    drawEventIcon(ev.id, cx, y + 112 + (RM ? 0 : Math.sin(tt * 2.2) * 4), 46);
+    for (let q = 0; q < 14; q++) { const f = frac(tt * .15 + q * .27); star(x + 14 + frac(q * .618) * (cw - 28), y + ph - f * (ph - 20), 2.5 + (q % 3), `rgba(255,243,196,${.8 * Math.sin(f * Math.PI)})`); }
+  });
+  // the name on a ribbon over the card's edge
+  const name = tr('ev.' + ev.id); ctx.font = `900 24px ${FD}`; chestRibbon(name, y + 2, Math.max(200, Math.min(cw - 36, ctx.measureText(name).width + 60)), ev.col, dark);
+  // days left on a chip with a little clock, over the picture's lower edge
+  const left = evDaysLeft(ev), lt = tr('evPopLeft', left), lc = left <= 1 ? '#ffb3c8' : '#ffd166';
+  ctx.font = `900 16px ${FD}`; const lw = ctx.measureText(lt).width + 52, ly = y + ph + 2;
+  ctx.fillStyle = '#15102a'; rr(cx - lw / 2, ly - 17, lw, 34, 17); ctx.fill(); ctx.strokeStyle = lc; ctx.lineWidth = 2.5; rr(cx - lw / 2, ly - 17, lw, 34, 17); ctx.stroke();
+  const kx = cx - lw / 2 + 21; ctx.lineCap = 'round'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(kx, ly, 8, 0, TAU); ctx.moveTo(kx, ly); ctx.lineTo(kx, ly - 5); ctx.moveTo(kx, ly); ctx.lineTo(kx + 4, ly + 1.5); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = lc; ctx.fillText(lt, cx + 13, ly + 1);
+  // the levels as stops on a road, ticked when done, the next one lit; then the count
+  const dy = y + ph + 46, dg = Math.min(58, (cw - 80) / Math.max(1, n - 1)), x0 = cx - (n - 1) / 2 * dg;
+  if (n > 1) glossBar(x0, dy - 4, (n - 1) * dg, 8, Math.max(0, Math.min(n, done) - 1) / (n - 1), ev.col);
+  for (let q = 0; q < n; q++) {
+    const dx = x0 + q * dg, on = q < done, next = q === done;
+    if (next) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(dx, dy, 32, '255,209,102', .5 + .2 * Math.sin(tt * 4)); ctx.restore(); }
+    ctx.fillStyle = '#0a0817'; circ(dx, dy + 2, 16); ctx.fillStyle = on ? ev.col : next ? '#ffd166' : '#4a4270'; circ(dx, dy, 15); ctx.strokeStyle = on || next ? '#ffffff' : '#7a70a8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(dx, dy, 14, 0, TAU); ctx.stroke();
+    if (on) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.4; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(dx - 6, dy); ctx.lineTo(dx - 1.5, dy + 4.5); ctx.lineTo(dx + 6, dy - 5); ctx.stroke(); }
+    else { ctx.font = `900 15px ${FD}`; ctx.fillStyle = next ? '#4a2408' : '#ffffff'; ctx.fillText(String(q + 1), dx, dy + 1); }
+  }
+  ctx.fillStyle = '#ffffff'; fitFont(tr('evSub', done, n), cw - 40, 16, 800, FB); ctx.fillText(tr('evSub', done, n), cx, dy + 32);
+  let ty = dy + 58;
   if (ev.harvest) {
     const hb = BOARD.data && BOARD.data.harvest && BOARD.data.harvest.top, me = hb && hb.find(r => r.me);
     const hv = Math.max(harvestNow(), me ? me.value || 0 : 0), ht = `${hv}` + (me ? `  ·  #${me.rank}` : '');
-    ctx.font = `900 16px ${FD}`; const hw = ctx.measureText(ht).width + 40;
-    drawEventIcon(evToken(ev), cx - hw / 2 + 12, ty + 1, 9);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#ffc857'; ctx.fillText(ht, cx - hw / 2 + 28, ty + 1); ctx.textAlign = 'center';
-    ty += 30;
+    ctx.font = `900 19px ${FD}`; const hw = ctx.measureText(ht).width + 58, hy = ty + 8;
+    ctx.fillStyle = 'rgba(10,8,23,.6)'; rr(cx - hw / 2, hy - 17, hw, 34, 17); ctx.fill();
+    drawEventIcon(evToken(ev), cx - hw / 2 + 22, hy, 11);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffd166'; ctx.fillText(ht, cx - hw / 2 + 42, hy + 1); ctx.textAlign = 'center';
+    ty += 34;
   }
-  // the note, clear of the buttons
-  ctx.fillStyle = '#f4efe6'; ctx.font = `800 15px ${FB}`; if (splitLines(tr('evPopBody'), cw - 44).length > 2) ctx.font = `800 14px ${FB}`;
-  splitLines(tr('evPopBody'), cw - 44).slice(0, 2).forEach((ln, q) => ctx.fillText(ln, cx, ty + q * 19));
+  // the note fills what is left above the buttons
+  let fs = 17, ls; do { fs -= .5; ctx.font = `800 ${fs}px ${FB}`; ls = splitLines(tr('evPopBody'), cw - 40); } while (fs > 13 && ls.length * fs * 1.3 > bottom - ty - 8);
+  ctx.fillStyle = '#ffffff'; ls.forEach((ln, q) => ctx.fillText(ln, cx, (ty + bottom - 6) / 2 + (q - (ls.length - 1) / 2) * fs * 1.3));
   ctx.restore();
   // the buttons, fixed in place
   const close = () => { EVPOP = null; };
   if (k > .5) {
     ctx.save(); ctx.globalAlpha = Math.min(1, (k - .5) * 2);
-    uiBtn(x + 24, y + ch + 16, cw - 48, 52, tr('play'), () => { close(); prepEvent(done >= n ? 0 : done); }, true);
-    uiBtn(x + 60, y + ch + 80, cw - 120, 38, tr('evPopLater'), close, false);
+    uiBtn(x + 24, bottom + 16, cw - 48, 52, tr('play'), () => { close(); prepEvent(done >= n ? 0 : done); }, true);
+    uiBtn(x + 60, bottom + 80, cw - 120, 38, tr('evPopLater'), close, false);
     ctx.restore();
   }
 }
 function drawEventCard(ev, y) {
   const n = EVENT_LEVELS[ev.id].length, done = evDone(ev);
-  const g = ctx.createLinearGradient(12, y, W - 12, y + 88);
-  g.addColorStop(0, ev.bg); g.addColorStop(1, '#15122a');
-  ctx.fillStyle = g; rr(12, y, W - 24, 88, 18); ctx.fill();
-  ctx.strokeStyle = ev.col; ctx.lineWidth = 2.5; rr(12, y, W - 24, 88, 18); ctx.stroke();
+  shopCard(12, y, W - 24, 88, 18, hexA(ev.col, .6), ev.col, 3);
   drawEventIcon(ev.id, 54, y + 46, 22);
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = ev.col; fitFont(tr('ev.' + ev.id), W - 200, 20); ctx.fillText(tr('ev.' + ev.id), 90, y + 30);
-  ctx.fillStyle = '#d6d0ee'; fitFont(tr('evSub', done, n), W - 122, 14, 800, FB); ctx.fillText(tr('evSub', done, n), 90, y + 58);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; fitFont(tr('ev.' + ev.id), W - 200, 20); ctx.fillText(tr('ev.' + ev.id), 90, y + 30);
+  ctx.fillStyle = '#f0eafc'; fitFont(tr('evSub', done, n), W - 122, 14, 800, FB); ctx.fillText(tr('evSub', done, n), 90, y + 58);
   ctx.save(); ctx.translate(W - 58, y + 60); drawHat(ev.hat, 30); ctx.restore();
   if (done >= n) { ctx.strokeStyle = '#5ce1c6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W - 46, y + 66); ctx.lineTo(W - 40, y + 72); ctx.lineTo(W - 28, y + 58); ctx.stroke(); }
   // the stars won in the event's levels
@@ -17149,7 +17152,7 @@ loadDaily();
 // #dev: timer-driven loop (keeps running in hidden tabs) plus a state hook for testing
 const DEV = location.hash === '#dev';
 const nextFrame = DEV ? cb => setTimeout(() => cb(performance.now()), 16) : requestAnimationFrame;
-if (DEV) window.__pawsling = { get G() { return G; }, set G(v) { G = v; }, openChest, startEventLevel, get SCREEN() { return SCREEN; }, get DAILY() { return DAILY; }, openNews, checkNews, startLevel, startEndless, launch, PROG: () => PROG, MAP, BOARD, setScreen, secondWind, setInv, get INV() { return INV; }, prepLevel, setupWave, showStory, get CHEST() { return CHEST; }, get T() { return T; }, openDetail, step: dt => update(dt), LEVELS, CHAPTERS, ENEMY, bg, BGS,
+if (DEV) window.__pawsling = { get G() { return G; }, set G(v) { G = v; }, openChest, startEventLevel, get SCREEN() { return SCREEN; }, get DAILY() { return DAILY; }, openNews, checkNews, openAdvent, get pop() { return { ev: EVPOP, miss: MISSPOP, adv: ADVPOP }; }, startLevel, startEndless, launch, PROG: () => PROG, MAP, BOARD, setScreen, secondWind, setInv, get INV() { return INV; }, prepLevel, setupWave, showStory, get CHEST() { return CHEST; }, get T() { return T; }, openDetail, step: dt => update(dt), LEVELS, CHAPTERS, ENEMY, bg, BGS,
   // store art: pause the loop, size the canvas, then draw with the game's own painters
   draw, art: { get ctx() { return ctx; }, cv, chestIcon, windIcon, questIcon, albumMedal, tierFrame, flameIcon, moonIcon, rewardIcon, paw, laurel, drawHero, drawBoss, drawEnemy, drawFoe, chIcon, star, heart, rr, glowAt, drawHat, hexRgb, HEROES, BOSS_COL, FD, FB, W, H, TOP, BOT },
   size(w, h, k) { cv.width = w; cv.height = h; scale = k; dpr = 1; } };
