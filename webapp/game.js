@@ -12485,6 +12485,34 @@ function drawLang() {
   });
   ctx.textAlign = 'center'; ctx.fillStyle = '#c9c2e6'; ctx.font = `800 13px ${FB}`;
   splitLines(tr('gfxd.' + GFX), cw - 40).slice(0, 2).forEach((ln, k, a) => ctx.fillText(ln, W / 2, cy + 152 + (k - (a.length - 1) / 2) * 17));
+  // under the card: a little rug, and the team peeks up from the bottom edge (the art follows the picked graphics)
+  const fy = cy + ch + 16;
+  if (H - fy > 70) {
+    const t = RM ? 0 : T, low = GFX === 'low';
+    ctx.save(); ctx.beginPath(); ctx.rect(0, fy, W, H - fy); ctx.clip();
+    const rg = ctx.createRadialGradient(W / 2, H + 10, 20, W / 2, H + 10, H - fy + 6); rg.addColorStop(0, 'rgba(255,200,87,.12)'); rg.addColorStop(1, 'rgba(255,200,87,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, fy, W, H - fy);
+    ctx.fillStyle = '#2a2050'; ctx.beginPath(); ctx.ellipse(W / 2, H + 6, 190, 44, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,200,87,.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.ellipse(W / 2, H + 6, 176, 34, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    // paw prints wander across the floor
+    ctx.fillStyle = 'rgba(201,194,230,.12)';
+    for (let k = 0; k < 6; k++) {
+      const px = W - 134 + k * 20, py = fy + 22 + (k % 2) * 10;
+      ctx.beginPath(); ctx.ellipse(px, py, 4, 3.4, 0, 0, TAU); ctx.fill();
+      for (const [dx, dy] of [[-4, -5], [0, -6.5], [4, -5]]) circ(px + dx, py + dy, 1.5);
+    }
+    const ids = ['pixel', 'mochi', 'bandit'];
+    ids.forEach((id, i) => {
+      const h = HEROES.find(o => o.id === id); if (!h) return;
+      const hx = W / 2 + (i - 1) * 96, bob = low ? 0 : Math.sin(t * 2.2 + i * 1.7) * 3, r = i === 1 ? 36 : 31;
+      drawHero(h, hx, H - r * .55 + bob, r, null, { look: [(1 - i) * .35, -.8], hat: false, mood: i === 1 ? 'happy' : null });
+    });
+    ctx.restore();
+    // a yarn ball by the rug
+    ctx.fillStyle = '#ff6b81'; circ(38, H - 26, 12);
+    ctx.strokeStyle = '#c94a62'; ctx.lineWidth = 1.6; for (const a of [-.6, 0, .6]) { ctx.beginPath(); ctx.ellipse(38, H - 26, 12, 5, a + 1.2, 0, TAU); ctx.stroke(); }
+    ctx.strokeStyle = '#ff6b81'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(49, H - 22); ctx.quadraticCurveTo(62, H - 10, 76, H - 16); ctx.stroke();
+  }
 }
 
 // ---------- shop: Second wind for Telegram Stars ----------
