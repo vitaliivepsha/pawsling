@@ -14471,9 +14471,9 @@ function albumMedal(x, y, s, tier, won) {
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(x, y, s * .68, 0, TAU); ctx.stroke();
     star(x, y, s * .42, 'rgba(255,255,255,.85)');
   } else {
-    ctx.fillStyle = '#231e44'; circ(x, y, s);
-    ctx.strokeStyle = '#3b3563'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.stroke();
-    ctx.fillStyle = '#3b3563'; ctx.font = `900 ${Math.round(s * 1.1)}px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(tier), x, y + 1);
+    ctx.fillStyle = 'rgba(12,9,26,.6)'; circ(x, y, s);
+    ctx.strokeStyle = hexA(col, .65); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.stroke();
+    ctx.fillStyle = hexA(col, .8); ctx.font = `900 ${Math.round(s * 1.1)}px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(tier), x, y + 1);
   }
 }
 // an album card's frame by tier: plain, bronze, silver, gold (gold gets corner gems and a glow)
@@ -14495,10 +14495,14 @@ function guideEntries() {
     return { art: t, title: known ? name : '???', desc: known ? desc : tr('foeUnknown'), col: known ? '#5ce1c6' : '#8f88b5', kills: known ? n : -1 };
   });
 }
+const GUIDE_COL = ['#ffb347', '#6ec3ff', '#ff7a8a', '#7fd16a', '#c58bff', '#5ce1c6', '#ff8fc4'];
 function drawGuide() {
-  ctx.fillStyle = '#110e22'; ctx.fillRect(0, 0, W, H);
+  // a reading-room wall: forest green with a faint stripe; the header repaints its own strip over the list
+  const wg = ctx.createLinearGradient(0, 0, 0, H); wg.addColorStop(0, '#2c6152'); wg.addColorStop(.45, '#1d2c4a'); wg.addColorStop(1, '#110e22');
+  const wall = h => { ctx.fillStyle = wg; ctx.fillRect(0, 0, W, h); ctx.fillStyle = 'rgba(255,255,255,.018)'; for (let q = 0; q < 10; q++) ctx.fillRect(q * 45, 0, 22, h); };
+  wall(H);
   const g = ctx.createRadialGradient(W / 2, 60, 10, W / 2, 60, 320);
-  g.addColorStop(0, 'rgba(255,200,87,.14)'); g.addColorStop(1, 'rgba(255,200,87,0)');
+  g.addColorStop(0, 'rgba(255,200,87,.26)'); g.addColorStop(1, 'rgba(255,200,87,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 400);
   // the list scrolls under the header
   ctx.save(); ctx.beginPath(); ctx.rect(0, GUIDE_TOP, W, H - GUIDE_TOP); ctx.clip(); ctx.translate(0, -GUIDE.y);
@@ -14506,42 +14510,44 @@ function drawGuide() {
   const tw = W - 32 - 108 - 12;
   if (GUIDE.tab === 2) {
     const cards = FOE_TYPES.concat('boss'), got = cards.reduce((a, t) => a + albumTier((PROG.kills && PROG.kills[t]) || 0), 0);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffc857'; fitFont(tr('albumSum', got, cards.length * 3), W - 100, 15, 900, FD);
-    ctx.fillText(tr('albumSum', got, cards.length * 3), W / 2, y + 10);
-    const sw = Math.min(W - 100, ctx.measureText(tr('albumSum', got, cards.length * 3)).width);
-    albumMedal(W / 2 - sw / 2 - 18, y + 10, 8, 3, true); albumMedal(W / 2 + sw / 2 + 18, y + 10, 8, 3, true);
-    ctx.fillStyle = '#c9c2e6'; ctx.font = `800 13px ${FB}`; const hl = splitLines(tr('albumHint'), W - 60);
-    hl.forEach((ln, i) => ctx.fillText(ln, W / 2, y + 32 + i * 17));
-    y += 32 + hl.length * 17;
+    // the album's cover: the stars won on a bar, and what they're for
+    ctx.font = `800 14px ${FB}`; const sum = tr('albumSum', got, cards.length * 3), hl = splitLines(tr('albumHint'), W - 64), sh = 62 + hl.length * 18;
+    shopCard(16, y, W - 32, sh, 16, '#7a5a24', '#ffc857', 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe08a'; fitFont(sum, W - 130, 18, 900, FD); ctx.fillText(sum, W / 2, y + 20);
+    const sw = Math.min(W - 130, ctx.measureText(sum).width);
+    albumMedal(W / 2 - sw / 2 - 22, y + 18, 11, 3, true); albumMedal(W / 2 + sw / 2 + 22, y + 18, 11, 3, true);
+    glossBar(40, y + 37, W - 80, 12, got / (cards.length * 3), '#ffc857');
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = `800 14px ${FB}`; hl.forEach((ln, i) => ctx.fillText(ln, W / 2, y + 63 + i * 18));
+    y += sh + 14;
   }
-  for (const e of guideEntries()) {
+  for (const [n, e] of guideEntries().entries()) {
+    const kc = GUIDE.tab === 2 && e.kills < 0 ? '#8f88b5' : e.art === 'boss' ? '#ff5d7a' : GUIDE_COL[(n + GUIDE.tab * 2) % GUIDE_COL.length];
     ctx.font = `800 14px ${FB}`;
-    const lines = splitLines(e.desc, tw), h = Math.max(92, 44 + lines.length * 18 + 12) + (e.kills >= 0 ? 14 : 0);
+    const lines = splitLines(e.desc, tw), h = Math.max(98, 44 + lines.length * 18 + 12) + (e.kills >= 0 ? 16 : 0);
     if (y - GUIDE.y < H && y + h - GUIDE.y > GUIDE_TOP) {
-      const cg = ctx.createLinearGradient(16, 0, W - 16, 0); cg.addColorStop(0, '#26204a'); cg.addColorStop(1, '#1a1633');
-      ctx.fillStyle = 'rgba(0,0,0,.28)'; rr(16, y + 3, W - 32, h, 16); ctx.fill();
-      ctx.fillStyle = cg; rr(16, y, W - 32, h, 16); ctx.fill();
-      ctx.strokeStyle = GUIDE.tab === 2 ? '#3b3563' : hexA(e.col, .3); ctx.lineWidth = 1.5; rr(16, y, W - 32, h, 16); ctx.stroke();
+      shopCard(16, y, W - 32, h, 16, hexA(kc, .42), hexA(kc, .8), 2);
+      // the picture stands in a lit window of the card's colour
       const ay = y + h / 2;
-      const ag = ctx.createLinearGradient(0, ay - 36, 0, ay + 36);
-      ag.addColorStop(0, '#2e2859'); ag.addColorStop(1, '#1a1633');
-      ctx.fillStyle = ag; rr(28, ay - 36, 72, 72, 14); ctx.fill();
-      ctx.save(); rr(28, ay - 36, 72, 72, 14); ctx.clip(); guideArt(e.art, 64, ay); ctx.restore();
-      ctx.strokeStyle = GUIDE.tab === 2 ? 'rgba(255,255,255,.08)' : hexA(e.col, .4); ctx.lineWidth = 1.5; rr(28, ay - 36, 72, 72, 14); ctx.stroke();
+      ctx.fillStyle = '#15102a'; rr(24, ay - 38, 80, 80, 15); ctx.fill();
+      const ag = ctx.createRadialGradient(64, ay - 8, 6, 64, ay, 58); ag.addColorStop(0, hexA(kc, .6)); ag.addColorStop(1, hexA(kc, .12));
+      ctx.fillStyle = '#1d1938'; rr(24, ay - 40, 80, 80, 15); ctx.fill(); ctx.fillStyle = ag; rr(24, ay - 40, 80, 80, 15); ctx.fill();
+      ctx.save(); rr(24, ay - 40, 80, 80, 15); ctx.clip(); ctx.translate(64, ay); ctx.scale(80 / 72, 80 / 72); guideArt(e.art, 0, 0); ctx.restore();
+      ctx.strokeStyle = kc; ctx.lineWidth = 2; rr(24, ay - 40, 80, 80, 15); ctx.stroke();
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = e.col; fitFont(e.title, e.kills >= 0 ? tw - 92 : tw, 16); ctx.fillText(e.title, 114, y + 24);
+      ctx.fillStyle = e.kills === -1 && GUIDE.tab === 2 ? '#d6d0ee' : '#ffffff'; fitFont(e.title, e.kills >= 0 ? tw - 80 : tw, 18); ctx.fillText(e.title, 114, y + 24);
       if (e.kills >= 0) {
         // album: wins and the card's tier as three little stars
         const tier = albumTier(e.kills);
-        tierFrame(16, y, W - 32, h, tier);
-        for (let k = 0; k < 3; k++) albumMedal(W - 76 + k * 19, y + 24, 7.5, k + 1, k < tier);
-        ctx.textAlign = 'right'; ctx.fillStyle = '#d6d0ee'; ctx.font = `800 13px ${FB}`;
-        const next = ALBUM_TIERS[tier];
-        ctx.fillText(next ? tr('albumWins', e.kills, next) : tr('albumWinsMax', e.kills), W - 30, y + 42);
+        if (tier) tierFrame(16, y, W - 32, h, tier);
+        for (let k = 0; k < 3; k++) albumMedal(W - 81 + k * 22, y + 22, 9, k + 1, k < tier);
+        const next = ALBUM_TIERS[tier], wt = next ? tr('albumWins', e.kills, next) : tr('albumWinsMax', e.kills);
+        ctx.font = `800 13px ${FB}`; const ww = ctx.measureText(wt).width;
+        glossBar(114, y + 38, W - 30 - ww - 10 - 114, 10, next ? e.kills / next : 1, next ? kc : '#ffc857');
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.font = `800 13px ${FB}`; ctx.fillText(wt, W - 30, y + 44);
         ctx.textAlign = 'left';
       }
-      ctx.fillStyle = '#d6d0ee'; ctx.font = `800 14px ${FB}`;
-      lines.forEach((ln, i) => ctx.fillText(ln, 114, y + 48 + (e.kills >= 0 ? 14 : 0) + i * 18));
+      ctx.fillStyle = '#f0eafc'; ctx.font = `800 14px ${FB}`;
+      lines.forEach((ln, i) => ctx.fillText(ln, 114, y + 48 + (e.kills >= 0 ? 16 : 0) + i * 18));
     }
     y += h + 10;
   }
@@ -14549,14 +14555,20 @@ function drawGuide() {
   GUIDE.maxY = Math.max(0, y + 6 - H);
   if (GUIDE.maxY > 0) {
     const vh = H - GUIDE_TOP, th = vh * vh / (vh + GUIDE.maxY), ty = GUIDE_TOP + (vh - th) * Math.max(0, Math.min(1, GUIDE.y / GUIDE.maxY));
-    ctx.fillStyle = 'rgba(201,194,230,.25)'; rr(W - 6, ty + 4, 3, th - 8, 2); ctx.fill();
+    // the list fades out at the bottom while there is more of it
+    const fa = Math.max(0, Math.min(1, (GUIDE.maxY - GUIDE.y) / 60));
+    if (fa > 0) { const fg = ctx.createLinearGradient(0, H - 56, 0, H); fg.addColorStop(0, 'rgba(17,14,34,0)'); fg.addColorStop(1, `rgba(17,14,34,${.92 * fa})`); ctx.fillStyle = fg; ctx.fillRect(0, H - 56, W, 56); }
+    ctx.fillStyle = 'rgba(8,6,18,.5)'; rr(W - 9, GUIDE_TOP + 6, 5, vh - 12, 2.5); ctx.fill();
+    ctx.fillStyle = '#ffc857'; rr(W - 9, ty + 6, 5, th - 12, 2.5); ctx.fill();
   }
   // header on top of the list
-  ctx.fillStyle = '#110e22'; ctx.fillRect(0, 0, W, GUIDE_TOP);
+  wall(GUIDE_TOP);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, GUIDE_TOP);
+  { const sg = ctx.createLinearGradient(0, GUIDE_TOP, 0, GUIDE_TOP + 10); sg.addColorStop(0, 'rgba(8,6,18,.5)'); sg.addColorStop(1, 'rgba(8,6,18,0)'); if (GUIDE.y > 2) { ctx.fillStyle = sg; ctx.fillRect(0, GUIDE_TOP, W, 10); } }
   iconBtn(12, 13, 'back', closeGuide);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffc857'; fitFont(tr('guide'), W - 120, 30); ctx.fillText(tr('guide'), W / 2, 32);
+  fitFont(tr('guide'), W - 130, 31); ctx.lineJoin = 'round'; ctx.strokeStyle = '#4a2408'; ctx.lineWidth = 7; ctx.strokeText(tr('guide'), W / 2, 37);
+  const hg = ctx.createLinearGradient(0, 20, 0, 48); hg.addColorStop(0, '#fff0b8'); hg.addColorStop(1, '#ffab3c'); ctx.fillStyle = hg; ctx.fillText(tr('guide'), W / 2, 34);
   [tr('guideBasics'), tr('guideKnots'), tr('guideFoes')].forEach((label, i) =>
     uiBtn(16 + i * 143, 70, 132, 44, label, () => { GUIDE.tab = i; GUIDE.y = 0; GUIDE.v = 0; }, GUIDE.tab === i));
 }
