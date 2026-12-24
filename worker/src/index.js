@@ -106,6 +106,8 @@ function harvestKey(env, user, ts = Date.now()) {
 // the advent calendar: one window a day while New Year runs; gifts are points on the board, the last window an elf hat
 const ADVENT_GIFTS = [{ meter: 1 }, { gifts: 15 }, { heart: 1 }, { gifts: 15 }, { meter: 1 }, { gifts: 20 }, { wind: 1 }, { heart: 1 }, { gifts: 20 }, { meter: 1 },
   { heart: 1 }, { gifts: 25 }, { meter: 1 }, { wind: 1 }, { gifts: 25 }, { heart: 1 }, { meter: 1 }, { gifts: 30 }, { heart: 1 }, { hat_elf: 1, gifts: 50 }];
+// which day of the event it is, counting from 1 (0 before it starts)
+const adventDay = c => (c.on ? Math.floor((Date.now() - c.a) / DAY) + 1 : 0);
 const REF_ROOM_GIFT = { wind: 1 }, REF_ROOM_LEVELS = 4, REF_ROOM_MIN_S = 240; // for the inviter, once the friend has won the first room
 const WEEK_PRIZES = [{ heart: 3, meter: 3, armor: 2 }, { heart: 2, meter: 2, armor: 1 }, { heart: 1, meter: 1, armor: 1 }];
 const DAY = 86400000;
@@ -376,16 +378,22 @@ export default {
       const c = seasonAt(), key = harvestKey(env, user);
       if (!c || !key || !c.s.advent) return json({ error: 'no advent' }, 400);
       const day = utcDay();
-      const r = await env.DB.prepare(`INSERT INTO advent (ev, user_id, n, day) VALUES (?1, ?2, 1, ?3)
-        ON CONFLICT(ev, user_id) DO UPDATE SET n = advent.n + 1, day = excluded.day WHERE advent.day <> excluded.day AND advent.n < ?4`)
+      let r = await env.DB.prepare(`INSERT INTO advent (ev, user_id, n, day) VALUES (?1, ?2, 1, ?3)
+        ON CONFLICT(ev, user_id) DO UPDATE SET n = advent.n + 1, day = excluded.day WHERE substr(advent.day, 1, 10) <> excluded.day AND advent.n < ?4`)
         .bind(key, user.id, day, ADVENT_GIFTS.length).run();
-      const row = await env.DB.prepare('SELECT n FROM advent WHERE ev = ?1 AND user_id = ?2').bind(key, user.id).first();
-      if (!r.meta.changes) return json({ ok: false, n: row ? row.n : 0, total: ADVENT_GIFTS.length, items: await inventory(env.DB, user.id) });
+      // a second window the same day for a player who is behind the calendar and has won a level today (the game says so);
+      // it is marked by a '+' after the day, so there is one a day at most
+      const today = adventDay(c), max = Math.min(ADVENT_GIFTS.length, today);
+      if (!r.meta.changes && body.win) r = await env.DB.prepare("UPDATE advent SET n = n + 1, day = ?3 || '+' WHERE ev = ?1 AND user_id = ?2 AND day = ?3 AND n < ?4")
+        .bind(key, user.id, day, max).run();
+      const row = await env.DB.prepare('SELECT n, day FROM advent WHERE ev = ?1 AND user_id = ?2').bind(key, user.id).first();
+      const pos = { n: row ? row.n : 0, total: ADVENT_GIFTS.length, day: today, extra: !!row && row.day.endsWith('+') };
+      if (!r.meta.changes) return json({ ok: false, ...pos, items: await inventory(env.DB, user.id) });
       const g = ADVENT_GIFTS[row.n - 1], { gifts, ...items } = g;
       if (Object.keys(items).length) await grant(env.DB, user.id, items);
       if (gifts) await env.DB.prepare(`INSERT INTO harvest (ev, user_id, bonus, at) VALUES (?1, ?2, ?3, ?4)
         ON CONFLICT(ev, user_id) DO UPDATE SET bonus = bonus + excluded.bonus`).bind(key, user.id, gifts, Math.floor(Date.now() / 1000)).run();
-      return json({ ok: true, n: row.n, total: ADVENT_GIFTS.length, reward: g, items: await inventory(env.DB, user.id) });
+      return json({ ok: true, ...pos, reward: g, items: await inventory(env.DB, user.id) });
     }
     if (path === '/achieve') {
       // an achievement pays once: a boss level on three stars (an Hourglass), a whole room on three stars (an Armour)
@@ -567,7 +575,7 @@ async function daily(env, user, body = {}) {
   const sync = st ? { team: st.team ? JSON.parse(st.team) : undefined, teamAt: st.team_at, prefs: st.prefs ? JSON.parse(st.prefs) : undefined } : null;
   const ac = seasonAt(), ak = harvestKey(env, user);
   const arow = ac && ak && ac.s.advent ? await db.prepare('SELECT n, day FROM advent WHERE ev = ?1 AND user_id = ?2').bind(ak, user.id).first() : null;
-  const advent = ac && ak && ac.s.advent ? { n: arow ? arow.n : 0, today: !!arow && arow.day === utcDay(), total: ADVENT_GIFTS.length } : null;
+  const advent = ac && ak && ac.s.advent ? { n: arow ? arow.n : 0, today: !!arow && arow.day.slice(0, 10) === utcDay(), total: ADVENT_GIFTS.length, day: adventDay(ac), extra: !!arow && arow.day === utcDay() + '+' } : null;
   return { advent, claimed, streak, run, bonus, chestAt: chest.ready_at * 1000, reward, gifted, challengeDone: !!row && row.challenge_day === today, invited: inv.n, bot: botName, preview: isAdmin(env, user), sync,
     notify: !!(nrow && nrow.enabled), raid: raid ? { id: raid.id, room: raid.room, expires: raid.expires * 1000, loot: raid.loot || 0 } : null, missed,
     items: await inventory(db, user.id), today, weekEnds: weekStart() + 7 * DAY, news: newsUrl ? news : null, newsDone };
