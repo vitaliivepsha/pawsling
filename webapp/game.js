@@ -2797,48 +2797,85 @@ function roomBedroom(b, ch) {
   });
 }
 function roomBath(b, ch) {
-  const R = seeded(31), S = 30;
+  const R = seeded(31), S = 45, C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  // glossy tiles, a wave or a drop painted on some of them
   for (let y = TOP, j = 0; y < BOT; y += S, j++) for (let x = 0, i = 0; x < W; x += S, i++) {
-    b.fillStyle = (i + j) % 2 ? '#16283a' : '#1a2f44'; b.fillRect(x, y, S, S);
-    b.fillStyle = 'rgba(200,235,255,.05)'; b.fillRect(x + 2, y + 2, S - 4, 2);
+    const lt = (i + j) % 2, v = R(); b.fillStyle = lt ? ['#21405a', '#1e3b54', '#244661'][v * 3 | 0] : ['#16293c', '#142637', '#182d42'][v * 3 | 0]; b.fillRect(x, y, S, S);
+    const g = b.createLinearGradient(x, y, x + S, y + S); g.addColorStop(0, 'rgba(200,235,255,.12)'); g.addColorStop(.45, 'rgba(200,235,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.14)'); b.fillStyle = g; b.fillRect(x + 1, y + 1, S - 2, S - 2);
+    const cx = x + S / 2, cy = y + S / 2, m = R(); b.lineCap = 'round';
+    if (lt && m < .4) { b.strokeStyle = 'rgba(150,215,255,.16)'; b.lineWidth = 2; for (const q of [-5, 3]) { b.beginPath(); b.moveTo(cx - 13, cy + q); b.quadraticCurveTo(cx - 6.5, cy + q - 7, cx, cy + q); b.quadraticCurveTo(cx + 6.5, cy + q + 7, cx + 13, cy + q); b.stroke(); } }
+    else if (lt && m < .7) { b.fillStyle = 'rgba(150,215,255,.14)'; b.beginPath(); b.moveTo(cx, cy - 10); b.quadraticCurveTo(cx + 9, cy + 2, cx, cy + 9); b.quadraticCurveTo(cx - 9, cy + 2, cx, cy - 10); b.fill(); }
   }
-  b.fillStyle = 'rgba(0,0,0,.4)';
-  for (let y = TOP; y < BOT; y += S) b.fillRect(0, y - .6, W, 1.2);
-  for (let x = 0; x <= W; x += S) b.fillRect(x - .6, TOP, 1.2, BOT - TOP);
-  // fluffy round bath mat
-  b.fillStyle = 'rgba(0,0,0,.35)'; b.beginPath(); b.ellipse(230, 404, 150, 166, 0, 0, TAU); b.fill();
-  b.fillStyle = '#1f4d6b'; b.beginPath(); b.ellipse(225, 396, 148, 162, 0, 0, TAU); b.fill();
-  b.lineCap = 'round'; b.lineWidth = 2;
-  const fur = ['#2a6189', '#1b4663', '#347199', '#23577a'];
-  for (let i = 0; i < 1600; i++) {
-    const a = R() * TAU, k = Math.sqrt(R()), x = 225 + Math.cos(a) * 148 * k, y = 396 + Math.sin(a) * 162 * k, fa = R() * TAU, l = 3 + R() * 4;
-    b.strokeStyle = fur[i % 4]; b.beginPath(); b.moveTo(x, y); b.lineTo(x + Math.cos(fa) * l, y + Math.sin(fa) * l); b.stroke();
+  b.fillStyle = 'rgba(4,12,22,.5)';
+  for (let y = TOP; y < BOT; y += S) b.fillRect(0, y - .75, W, 1.5);
+  for (let x = 0; x <= W; x += S) b.fillRect(x - .75, TOP, 1.5, BOT - TOP);
+  // puddles by the tub and wet paw prints: somebody has jumped out
+  const pud = (x, y, rx, ry) => { b.fillStyle = 'rgba(120,195,235,.2)'; b.beginPath(); for (let k = 0; k <= 24; k++) { const q = k / 24 * TAU, r = 1 + .14 * Math.sin(q * 3 + x) + .08 * Math.sin(q * 5); b.lineTo(x + Math.cos(q) * rx * r, y + Math.sin(q) * ry * r); } b.fill(); b.strokeStyle = 'rgba(210,240,255,.22)'; b.lineWidth = 1.2; b.stroke(); E(x - rx * .35, y - ry * .35, rx * .26, ry * .14, 'rgba(255,255,255,.3)', -.2); };
+  pud(330, TOP + 74, 34, 14); pud(376, TOP + 96, 12, 6); pud(64, 566, 22, 9);
+  const paw = (x, y, a, al) => { b.save(); b.translate(x, y); b.rotate(a); E(0, 1.5, 4.4, 3.7, `rgba(170,220,250,${al})`); for (const [dx, dy] of [[-4.7, -2.6], [-1.7, -5.1], [1.9, -5.1], [4.9, -2.6]]) C(dx, dy, 1.6, `rgba(170,220,250,${al})`); b.restore(); };
+  [[352, TOP + 112, 2.7], [376, TOP + 134, 2.8], [370, TOP + 166, 3], [394, TOP + 190, 3], [386, TOP + 222, 3.2], [406, TOP + 250, 3.2]].forEach(([x, y, r], k) => paw(x, y, r, .36 - k * .045));
+  // fluffy round bath mat: a scalloped rim, a pale ring and a big paw, muted so the play stands out
+  b.save(); b.translate(225, 396);
+  E(6, 9, 156, 172, 'rgba(0,0,0,.38)');
+  for (let k = 0; k < 44; k++) { const q = k / 44 * TAU; C(Math.cos(q) * 146, Math.sin(q) * 161, 11.5, k % 2 ? '#1d4a68' : '#23587b'); }
+  E(0, 0, 146, 161, '#1c4763');
+  b.strokeStyle = '#457a9a'; b.lineWidth = 15; b.beginPath(); b.ellipse(0, 0, 117, 129, 0, 0, TAU); b.stroke();
+  E(0, 24, 34, 28, '#5389a9'); for (const [px, py] of [[-42, -14], [-16, -40], [16, -40], [42, -14]]) E(px, py, 13, 17, '#5389a9');
+  const inPaw = (x, y) => (x / 34) ** 2 + ((y - 24) / 28) ** 2 < 1 || [[-42, -14], [-16, -40], [16, -40], [42, -14]].some(([px, py]) => ((x - px) / 13) ** 2 + ((y - py) / 17) ** 2 < 1);
+  b.lineWidth = 2.2;
+  for (let i = 0; i < 2300; i++) {
+    const a = R() * TAU, k = Math.sqrt(R()), x = Math.cos(a) * 148 * k, y = Math.sin(a) * 163 * k, fa = a + (R() - .5) * 2, l = 3 + R() * 4.5;
+    const set = k > .75 && k < .835 ? ['#5088a9', '#3f7393'] : inPaw(x, y) ? ['#6099ba', '#4b81a1'] : ['#28607f', '#1a4460', '#2d6888', '#21536f'];
+    b.strokeStyle = set[i % set.length]; b.beginPath(); b.moveTo(x, y); b.lineTo(x + Math.cos(fa) * l, y + Math.sin(fa) * l); b.stroke();
   }
-  b.lineWidth = 2.5;
-  for (const [x, y, r] of [[190, 360, 26], [262, 420, 18], [230, 330, 10], [175, 440, 12], [285, 350, 8]]) {
-    b.strokeStyle = 'rgba(191,230,255,.3)'; b.beginPath(); b.arc(x, y, r, 0, TAU); b.stroke();
-    b.fillStyle = 'rgba(255,255,255,.25)'; b.beginPath(); b.arc(x - r * .35, y - r * .35, r * .18, 0, TAU); b.fill();
-  }
-  windowLight(b, ch, .06);
-  // bathtub along the top wall, with foam and a rubber duck
+  E(0, 0, 160, 175, 'rgba(6,18,30,.2)'); b.restore();
+  windowLight(b, ch, .08);
+  // the bathtub along the top wall: foam in heaps, a paper boat, a rubber duck
   const ty = TOP;
-  b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(0, ty + 46, W, 7);
-  b.fillStyle = '#dfe9f2'; rr(-10, ty - 12, W + 20, 58, 18, b); b.fill();
-  b.fillStyle = '#b9ccdc'; b.fillRect(0, ty + 40, W, 6);
-  b.fillStyle = '#5fa4d6'; rr(16, ty + 2, W - 32, 32, 12, b); b.fill();
-  b.fillStyle = 'rgba(255,255,255,.18)'; rr(22, ty + 5, W - 44, 8, 5, b); b.fill();
-  for (let i = 0; i < 26; i++) { b.fillStyle = `rgba(255,255,255,${.5 + R() * .4})`; b.beginPath(); b.arc(40 + R() * 280, ty + 6 + R() * 22, 3 + R() * 6, 0, TAU); b.fill(); }
-  b.fillStyle = '#c9d3dd'; rr(8, ty + 10, 20, 10, 4, b); b.fill(); b.fillStyle = '#9aa7b4'; b.fillRect(22, ty + 14, 10, 5);
-  b.fillStyle = '#ffd23f'; b.beginPath(); b.ellipse(372, ty + 20, 15, 10, 0, 0, TAU); b.fill();
-  b.beginPath(); b.arc(384, ty + 11, 8, 0, TAU); b.fill();
-  b.fillStyle = '#ff8c2e'; b.beginPath(); b.moveTo(391, ty + 10); b.lineTo(399, ty + 12); b.lineTo(391, ty + 15); b.closePath(); b.fill();
-  b.fillStyle = '#1b1b22'; b.beginPath(); b.arc(386, ty + 9, 1.6, 0, TAU); b.fill();
-  // drain and a striped towel on the right wall
-  b.fillStyle = '#8aa0b4'; b.beginPath(); b.arc(225, BOT - 38, 10, 0, TAU); b.fill();
-  b.fillStyle = '#3a4a5a';
-  for (const [dx, dy] of [[-3, -3], [3, -3], [0, 0], [-3, 3], [3, 3]]) { b.beginPath(); b.arc(225 + dx, BOT - 38 + dy, 1.4, 0, TAU); b.fill(); }
-  for (let i = 0; i < 6; i++) { b.fillStyle = i % 2 ? '#f4efe6' : '#ff8fb1'; b.fillRect(W - 14, 300 + i * 22, 14, 22); }
-  b.fillStyle = 'rgba(0,0,0,.3)'; b.fillRect(W - 18, 300, 4, 132);
+  const sg = b.createLinearGradient(0, ty + 46, 0, ty + 62); sg.addColorStop(0, 'rgba(0,0,0,.5)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = sg; b.fillRect(0, ty + 46, W, 16);
+  const tg = b.createLinearGradient(0, ty, 0, ty + 46); tg.addColorStop(0, '#c9d8e4'); tg.addColorStop(.8, '#eef5fa'); tg.addColorStop(1, '#a9bfd0'); b.fillStyle = tg; rr(-10, ty - 12, W + 20, 58, 18, b); b.fill();
+  const wg = b.createLinearGradient(0, ty, 0, ty + 34); wg.addColorStop(0, '#3f86bd'); wg.addColorStop(1, '#74bce6'); b.fillStyle = wg; rr(16, ty + 2, W - 32, 33, 13, b); b.fill();
+  b.strokeStyle = 'rgba(30,70,105,.5)'; b.lineWidth = 1.5; rr(16, ty + 2, W - 32, 33, 13, b); b.stroke();
+  b.save(); rr(16, ty + 2, W - 32, 33, 13, b); b.clip();
+  b.strokeStyle = 'rgba(255,255,255,.28)'; b.lineWidth = 1.4; for (let k = 0; k < 11; k++) { const x = 60 + R() * 330, y = ty + 8 + R() * 22; b.beginPath(); b.moveTo(x, y); b.quadraticCurveTo(x + 6, y - 3, x + 12, y); b.quadraticCurveTo(x + 18, y + 3, x + 24, y); b.stroke(); }
+  for (const [hx, hy, n, sp] of [[112, 30, 15, 34], [205, 6, 12, 28], [300, 31, 14, 32], [424, 10, 9, 14]]) {
+    const pts = []; for (let k = 0; k < n; k++) pts.push([hx + (R() - .5) * sp * 2, ty + hy + (R() - .5) * 11, 4 + R() * 5]);
+    for (const [x, y, r] of pts) C(x + 1, y + 2, r, 'rgba(60,110,150,.35)');
+    for (const [x, y, r] of pts) { C(x, y, r, '#e9f5fc'); C(x - r * .3, y - r * .3, r * .5, '#ffffff'); b.strokeStyle = 'rgba(150,195,225,.5)'; b.lineWidth = .8; b.beginPath(); b.arc(x, y, r, .3, 1.9); b.stroke(); }
+  }
+  b.restore();
+  b.fillStyle = 'rgba(20,60,95,.35)'; b.beginPath(); b.ellipse(247, ty + 23, 19, 5, 0, 0, TAU); b.fill();
+  b.fillStyle = '#f7f1e2'; b.beginPath(); b.moveTo(228, ty + 13); b.lineTo(266, ty + 13); b.lineTo(258, ty + 24); b.lineTo(236, ty + 24); b.closePath(); b.fill();
+  b.fillStyle = '#dcd2ba'; b.beginPath(); b.moveTo(238, ty + 13); b.lineTo(247, ty + 3); b.lineTo(256, ty + 13); b.closePath(); b.fill(); b.fillStyle = '#ff6f7f'; b.beginPath(); b.moveTo(247, ty + 3); b.lineTo(256, ty + 13); b.lineTo(247, ty + 13); b.closePath(); b.fill();
+  // the tap (the ripple of the live layer is under it) with its two handles
+  C(20, ty + 5, 4.6, '#7c8b99'); C(20, ty + 5, 2.4, '#ff6b6b'); C(20, ty + 33, 4.6, '#7c8b99'); C(20, ty + 33, 2.4, '#6ec3ff');
+  const mg = b.createLinearGradient(0, ty + 12, 0, ty + 26); mg.addColorStop(0, '#f2f6fa'); mg.addColorStop(1, '#7f8e9c'); b.fillStyle = mg; rr(4, ty + 13, 32, 11, 5, b); b.fill(); C(33, ty + 18.5, 3.4, '#4e5b68');
+  E(373, ty + 25, 18, 6, 'rgba(20,60,95,.4)'); E(371, ty + 19, 16, 10.5, '#ffcf3a'); b.fillStyle = '#ffcf3a'; b.beginPath(); b.moveTo(358, ty + 15); b.lineTo(350, ty + 8); b.lineTo(364, ty + 11); b.closePath(); b.fill();
+  E(369, ty + 20, 8, 5, '#f0ae1e', .2); C(385, ty + 11, 8.5, '#ffd95a'); b.fillStyle = '#ff8c2e'; b.beginPath(); b.moveTo(392, ty + 8); b.quadraticCurveTo(402, ty + 11, 392, ty + 15); b.closePath(); b.fill();
+  C(387, ty + 9, 1.9, '#1b1b22'); C(387.6, ty + 8.4, .7, '#fff'); C(382, ty + 7, 2.4, 'rgba(255,255,255,.45)');
+  // shampoo, a sponge and soap on the rim
+  b.fillStyle = '#b18cff'; rr(150, ty + 35, 24, 9, 3.5, b); b.fill(); b.fillStyle = '#f4efe6'; b.fillRect(158, ty + 35, 8, 9); b.fillStyle = '#6d4bc0'; b.fillRect(174, ty + 37, 5, 5);
+  b.fillStyle = '#f2c14a'; rr(318, ty + 34, 22, 10, 3, b); b.fill(); for (const [x, y] of [[323, 37], [329, 41], [335, 37]]) C(x, ty + y, 1.2, '#c08f22');
+  E(196, ty + 40, 8, 4.2, '#ff9fbd'); E(194, ty + 38.8, 4, 1.4, 'rgba(255,255,255,.55)');
+  // a wicker laundry basket at the left wall with a sock hanging out
+  E(10, 292, 25, 34, 'rgba(0,0,0,.35)'); E(4, 286, 24, 33, '#8a6238'); b.strokeStyle = '#b98a52'; b.lineWidth = 2.6; b.setLineDash([5, 3]); b.beginPath(); b.ellipse(4, 286, 21.5, 30.5, 0, 0, TAU); b.stroke(); b.setLineDash([]);
+  E(3, 286, 17, 26, '#3a2a1c'); E(4, 276, 13, 11, '#d9e4ee', .3); E(2, 297, 13, 11, '#7a5aa8', -.3); E(9, 288, 7, 9, '#5cb8a4');
+  b.strokeStyle = '#e8909f'; b.lineWidth = 8; b.lineCap = 'round'; b.lineJoin = 'round'; b.beginPath(); b.moveTo(12, 302); b.lineTo(26, 312); b.lineTo(25, 322); b.stroke(); b.strokeStyle = '#f7e9ee'; b.lineWidth = 2; for (const q of [0, 5]) { b.beginPath(); b.moveTo(14.5 + q, 308 + q * .7); b.lineTo(19 + q, 301 + q * .7); b.stroke(); }
+  // a striped towel on a steel rail at the right wall
+  b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(W - 24, 304, 8, 134); b.fillStyle = '#9fb0bf'; rr(W - 6, 286, 5, 162, 2, b); b.fill(); C(W - 4, 288, 5, '#c8d4de'); C(W - 4, 446, 5, '#c8d4de');
+  for (let i = 0; i < 9; i++) { b.fillStyle = i % 2 ? '#e4dcd0' : '#d9779a'; b.fillRect(W - 18, 300 + i * 14.6, 18, 14.8); }
+  const lg = b.createLinearGradient(W - 18, 0, W, 0); lg.addColorStop(0, 'rgba(255,255,255,.18)'); lg.addColorStop(.5, 'rgba(0,0,0,.18)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = lg; b.fillRect(W - 18, 300, 18, 131.4);
+  b.strokeStyle = '#e4dcd0'; b.lineWidth = 1.3; for (let k = 0; k < 26; k++) { b.beginPath(); b.moveTo(W - 18, 302 + k * 5); b.lineTo(W - 22.5, 303 + k * 5); b.stroke(); }
+  // a paper roll somebody has unrolled along the floor
+  b.strokeStyle = 'rgba(0,0,0,.28)'; b.lineWidth = 15; b.lineCap = 'butt'; b.beginPath(); b.moveTo(424, BOT - 22); b.bezierCurveTo(392, BOT - 8, 372, BOT - 40, 336, BOT - 18); b.stroke();
+  b.strokeStyle = '#c9d2da'; b.lineWidth = 14; b.beginPath(); b.moveTo(422, BOT - 25); b.bezierCurveTo(390, BOT - 11, 370, BOT - 43, 334, BOT - 21); b.stroke();
+  b.strokeStyle = 'rgba(90,110,130,.4)'; b.lineWidth = 1; b.setLineDash([2, 2]); for (const [x, y] of [[358, 27], [382, 26], [404, 20]]) { b.beginPath(); b.moveTo(x - 1, BOT - y - 7); b.lineTo(x + 1, BOT - y + 7); b.stroke(); } b.setLineDash([]);
+  C(430, BOT - 27, 14, 'rgba(0,0,0,.35)'); C(427, BOT - 30, 14, '#dfe6ec'); b.strokeStyle = 'rgba(120,140,160,.5)'; for (const r of [11, 8.5]) { b.beginPath(); b.arc(427, BOT - 30, r, 0, TAU); b.stroke(); } C(427, BOT - 30, 5, '#a8825a'); C(427, BOT - 30, 3, '#4a3826');
+  // bathroom scales in the left corner, the drain in the middle
+  b.fillStyle = 'rgba(0,0,0,.35)'; rr(13, BOT - 50, 48, 42, 8, b); b.fill(); b.fillStyle = '#4b8f8a'; rr(10, BOT - 54, 48, 42, 8, b); b.fill(); b.strokeStyle = 'rgba(255,255,255,.25)'; b.lineWidth = 1.2; rr(13, BOT - 51, 42, 36, 6, b); b.stroke();
+  C(34, BOT - 41, 8, '#eef4f4'); b.strokeStyle = '#5a6a6a'; b.lineWidth = .9; for (let k = 0; k < 7; k++) { const q = Math.PI + k / 6 * Math.PI; b.beginPath(); b.moveTo(34 + Math.cos(q) * 5, BOT - 40 + Math.sin(q) * 5); b.lineTo(34 + Math.cos(q) * 7, BOT - 40 + Math.sin(q) * 7); b.stroke(); } b.strokeStyle = '#e0455a'; b.lineWidth = 1.4; b.beginPath(); b.moveTo(34, BOT - 39); b.lineTo(37.5, BOT - 45); b.stroke();
+  for (let k = 0; k < 4; k++) { b.fillStyle = 'rgba(10,40,40,.3)'; b.fillRect(17, BOT - 29 + k * 3.4, 34, 1.4); }
+  C(225, BOT - 36, 12, 'rgba(0,0,0,.35)'); C(225, BOT - 38, 11.5, '#6d8296'); C(225, BOT - 38, 9.5, '#93a8ba'); for (let k = 0; k < 7; k++) { const q = k / 6 * TAU, r = k ? 5.4 : 0; C(225 + Math.cos(q) * r, BOT - 38 + Math.sin(q) * r, 1.5, '#2a3846'); }
   vignette(b, '2,8,18', .6);
   hudBars(b, ch, c => {
     const r2 = seeded(9); c.strokeStyle = 'rgba(110,195,255,.09)'; c.lineWidth = 1.2;
