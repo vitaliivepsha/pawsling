@@ -13022,6 +13022,57 @@ function updateMap(dt) {
   else if (MAP.y > MAP.maxY) MAP.y += (MAP.maxY - MAP.y) * Math.min(1, dt * 12);
 }
 
+// the top of the map: the name between two heroes, and all the stars won so far on a bar
+function drawMapHead() {
+  ctx.save(); ctx.translate(W / 2, 70); ctx.rotate(RM ? 0 : T * .05);
+  for (let q = 0; q < 12; q++) { ctx.rotate(TAU / 12); ctx.fillStyle = 'rgba(255,200,87,.045)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-26, -260); ctx.lineTo(26, -260); ctx.fill(); }
+  ctx.restore();
+  ['mochi', 'pixel'].forEach((id, q) => { const h = HEROES.find(o => o.id === id); if (h) drawHero(h, q ? W - 58 : 58, 98 - (RM ? 0 : Math.abs(Math.sin(T * 2 + q * 1.6)) * 4), 27, null, { mood: 'happy', look: [q ? -.6 : .6, 0] }); });
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.font = `900 40px ${FD}`;
+  ctx.strokeStyle = '#4a2408'; ctx.lineWidth = 9; ctx.strokeText('Pawsling', W / 2, 69);
+  const g = ctx.createLinearGradient(0, 46, 0, 84); g.addColorStop(0, '#fff0b8'); g.addColorStop(.5, '#ffc857'); g.addColorStop(1, '#ff9a3c'); ctx.fillStyle = g; ctx.fillText('Pawsling', W / 2, 65);
+  const hi = TG_NAME ? tr('hello', TG_NAME) : tr('pickLevel');
+  ctx.fillStyle = '#e6e1f5'; fitFont(hi, W - 190, 15, 800, FB); ctx.fillText(hi, W / 2, 102);
+  const ts = totalStars(), all = LEVELS.length * 3;
+  glossBar(W / 2 - 78, 118, 156, 18, ts / all, '#d98a1c');
+  star(W / 2 - 78, 126, 15, '#ffc857', '#7a4a10');
+  ctx.font = `900 14px ${FD}`; ctx.strokeStyle = '#15122a'; ctx.lineWidth = 4; ctx.strokeText(`${ts} / ${all}`, W / 2 + 4, 128); ctx.fillStyle = '#fff'; ctx.fillText(`${ts} / ${all}`, W / 2 + 4, 128);
+}
+// a room's name on a plate, and its stars filling a pill; every star won turns the pill gold
+function mapCardHead(c, ch, y, open, got, max) {
+  const txt = tr('chStars', got, max), full = got >= max;
+  ctx.textBaseline = 'middle'; ctx.font = `800 13px ${FB}`;
+  const pw = ctx.measureText(txt).width + 24, px = W - 22 - pw;
+  ctx.fillStyle = 'rgba(8,6,18,.82)'; rr(px, y - 12, pw, 24, 12); ctx.fill();
+  if (got) { ctx.save(); rr(px, y - 12, pw, 24, 12); ctx.clip(); ctx.fillStyle = full ? '#ffc857' : 'rgba(255,184,46,.38)'; ctx.fillRect(px, y - 12, pw * got / max, 24); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(px, y - 12, pw * got / max, 9); ctx.restore(); }
+  ctx.strokeStyle = open ? (full ? '#fff0b8' : 'rgba(255,200,87,.6)') : '#3b3563'; ctx.lineWidth = 1.5; rr(px, y - 12, pw, 24, 12); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = full ? '#3a2208' : open ? '#fff' : '#a9a2cc'; ctx.fillText(txt, px + pw / 2, y + 1);
+  fitFont(ch.name, px - 80, 20); const nw = ctx.measureText(ch.name).width;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(20, y - 14, nw + 56, 34, 15); ctx.fill();
+  const g = ctx.createLinearGradient(0, y - 17, 0, y + 17); g.addColorStop(0, open ? ch.hud : '#2a2548'); g.addColorStop(1, '#14112a'); ctx.fillStyle = g; rr(20, y - 17, nw + 56, 34, 15); ctx.fill();
+  ctx.strokeStyle = hexA(ch.col, open ? .85 : .35); ctx.lineWidth = 2; rr(20, y - 17, nw + 56, 34, 15); ctx.stroke();
+  ctx.globalAlpha = open ? 1 : .6; chIcon(c, 40, y, 22, ch.col);
+  ctx.textAlign = 'left'; ctx.fillStyle = ch.col; fitFont(ch.name, px - 80, 20); ctx.fillText(ch.name, 60, y + 1); ctx.globalAlpha = 1;
+}
+// the road between levels: a stone track with a bright line as far as the player has come
+function mapPath(pts, ids, col) {
+  const way = n => { ctx.beginPath(); pts.slice(0, n).forEach(([x, y], q) => q ? ctx.lineTo(x, y + 4) : ctx.moveTo(x, y + 4)); };
+  ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+  way(pts.length); ctx.strokeStyle = 'rgba(8,6,18,.75)'; ctx.lineWidth = 17; ctx.stroke(); ctx.strokeStyle = '#38315f'; ctx.lineWidth = 11; ctx.stroke();
+  const n = ids.filter(li => li + 1 <= PROG.unlocked).length;
+  if (n > 1) { way(n); ctx.strokeStyle = col; ctx.lineWidth = 11; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.stroke(); }
+  way(pts.length); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 3; ctx.setLineDash([2, 10]); ctx.stroke();
+  if (n > 1) { way(n); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineDashOffset = RM ? 0 : -T * 12; ctx.stroke(); }
+  ctx.restore();
+}
+// under a level button: a thick base, and for a boss a ring of red spikes
+function mapNodeBase(x, y, r, open, boss) {
+  if (boss) {
+    ctx.fillStyle = open ? '#e8324f' : '#3a2a50'; ctx.strokeStyle = open ? '#5a0f20' : '#221a38'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.beginPath(); for (let q = 0; q < 28; q++) { const a = q / 28 * TAU - Math.PI / 2, d = q % 2 ? r + 1 : r + 8; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(8,6,18,.8)'; circ(x, y + 5, r + 1.5); ctx.fillStyle = open ? 'rgba(255,255,255,.22)' : '#1a1534'; circ(x, y + 3.5, r);
+}
 function drawMap() {
   ctx.fillStyle = '#110e22'; ctx.fillRect(0, 0, W, H);
   const L = mapLayout();
@@ -13034,18 +13085,9 @@ function drawMap() {
   }
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, MAP_VIEW); ctx.clip(); ctx.translate(0, -MAP.y);
   const g = ctx.createRadialGradient(W / 2, 60, 10, W / 2, 60, 320);
-  g.addColorStop(0, 'rgba(255,200,87,.14)'); g.addColorStop(1, 'rgba(255,200,87,0)');
+  g.addColorStop(0, 'rgba(255,200,87,.2)'); g.addColorStop(1, 'rgba(255,200,87,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 400);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = '#ffc857'; ctx.shadowBlur = RM ? 10 : 14 + 6 * Math.sin(T * 2);
-  ctx.fillStyle = '#ffc857'; ctx.font = `900 34px ${FD}`; ctx.fillText('Pawsling', W / 2, 62);
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#c9c2e6'; ctx.font = `800 14px ${FB}`;
-  ctx.fillText(TG_NAME ? tr('hello', TG_NAME) : tr('pickLevel'), W / 2, 100);
-  const ts = totalStars();
-  star(W / 2 - 34, 126, 9, '#ffc857');
-  ctx.fillStyle = '#f4efe6'; ctx.font = `900 16px ${FD}`; ctx.textAlign = 'left';
-  ctx.fillText(`${ts} / ${LEVELS.length * 3}`, W / 2 - 20, 127);
+  if (MAP.y < 160) drawMapHead();
   const evNow = activeEvent();
   if (evNow) drawEventCard(evNow, 150);
   if (raidLeft() > 0) drawRaidCard(150 + (evNow ? 100 : 0));
@@ -13054,32 +13096,32 @@ function drawMap() {
     if (k.by - MAP.y > MAP_VIEW || k.by + k.bh - MAP.y < 0) continue;
     const { c, ch, ids, y0, by, bh, pts } = k, bx = 12, bw = W - 24;
     const chOpen = ids[0] + 1 <= PROG.unlocked;
+    const chStars = ids.reduce((a, li) => a + (PROG.stars[String(li + 1)] || 0), 0), full = chStars >= ids.length * 3;
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(bx, by + 5, bw, bh, 18); ctx.fill();
     // the chapter's room seen through a window
     ctx.save(); rr(bx, by, bw, bh, 18); ctx.clip();
     drawRoomPart(c, bx, 300, bw, bh, bx, by, bw, bh);
     ctx.translate(0, by - 300); drawRoomOver(c); ctx.translate(0, 300 - by);
     const sh = ctx.createLinearGradient(0, by, 0, by + bh);
-    sh.addColorStop(0, 'rgba(10,8,20,.82)'); sh.addColorStop(.3, 'rgba(10,8,20,.45)'); sh.addColorStop(1, 'rgba(10,8,20,.6)');
+    sh.addColorStop(0, 'rgba(10,8,20,.6)'); sh.addColorStop(.3, 'rgba(10,8,20,.26)'); sh.addColorStop(1, 'rgba(10,8,20,.46)');
     ctx.fillStyle = sh; ctx.fillRect(bx, by, bw, bh);
     if (!chOpen) { ctx.fillStyle = 'rgba(10,8,20,.55)'; ctx.fillRect(bx, by, bw, bh); }
     ctx.restore();
-    ctx.strokeStyle = ch.col; ctx.globalAlpha = chOpen ? .55 : .2; ctx.lineWidth = 2; rr(bx, by, bw, bh, 18); ctx.stroke(); ctx.globalAlpha = 1;
-    chIcon(c, 40, y0, 22, ch.col);
-    ctx.textAlign = 'left'; ctx.fillStyle = ch.col; ctx.font = `900 20px ${FD}`;
-    ctx.fillText(ch.name, 60, y0);
-    const chStars = ids.reduce((a, li) => a + (PROG.stars[String(li + 1)] || 0), 0);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#d6d0ee'; ctx.font = `800 13px ${FB}`;
-    ctx.fillText(tr('chStars', chStars, ids.length * 3), W - 28, y0);
-    ctx.strokeStyle = ch.col; ctx.globalAlpha = .6; ctx.lineWidth = 3; ctx.setLineDash([6, 7]); ctx.lineCap = 'round';
-    ctx.lineDashOffset = RM ? 0 : -T * 12;
-    ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
-    ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.globalAlpha = 1;
+    // the frame: the room's colour, gold when every star is won, with a thin light line inside
+    ctx.strokeStyle = full ? '#ffc857' : ch.col; ctx.globalAlpha = chOpen ? 1 : .3; ctx.lineWidth = 3; rr(bx, by, bw, bh, 18); ctx.stroke();
+    ctx.globalAlpha = chOpen ? .22 : .07; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; rr(bx + 4, by + 4, bw - 8, bh - 8, 14); ctx.stroke(); ctx.globalAlpha = 1;
+    mapCardHead(c, ch, y0, chOpen, chStars, ids.length * 3);
+    mapPath(pts, ids, ch.col);
     pts.forEach(([x, y], i) => {
       const li = ids[i], n = li + 1, lvl = LEVELS[li];
       const open = n <= PROG.unlocked, isBoss = !!lvl.boss, fin = !!lvl.finale, r = fin ? 38 : isBoss ? 33 : 28;
       const current = n === PROG.unlocked && !PROG.stars[String(n)];
       const bob = current && !RM ? Math.sin(T * 3) * 3 : 0;
-      if (current) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x, y, r * 2, hexRgb(ch.col), .35 + .15 * Math.sin(T * 4)); ctx.restore(); }
+      if (current) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x, y, r * 2.1, '255,214,110', .5 + .15 * Math.sin(T * 4)); ctx.restore();
+        const f = RM ? .3 : frac(T * .7); ctx.strokeStyle = `rgba(255,224,140,${.9 * (1 - f)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y + bob, r + 3 + f * 14, 0, TAU); ctx.stroke();
+      }
+      if (!fin) mapNodeBase(x, y + bob, r, open, isBoss);
       if (fin) drawFinaleNode(x, y + bob, r, open); else drawNode(c, x, y + bob, r, ch.col, open);
       if (open && fin) {
         // the finale: just its number, big, in dark ink on the gold
@@ -13097,11 +13139,19 @@ function drawMap() {
         label(isBoss ? tr('boss') : String(n), y + bob + 1, `900 ${isBoss ? 15 : 22}px ${FD}`);
         if (isBoss) label(String(n), y + bob + 16, `900 10px ${FB}`);
       } else {
-        ctx.fillStyle = '#5b5488'; rr(x - 8, y - 2, 16, 12, 3); ctx.fill();
-        ctx.strokeStyle = '#5b5488'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y - 3, 5, Math.PI, 0); ctx.stroke();
+        // a padlock
+        ctx.strokeStyle = '#8d84bd'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 3, 5.5, Math.PI, 0); ctx.stroke();
+        ctx.fillStyle = '#8d84bd'; rr(x - 9, y - 3, 18, 14, 4); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(x - 7, y - 2, 14, 4, 2); ctx.fill();
+        ctx.fillStyle = '#2a2548'; circ(x, y + 4, 2.2); ctx.fillRect(x - 1, y + 4, 2, 4);
       }
       const got = PROG.stars[String(n)] || 0;
-      for (let s = 0; s < 3; s++) star(x - 16 + s * 16, y + r + 12, 7, s < got ? '#ffc857' : '#2f2a52', s < got ? null : '#3b3563');
+      // its stars, on a dark strip so they read over any room; none under a closed level
+      if (open) {
+        ctx.fillStyle = 'rgba(8,6,18,.72)'; rr(x - 29, y + r + 4, 58, 18, 9); ctx.fill();
+        for (let s = 0; s < 3; s++) star(x - 17 + s * 17, y + r + 13.5, 8, s < got ? '#ffc857' : '#3b3563', s < got ? '#8a5412' : '#5b5488');
+      }
+      // the team waits on the next level to play
+      if (current) { const h = HEROES.find(o => o.id === 'mochi'); if (h) drawHero(h, x + r * .95, y - r * .72 + bob, 13, null, { mood: 'happy' }); }
       if (PROG.hard && PROG.hard[String(n)]) { ctx.save(); ctx.translate(x + r * .75, y - r * .45 + bob); ctx.rotate(.3); drawHat('crown', 16); ctx.restore(); }
       const sy = y - r - 6 - MAP.y;
       if (sy < MAP_VIEW && sy + r * 2 + 30 > 0) UI.push({ x: x - r - 6, y: sy, w: r * 2 + 12, h: r * 2 + 30, cb: () => {
@@ -13111,6 +13161,12 @@ function drawMap() {
   }
   ctx.restore();
 
+  // scrolled down: a dark strip keeps the round buttons readable over the levels
+  if (MAP.y > 4) {
+    const k = Math.min(1, MAP.y / 60), tg = ctx.createLinearGradient(0, 0, 0, 74); tg.addColorStop(0, `rgba(17,14,34,${.96 * k})`); tg.addColorStop(.7, `rgba(17,14,34,${.85 * k})`); tg.addColorStop(1, 'rgba(17,14,34,0)');
+    ctx.fillStyle = tg; ctx.fillRect(0, 0, W, 74);
+    if (k === 1) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffc857'; ctx.font = `900 20px ${FD}`; ctx.fillText('Pawsling', 203, 31); }
+  }
   // scroll position
   if (MAP.maxY > 0) {
     const th = MAP_VIEW * MAP_VIEW / (MAP_VIEW + MAP.maxY), ty = (MAP_VIEW - th) * Math.max(0, Math.min(1, MAP.y / MAP.maxY));
@@ -13120,7 +13176,9 @@ function drawMap() {
   const fade = ctx.createLinearGradient(0, MAP_VIEW - 26, 0, MAP_VIEW + 8);
   fade.addColorStop(0, 'rgba(17,14,34,0)'); fade.addColorStop(1, '#110e22');
   ctx.fillStyle = fade; ctx.fillRect(0, MAP_VIEW - 26, W, 34);
-  ctx.fillStyle = '#110e22'; ctx.fillRect(0, MAP_VIEW + 8, W, H - MAP_VIEW - 8);
+  const pg = ctx.createLinearGradient(0, MAP_VIEW + 8, 0, H); pg.addColorStop(0, '#2b2456'); pg.addColorStop(1, '#110e22');
+  ctx.fillStyle = pg; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, MAP_VIEW + 26); ctx.quadraticCurveTo(0, MAP_VIEW + 8, 20, MAP_VIEW + 8); ctx.lineTo(W - 20, MAP_VIEW + 8); ctx.quadraticCurveTo(W, MAP_VIEW + 8, W, MAP_VIEW + 26); ctx.lineTo(W, H); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,200,87,.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, MAP_VIEW + 30); ctx.quadraticCurveTo(1, MAP_VIEW + 9, 20, MAP_VIEW + 9); ctx.lineTo(W - 20, MAP_VIEW + 9); ctx.quadraticCurveTo(W - 1, MAP_VIEW + 9, W - 1, MAP_VIEW + 30); ctx.stroke();
   uiBtn(16, 736, 46, 46, '?', () => openGuide(0), false);
   uiBtn(70, 736, 46, 46, '', openChest, false);
   chestIcon(93, 761, 15, false, chestReady());
@@ -13130,9 +13188,13 @@ function drawMap() {
   if ((DAILY.loaded || !serverOn()) && !challengeDone()) { ctx.fillStyle = '#ff5d7a'; circ(232, 740, 6); ctx.strokeStyle = '#110e22'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(232, 740, 6, 0, TAU); ctx.stroke(); }
   const nightOpen = PROG.unlocked >= ENDLESS_UNLOCK;
   const rec = PROG.endless || 0;
-  uiBtn(248, 736, W - 264, 46, nightOpen ? (rec ? `${tr('night')} · ${rec}` : tr('night')) : '',
+  uiBtn(248, 736, W - 264, 46, '',
     () => { if (nightOpen) prepLevel(-1); else { Snd.play('locked'); haptic('warning'); } }, nightOpen);
-  if (!nightOpen) {
+  if (nightOpen) {
+    const nt = rec ? `${tr('night')} · ${rec}` : tr('night');
+    ctx.fillStyle = '#2a2158'; circ(273, 759, 16); moonIcon(272, 759, 9);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#15122a'; fitFont(nt, W - 318, 16); ctx.fillText(nt, 361, 760);
+  } else {
     // still closed: a lock, the name, and what opens it on a second line
     const [nm, when = ''] = tr('nightAfter').split(' · '), lx = 268;
     ctx.fillStyle = '#a9a2cc'; rr(lx - 7, 758, 14, 11, 3); ctx.fill();
