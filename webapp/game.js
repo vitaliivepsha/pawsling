@@ -4022,24 +4022,31 @@ function roomPolar(b, ch) {
 
 const DEEP = { ports: [[92, TOP + 88, 40], [225, TOP + 72, 48], [358, TOP + 88, 40]], hatch: [34, BOT - 58], tanks: [W - 40, BOT - 50], lamp: [225, TOP + 132] };
 function roomDeep(b, ch) {
-  const R = seeded(389);
+  const R = seeded(389), C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  const paw = (x, y, k, f, q = 0) => { b.save(); b.translate(x, y); b.rotate(q); b.scale(k, k); E(0, 1.6, 4.6, 3.8, f); for (const [dx, dy] of [[-5, -2.6], [-1.8, -5.3], [1.8, -5.3], [5, -2.6]]) C(dx, dy, 1.7, f); b.restore(); };
+  const weed = (x, y, h, f, w = 3) => { b.strokeStyle = f; b.lineWidth = w; b.lineCap = 'round'; b.beginPath(); b.moveTo(x, y); b.bezierCurveTo(x + h * .22, y - h * .33, x - h * .22, y - h * .66, x + h * .06, y - h); b.stroke(); };
+  const coral = (x, y, k, f) => { b.save(); b.translate(x, y); b.scale(k, k); b.strokeStyle = f; b.lineWidth = 4; b.lineCap = 'round'; b.beginPath(); b.moveTo(0, 0); b.lineTo(0, -20); b.moveTo(0, -7); b.quadraticCurveTo(-9, -8, -9, -17); b.moveTo(0, -11); b.quadraticCurveTo(8, -12, 8, -22); b.stroke(); b.restore(); };
+  b.lineCap = 'round'; b.lineJoin = 'round';
   // the base's hull: dark teal plates with rivets and seams, curving pipes, a yellow safety band
   const g = b.createLinearGradient(0, TOP, 0, BOT);
-  g.addColorStop(0, '#0d3640'); g.addColorStop(1, '#061c22');
+  g.addColorStop(0, '#1a525c'); g.addColorStop(1, '#0b2d35');
   b.fillStyle = g; b.fillRect(0, TOP, W, BOT - TOP);
   for (let y = TOP, j = 0; y < TOP + 160; y += 40, j++) for (let x = (j % 2) * -45; x < W; x += 90) {
     b.fillStyle = (x / 90 + j) % 2 ? 'rgba(255,255,255,.025)' : 'rgba(0,0,0,.08)'; b.fillRect(x + 1, y + 1, 88, 38);
-    b.fillStyle = 'rgba(160,230,230,.18)'; for (const rx of [6, 82]) b.fillRect(x + rx, y + 18, 2, 2);
+    b.fillStyle = 'rgba(190,245,240,.14)'; b.fillRect(x + 2, y + 1, 86, 1.2); b.fillStyle = 'rgba(0,0,0,.25)'; b.fillRect(x + 1, y + 37, 88, 2); for (const u of [6, 30, 58, 83]) for (const v of [6, 32]) { C(x + u + .5, y + v + .8, 2, 'rgba(0,0,0,.35)'); C(x + u, y + v, 1.6, '#5f9aa0'); }
   }
   // portholes onto the deep sea: water, light from above, seaweed, a far reef
   for (const [px, py, pr] of DEEP.ports) {
     b.save(); b.beginPath(); b.arc(px, py, pr, 0, TAU); b.clip();
     const sea = b.createLinearGradient(0, py - pr, 0, py + pr);
-    sea.addColorStop(0, '#1e7f8a'); sea.addColorStop(1, '#063540');
+    sea.addColorStop(0, '#35a3ad'); sea.addColorStop(.6, '#12626f'); sea.addColorStop(1, '#073a46');
     b.fillStyle = sea; b.fillRect(px - pr, py - pr, pr * 2, pr * 2);
     b.fillStyle = 'rgba(180,255,245,.1)'; for (let k = -1; k <= 1; k++) { b.beginPath(); b.moveTo(px + k * 18 - 6, py - pr); b.lineTo(px + k * 18 + 6, py - pr); b.lineTo(px + k * 24 + 14, py + pr); b.lineTo(px + k * 24 - 2, py + pr); b.closePath(); b.fill(); }
     b.fillStyle = '#04262c'; b.beginPath(); b.moveTo(px - pr, py + pr); for (let x = -pr; x <= pr; x += 6) b.lineTo(px + x, py + pr * .55 + Math.sin(x * .3 + px) * 5); b.lineTo(px + pr, py + pr); b.closePath(); b.fill();
-    b.strokeStyle = '#1f6a4a'; b.lineWidth = 3; b.lineCap = 'round';
+    if (px < 200) { b.save(); b.translate(px + 8, py - 9); b.globalAlpha = .82; b.fillStyle = '#d99adf'; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(m * 13, -4); b.lineTo(m * 12, -20); b.lineTo(m * 3, -12); b.closePath(); b.fill(); } b.beginPath(); b.arc(0, 0, 14, Math.PI, 0); b.quadraticCurveTo(7, 5, 0, 1); b.quadraticCurveTo(-7, 5, -14, 0); b.closePath(); b.fill(); b.strokeStyle = 'rgba(240,195,245,.75)'; b.lineWidth = 1.6; for (let k = -2; k <= 2; k++) { b.beginPath(); b.moveTo(k * 5, 2); b.bezierCurveTo(k * 5 + 4, 9, k * 5 - 4, 14, k * 5 + 1, 21); b.stroke(); } C(-5, -5, 1.4, '#3f2150'); C(5, -5, 1.4, '#3f2150'); b.restore(); coral(px - 20, py + pr * .72, .9, '#e8806a'); coral(px + 25, py + pr * .74, .7, '#e6b04e'); }
+    else if (px < 300) { b.save(); b.translate(px + 3, py - 4); b.fillStyle = '#e0ae35'; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(-1 + m * 9, -17); b.lineTo(-1 + m * 8, -28); b.lineTo(-1 + m, -21); b.closePath(); b.fill(); } rr(-11, -22, 20, 12, 3, b); b.fill(); E(0, 0, 27, 12.5, '#f2c54b'); E(0, 5, 24, 7, 'rgba(130,85,15,.28)'); b.fillStyle = '#c0822a'; b.beginPath(); b.moveTo(-25, 0); b.lineTo(-35, -8); b.lineTo(-35, 8); b.closePath(); b.fill(); for (const x of [-11, 2, 15]) { C(x, -1, 4.6, '#8a5a1a'); C(x, -1, 3.2, '#bdeef0'); } E(-6, -7, 11, 1.8, 'rgba(255,255,255,.5)'); b.restore(); coral(px - 28, py + pr * .72, .8, '#d9688f'); coral(px + 27, py + pr * .74, .95, '#e8806a'); }
+    else { b.save(); b.translate(px - 3, py + 11); b.rotate(.35); b.strokeStyle = '#b4633f'; b.lineWidth = 3; for (const m of [-1, 1]) { b.beginPath(); b.arc(m * 8, -14, 6, m > 0 ? -1.6 : 1.6, m > 0 ? 1.3 : 4.7); b.stroke(); } b.fillStyle = '#cf7c50'; b.beginPath(); b.moveTo(-5, -20); b.lineTo(5, -20); b.lineTo(5, -14); b.quadraticCurveTo(17, -5, 4, 15); b.lineTo(-4, 15); b.quadraticCurveTo(-17, -5, -5, -14); b.closePath(); b.fill(); b.fillStyle = '#e39a68'; rr(-7, -23, 14, 4, 1.5, b); b.fill(); paw(0, -3, 1, '#7a3a20'); b.restore(); coral(px + 22, py + pr * .74, .9, '#d9688f'); coral(px - 26, py + pr * .74, .7, '#8fc7e0'); }
+    b.strokeStyle = '#2f8f5e'; b.lineWidth = 3; b.lineCap = 'round';
     for (let k = 0; k < 3; k++) { const sx = px - pr * .6 + k * pr * .55; b.beginPath(); b.moveTo(sx, py + pr); b.quadraticCurveTo(sx + 8, py + pr * .4, sx - 2, py + pr * .05); b.stroke(); }
     b.restore();
     b.fillStyle = 'rgba(0,0,0,.4)'; b.beginPath(); b.arc(px + 3, py + 5, pr + 9, 0, TAU); b.fill();
@@ -4049,19 +4056,23 @@ function roomDeep(b, ch) {
     b.fillStyle = '#4a3410'; for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; b.beginPath(); b.arc(px + Math.cos(a) * (pr + 4), py + Math.sin(a) * (pr + 4), 2.2, 0, TAU); b.fill(); }
     b.fillStyle = 'rgba(255,255,255,.18)'; b.beginPath(); b.ellipse(px - pr * .4, py - pr * .45, pr * .3, pr * .14, -.6, 0, TAU); b.fill();
   }
-  // the deck: a steel grating with seams, a yellow safety band, a depth number
-  const dy = TOP + 150;
-  b.fillStyle = '#0a2a30'; b.fillRect(0, dy, W, BOT - dy);
-  for (let y = dy; y < BOT; y += 56) for (let x = 0; x < W; x += 75) {
-    const gg = b.createLinearGradient(x, y, x, y + 56); gg.addColorStop(0, '#11353c'); gg.addColorStop(1, '#0b2a30');
-    b.fillStyle = gg; b.fillRect(x + 1, y + 1, 73, 54);
-    b.fillStyle = 'rgba(0,0,0,.25)'; for (let q = y + 8; q < y + 52; q += 8) b.fillRect(x + 6, q, 63, 3);
-    b.fillStyle = 'rgba(160,230,230,.06)'; for (let q = y + 11; q < y + 52; q += 8) b.fillRect(x + 6, q, 63, 1);
-  }
-  b.fillStyle = 'rgba(0,0,0,.5)'; for (let y = dy; y < BOT; y += 56) b.fillRect(0, y, W, 1.5);
-  hazardStripe(b, 0, dy - 8, W, 8, .85, 14);
-  for (let k = 0; k < 900; k++) { b.fillStyle = `rgba(${R() < .5 ? '160,240,230' : '0,0,0'},${.02 + R() * .04})`; b.fillRect(R() * W, dy + R() * (BOT - dy), 1.5, 1.5); }
-  b.save(); b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 64px ${FD}`; b.fillStyle = 'rgba(46,196,182,.08)'; b.fillText('-180', 225, 420); b.font = `900 32px ${FD}`; b.fillText('18', 225, 470); b.restore();
+  for (const [x, k] of [[158, .7], [292, 2.3]]) { C(x + 1, TOP + 27, 13, 'rgba(0,0,0,.4)'); C(x, TOP + 25, 12.5, '#b8862e'); C(x, TOP + 25, 9.6, '#eef3ea'); b.strokeStyle = '#d9493f'; b.lineWidth = 2; b.beginPath(); b.arc(x, TOP + 25, 7.4, -.6, .6); b.stroke(); b.strokeStyle = '#22313a'; b.lineWidth = 1.6; b.beginPath(); b.moveTo(x, TOP + 25); b.lineTo(x + Math.cos(k + 3) * 7, TOP + 25 + Math.sin(k + 3) * 7); b.stroke(); C(x, TOP + 25, 1.6, '#22313a'); }
+  // the deck: sea-green plates with lit edges, some of them grates, damp patches, sand blown into the corners
+  const dy = TOP + 150; b.fillStyle = '#08242a'; b.fillRect(0, dy, W, BOT - dy); b.save(); b.beginPath(); b.rect(0, dy, W, BOT - dy); b.clip();
+  for (let y = dy, j = 0; y < BOT; y += 58, j++) for (let x = j % 2 ? -45 : 0; x < W; x += 90) { const c = [['#2c6a70', '#1b484e'], ['#27616a', '#183f47'], ['#31716f', '#1f4d4c'], ['#2a6468', '#1a444a']][R() * 4 | 0], g2 = b.createLinearGradient(x, y, x + 80, y + 58); g2.addColorStop(0, c[0]); g2.addColorStop(1, c[1]); b.fillStyle = g2; rr(x + 1.5, y + 1.5, 87, 55, 4, b); b.fill(); b.fillStyle = 'rgba(200,250,240,.16)'; b.fillRect(x + 5, y + 2, 80, 1.5); b.fillStyle = 'rgba(0,0,0,.22)'; b.fillRect(x + 4, y + 54, 82, 2);
+    if (R() < .26) { b.fillStyle = 'rgba(4,24,30,.5)'; rr(x + 14, y + 11, 62, 36, 4, b); b.fill(); b.fillStyle = 'rgba(120,190,190,.24)'; for (let q = 0; q < 6; q++) b.fillRect(x + 20 + q * 10, y + 12, 2.4, 34); } else if (R() < .3) E(x + 45, y + 30, 20 + R() * 14, 7 + R() * 6, 'rgba(160,240,235,.07)', R()); for (const [u, v] of [[7, 8], [83, 8], [7, 50], [83, 50]]) { C(x + u + .6, y + v + .9, 2.4, 'rgba(0,0,0,.35)'); C(x + u, y + v, 2, '#6fa9ab'); } }
+  for (let k = 0; k < 900; k++) { b.fillStyle = `rgba(${R() < .5 ? '190,250,240' : '0,0,0'},${.03 + R() * .05})`; b.fillRect(R() * W, dy + R() * (BOT - dy), 1.5, 1.5); }
+  b.restore(); const sd = b.createLinearGradient(0, dy, 0, dy + 26); sd.addColorStop(0, 'rgba(0,0,0,.45)'); sd.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = sd; b.fillRect(0, dy, W, 26); hazardStripe(b, 0, dy - 8, W, 8, .85, 14);
+  // light from the portholes lying on the deck as three soft pools
+  for (const [x, r] of [[92, 62], [225, 76], [358, 62]]) { const pl = b.createRadialGradient(x, dy + 52, 4, x, dy + 52, r); pl.addColorStop(0, 'rgba(130,235,225,.13)'); pl.addColorStop(1, 'rgba(130,235,225,0)'); b.fillStyle = pl; b.fillRect(x - r, dy, r * 2, 52 + r); }
+  // the base's emblem inlaid in the deck: a compass rose in a ring of rope, an anchor with a cat's head and paws; muted so the play stands out
+  b.save(); b.translate(225, 408); C(0, 0, 138, 'rgba(4,22,28,.34)'); b.globalAlpha = .32; b.strokeStyle = '#f0c66a'; b.lineWidth = 9; b.beginPath(); b.arc(0, 0, 130, 0, TAU); b.stroke(); b.strokeStyle = '#17434a'; b.lineWidth = 2; for (let k = 0; k < 64; k++) { const q = k / 64 * TAU; b.beginPath(); b.moveTo(Math.cos(q) * 126, Math.sin(q) * 126); b.lineTo(Math.cos(q + .05) * 134, Math.sin(q + .05) * 134); b.stroke(); }
+  for (let k = 0; k < 16; k++) { const q = k / 16 * TAU, l = k % 4 === 0 ? 118 : k % 2 ? 84 : 102, w = k % 2 ? .06 : .1; for (const m of [-1, 1]) { b.fillStyle = m < 0 ? '#8fdcd2' : '#4f9c9a'; b.globalAlpha = k % 2 ? .1 : .16; b.beginPath(); b.moveTo(Math.sin(q) * l, -Math.cos(q) * l); b.lineTo(Math.sin(q + m * w * 3) * 48, -Math.cos(q + m * w * 3) * 48); b.lineTo(0, 0); b.closePath(); b.fill(); } }
+  b.globalAlpha = .32; b.strokeStyle = b.fillStyle = '#a5e6dc'; b.lineWidth = 11; b.beginPath(); b.moveTo(0, -20); b.lineTo(0, 74); b.moveTo(-30, 2); b.lineTo(30, 2); b.stroke(); b.lineWidth = 10; b.beginPath(); b.arc(0, 26, 50, .22, Math.PI - .22); b.stroke(); b.globalAlpha = 1; for (const m of [-1, 1]) paw(m * 51, 29, 3, 'rgba(165,230,220,.32)', m * .25);
+  b.fillStyle = 'rgba(165,230,220,.32)'; b.beginPath(); b.moveTo(-32, -44); b.lineTo(-30, -84); b.lineTo(-13, -70); b.quadraticCurveTo(0, -74, 13, -70); b.lineTo(30, -84); b.lineTo(32, -44); b.quadraticCurveTo(28, -20, 0, -18); b.quadraticCurveTo(-28, -20, -32, -44); b.closePath(); b.fill(); const ink = 'rgba(8,38,44,.66)'; for (const m of [-1, 1]) { E(m * 13, -48, 3.4, 4.8, ink); b.strokeStyle = ink; b.lineWidth = 1.8; for (const d of [-1, 1]) { b.beginPath(); b.moveTo(m * 18, -36 + d * 2); b.lineTo(m * 29, -38 + d * 5); b.stroke(); } b.beginPath(); b.arc(m * 3.4, -34, 3.4, .3, Math.PI - .3); b.stroke(); } E(0, -37, 3.2, 2.2, ink);
+  b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillStyle = 'rgba(240,198,106,.4)'; b.font = `900 20px ${FD}`; b.fillText('-180', -82, -22); b.fillText('18', 82, -22); b.restore();
+  // wet paw prints from the hatch
+  for (let k = 0; k < 7; k++) paw(80 + k * 17, 592 - k * 5 + (k % 2) * 9, 1.05, `rgba(170,240,235,${.4 - k * .045})`, 1.35);
   windowLight(b, ch, .04);
   // pipes along the walls with valves and a pressure gauge
   for (const [px, pw] of [[4, 14], [W - 18, 14]]) {
@@ -4086,6 +4097,16 @@ function roomDeep(b, ch) {
     b.fillStyle = '#4a5a60'; b.fillRect(tx + ox - 4, ty - 38, 8, 10);
     b.fillStyle = '#2ec4b6'; b.fillRect(tx + ox - 10, ty, 20, 5);
   }
+  paw(hx, hy, .9, '#ffe2cf');
+  // a lifebuoy with paws on the left, a sonar with a cat-shaped blip on the right
+  b.save(); b.translate(25, 300); C(1.5, 3, 20, 'rgba(0,0,0,.4)'); b.lineWidth = 9; b.lineCap = 'butt'; for (let k = 0; k < 8; k++) { b.strokeStyle = k % 2 ? '#f3efe4' : '#e0594a'; b.beginPath(); b.arc(0, 0, 15, k * TAU / 8, (k + 1.03) * TAU / 8); b.stroke(); } b.strokeStyle = 'rgba(255,255,255,.4)'; b.lineWidth = 1.5; b.beginPath(); b.arc(0, 0, 17.5, 3.4, 5); b.stroke(); b.strokeStyle = '#c9b48a'; b.lineWidth = 1.6; b.beginPath(); b.arc(0, 0, 20.5, 0, TAU); b.stroke(); b.restore();
+  b.save(); b.translate(W - 27, 316); b.fillStyle = 'rgba(0,0,0,.4)'; rr(-20, -28, 46, 62, 5, b); b.fill(); b.fillStyle = '#4c7479'; rr(-23, -32, 46, 62, 5, b); b.fill(); b.fillStyle = 'rgba(210,250,245,.3)'; b.fillRect(-19, -31, 38, 1.5); C(0, -10, 17.5, '#17343a'); C(0, -10, 15.5, '#0a2f22'); b.strokeStyle = 'rgba(110,235,150,.5)'; b.lineWidth = 1; for (const r of [5, 10, 15]) { b.beginPath(); b.arc(0, -10, r, 0, TAU); b.stroke(); } b.beginPath(); b.moveTo(-15, -10); b.lineTo(15, -10); b.moveTo(0, -25); b.lineTo(0, 5); b.stroke(); b.fillStyle = 'rgba(110,235,150,.28)'; b.beginPath(); b.moveTo(0, -10); b.arc(0, -10, 15, -1.5, -.7); b.fill(); b.fillStyle = '#9dffb8'; b.beginPath(); b.moveTo(3, -13); b.lineTo(3, -20); b.lineTo(5.5, -17.5); b.lineTo(8, -17.5); b.lineTo(10.5, -20); b.lineTo(10.5, -13); b.closePath(); b.fill(); C(-13, 18, 3.4, '#e0594a'); C(0, 18, 3.4, '#f0c66a'); C(13, 18, 3.4, '#5fd08a'); b.restore();
+  // seaweed and corals that found a way in, a starfish
+  weed(5, BOT - 104, 44, '#2f8f5e', 4); weed(14, BOT - 102, 30, '#46a66e', 3.4); weed(W - 7, BOT - 92, 46, '#2f8f5e', 4); weed(W - 17, BOT - 92, 30, '#46a66e', 3.4); coral(W - 78, BOT - 8, .9, '#d9688f'); coral(76, BOT - 8, .75, '#e8806a');
+  b.save(); b.translate(192, BOT - 24); b.rotate(.3); for (const [o, f2] of [[2, 'rgba(0,0,0,.35)'], [0, '#e8915a']]) { b.fillStyle = b.strokeStyle = f2; b.lineWidth = 5; b.beginPath(); for (let k = 0; k < 10; k++) { const q = k * TAU / 10 - Math.PI / 2, r = k % 2 ? 4 : 9; b.lineTo(Math.cos(q) * r, Math.sin(q) * r + o); } b.closePath(); b.fill(); b.stroke(); } for (let k = 0; k < 5; k++) { const q = k * TAU / 5 - Math.PI / 2; C(Math.cos(q) * 6, Math.sin(q) * 6, 1.1, '#ffd9b8'); } b.restore();
+  // on the deck: an old brass diving helmet with cat ears, a pair of flippers
+  b.save(); b.translate(132, BOT - 38); E(2, 17, 27, 6, 'rgba(0,0,0,.42)'); const br = b.createLinearGradient(-20, -20, 20, 16); br.addColorStop(0, '#f2cf7c'); br.addColorStop(.5, '#c4923a'); br.addColorStop(1, '#7a5418'); b.fillStyle = br; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(m * 19, -10); b.lineTo(m * 18, -32); b.lineTo(m * 4, -21); b.closePath(); b.fill(); } C(0, -4, 21, br); rr(-23, 9, 46, 9, 4, b); b.fill(); C(0, -4, 13, '#7a5418'); C(0, -4, 10.5, '#184f5a'); b.strokeStyle = '#b8862e'; b.lineWidth = 1.8; for (const x of [-4, 4]) { b.beginPath(); b.moveTo(x, -13); b.lineTo(x, 5); b.stroke(); } E(-4, -9, 4, 2, 'rgba(255,255,255,.55)', -.5); for (const x of [-16, -5, 6, 17]) C(x, 13.5, 1.6, '#6a4a14'); b.restore();
+  b.save(); b.translate(304, BOT - 32); for (const [x, q] of [[-11, -.22], [13, .16]]) { b.save(); b.translate(x, 0); b.rotate(q); b.fillStyle = 'rgba(0,0,0,.38)'; b.beginPath(); b.ellipse(3, 6, 14, 20, 0, 0, TAU); b.fill(); b.fillStyle = '#e0894a'; b.beginPath(); b.moveTo(-6, 18); b.lineTo(-13, -14); b.quadraticCurveTo(-8, -20, -4, -15); b.quadraticCurveTo(0, -21, 4, -15); b.quadraticCurveTo(8, -20, 13, -14); b.lineTo(6, 18); b.closePath(); b.fill(); b.strokeStyle = 'rgba(110,50,15,.5)'; b.lineWidth = 1.6; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(m * 2, 4); b.lineTo(m * 5, -12); b.stroke(); } b.fillStyle = '#8a4a1e'; rr(-7, 6, 14, 14, 5, b); b.fill(); paw(0, 13, .7, '#ffd9b8'); b.restore(); } b.restore();
   vignette(b, '0,8,10', .6);
   hudBars(b, ch, c => {
     c.strokeStyle = 'rgba(46,196,182,.25)'; c.lineWidth = 1.5;
