@@ -13560,7 +13560,7 @@ function drawWeekQuests(Y) {
     ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; fitFont(tr('q.' + id + '.t'), W - 170, 16, 900, FD); ctx.fillText(tr('q.' + id + '.t'), 80, y + 26);
     ctx.fillStyle = '#b9b2da'; fitFont(tr('q.' + id + '.d', goal), W - 170, 12, 800, FB); ctx.fillText(tr('q.' + id + '.d', goal), 80, y + 48);
     // progress bar
-    const bx = 80, bw = W - 32 - 64 - 80, by = y + 70;
+    const bx = 80, bw = W - 216, by = y + 70; // ends before the count
     ctx.fillStyle = '#15122a'; rr(bx, by, bw, 12, 6); ctx.fill();
     ctx.strokeStyle = '#3b3563'; ctx.lineWidth = 1; rr(bx, by, bw, 12, 6); ctx.stroke();
     if (n > 0) {
@@ -14169,6 +14169,43 @@ function chestIcon(x, y, s, open, glow) {
   }
   ctx.restore();
 }
+// the chest's corner of the attic: a round window with the moon, planks, a rug, and two of the team by the chest. They
+// wait while it ripens and cheer when it is ready or open
+function drawChestScene(x, y, w, h, joy) {
+  const t = RM ? 0 : T, cx = x + w / 2, fy = y + 112, team = teamDefs();
+  ctx.save(); rr(x, y, w, h, 24); ctx.clip();
+  const wall = ctx.createLinearGradient(0, y, 0, fy); wall.addColorStop(0, joy ? '#4a2f5e' : '#2a2352'); wall.addColorStop(1, joy ? '#7a4a4a' : '#3a2f60');
+  ctx.fillStyle = wall; ctx.fillRect(x, y, w, fy - y);
+  ctx.strokeStyle = 'rgba(15,10,34,.35)'; ctx.lineWidth = 2; for (let k = 1; k < 8; k++) { const px = x + k * w / 8; ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px, fy); ctx.stroke(); }
+  // roof beams
+  ctx.strokeStyle = '#5a3a24'; ctx.lineWidth = 11; for (const q of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + q * w / 2, y + 62); ctx.lineTo(cx + q * 84, y - 8); ctx.stroke(); }
+  // the round window
+  const wx = x + 74, wy = y + 50;
+  ctx.fillStyle = '#5a3a24'; circ(wx, wy, 25); ctx.fillStyle = '#131a44'; circ(wx, wy, 20);
+  ctx.fillStyle = '#fff3c4'; circ(wx + 5, wy - 4, 7); ctx.fillStyle = '#131a44'; circ(wx + 8.5, wy - 6, 6);
+  for (const [sx, sy, q] of [[-9, -7, 0], [-6, 8, 2], [9, 10, 4]]) { ctx.globalAlpha = .5 + .5 * Math.sin(t * 2 + q); star(wx + sx, wy + sy, 2, '#fff'); } ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#5a3a24'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(wx - 20, wy); ctx.lineTo(wx + 20, wy); ctx.moveTo(wx, wy - 20); ctx.lineTo(wx, wy + 20); ctx.stroke();
+  // a shelf with yarn on the other side
+  ctx.fillStyle = '#6e4a2c'; rr(x + w - 104, y + 58, 56, 6, 2); ctx.fill();
+  [['#ff8fb1', 0], ['#5ce1c6', 19], ['#ffc857', 38]].forEach(([c, dx]) => { const bx = x + w - 94 + dx, by = y + 50; ctx.fillStyle = c; circ(bx, by, 8); ctx.strokeStyle = 'rgba(20,12,40,.35)'; ctx.lineWidth = 1.2; for (const a of [.5, 1.3]) { ctx.beginPath(); ctx.ellipse(bx, by, 8, 3, a, 0, TAU); ctx.stroke(); } });
+  // the floor fades into the card
+  const fl = ctx.createLinearGradient(0, fy, 0, y + 150); fl.addColorStop(0, '#6e4630'); fl.addColorStop(1, '#1a1636');
+  ctx.fillStyle = fl; ctx.fillRect(x, fy, w, 38);
+  ctx.fillStyle = 'rgba(217,87,127,.5)'; ctx.beginPath(); ctx.ellipse(cx, y + 133, 128, 14, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,209,102,.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(cx, y + 133, 120, 10.5, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  if (joy && !LOWFX) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, y + 88); ctx.fillStyle = 'rgba(255,214,120,.10)';
+    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + t * .2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 240, Math.sin(a) * 240); ctx.lineTo(Math.cos(a + .24) * 240, Math.sin(a + .24) * 240); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+  [team[0], team[1]].forEach((d, i) => {
+    if (!d) return;
+    const q = i ? 1 : -1, hx = cx + q * 98, hop = joy ? Math.abs(Math.sin(t * 5 + i)) * 7 : Math.sin(t * 1.8 + i * 2) * 1;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(hx, y + 134, 22, 4.5, 0, 0, TAU); ctx.fill();
+    drawHero(d, hx, y + 111 - hop, 23, null, { look: [-q, .1], mood: joy ? 'happy' : null });
+  });
+  ctx.restore();
+}
 function drawChest() {
   UI = [];
   const c = CHEST, k = RM ? 1 : Math.min(1, (T - c.t0) / .25), ready = chestReady(), x = 40, w = W - 80, y = 220, h = 380;
@@ -14178,7 +14215,9 @@ function drawChest() {
   ctx.fillStyle = 'rgba(8,6,18,.86)'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(x, y + 8, w, h, 24); ctx.fill();
   ctx.fillStyle = '#1a1636'; rr(x, y, w, h, 24); ctx.fill();
-  ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2; rr(x, y, w, h, 24); ctx.stroke();
+  drawChestScene(x, y, w, h, ready || !!c.reward);
+  ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2.5; rr(x, y, w, h, 24); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; rr(x + 5, y + 5, w - 10, h - 10, 20); ctx.stroke();
   const rw = c.reward, bob = RM ? 0 : Math.sin(T * 3) * 4;
   chestIcon(W / 2, y + 96 + (rw ? 0 : bob), 42, !!rw, ready || !!rw);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -14187,15 +14226,29 @@ function drawChest() {
   if (rw) {
     // what came out of it
     const k2 = Object.keys(rw)[0], name = k2 === 'wind' ? tr('secondWind') : tr(k2 === 'heart' ? 'boostHeart' : 'boostMeter');
-    const ry = y + 214;
-    if (k2 === 'heart') heart(W / 2 - 70, ry, 11, '#ff5d7a'); else if (k2 === 'wind') windIcon(W / 2 - 70, ry, 12); else rewardIcon({ meter: 1 }, W / 2 - 70, ry);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; fitFont('+1 ' + name, w - 150, 18, 900, FD); ctx.fillText('+1 ' + name, W / 2 - 50, ry + 1);
+    // the prize pops in on a gold plaque
+    const ry = y + 208, col = k2 === 'heart' ? '#ff5d7a' : k2 === 'wind' ? '#5ce1c6' : '#ff8fb1', pk = RM || c.t1 == null ? 1 : Math.max(0, Math.min(1, (T - c.t1 - .3) / .4)), sc = pk < 1 ? easeOutBack(pk) : 1;
+    fitFont('+1 ' + name, w - 130, 18, 900, FD); const tw = ctx.measureText('+1 ' + name).width, pw = tw + 76, px = W / 2 - pw / 2;
+    if (pk > 0) {
+      ctx.save(); ctx.translate(W / 2, ry); ctx.scale(sc, sc); ctx.translate(-W / 2, -ry);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, ry, 110, hexRgb(col), .3); ctx.restore();
+      const pg = ctx.createLinearGradient(px, 0, px + pw, 0); pg.addColorStop(0, hexA(col, .38)); pg.addColorStop(1, hexA(col, .12));
+      ctx.fillStyle = '#1d1938'; rr(px, ry - 20, pw, 40, 20); ctx.fill(); ctx.fillStyle = pg; rr(px, ry - 20, pw, 40, 20); ctx.fill();
+      ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2; rr(px, ry - 20, pw, 40, 20); ctx.stroke();
+      if (k2 === 'heart') heart(px + 28, ry, 11, '#ff5d7a'); else if (k2 === 'wind') windIcon(px + 28, ry, 12); else rewardIcon({ meter: 1 }, px + 28, ry);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; ctx.fillText('+1 ' + name, px + 54, ry + 1); ctx.restore();
+    }
     ctx.textAlign = 'center';
   } else if (!chestOn()) {
     ctx.fillStyle = '#c9c2e6'; ctx.font = `800 14px ${FB}`; wrap(tr('dailyTgOnly'), W / 2, y + 210, w - 50, 19);
   } else if (!ready) {
     const mins = Math.ceil(Math.max(0, DAILY.chestAt - Date.now()) / 60000), hh = Math.floor(mins / 60), mm = mins % 60;
-    ctx.fillStyle = '#f4efe6'; ctx.font = `900 20px ${FD}`; ctx.fillText(mins > 0 ? tr('chestLeft', hh, mm) : tr('chestSoon'), W / 2, y + 206);
+    // the time left on a pill with a ticking clock
+    const lt = mins > 0 ? tr('chestLeft', hh, mm) : tr('chestSoon'), ly = y + 206; fitFont(lt, w - 110, 19); const tw = ctx.measureText(lt).width, pw = tw + 62, px = W / 2 - pw / 2;
+    ctx.fillStyle = '#0f0c22'; rr(px, ly - 18, pw, 36, 18); ctx.fill(); ctx.strokeStyle = 'rgba(255,200,87,.45)'; ctx.lineWidth = 1.5; rr(px, ly - 18, pw, 36, 18); ctx.stroke();
+    ctx.fillStyle = '#ffc857'; circ(px + 21, ly, 10); ctx.fillStyle = '#fff8e0'; circ(px + 21, ly, 7.5);
+    const ha = RM ? .6 : T * .8; ctx.strokeStyle = '#3a2f5a'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px + 21, ly - 5); ctx.lineTo(px + 21, ly); ctx.lineTo(px + 21 + Math.cos(ha) * 4.5, ly + Math.sin(ha) * 4.5); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; ctx.fillText(lt, px + 42, ly + 1); ctx.textAlign = 'center';
   }
   if (chestOn() || c.msg) { ctx.fillStyle = '#b9b2da'; ctx.font = `800 13px ${FB}`; wrap(c.msg || tr('chestInfo'), W / 2, y + 244, w - 50, 18); }
   if (ready && !rw) uiBtn(x + 30, y + h - 66, w - 60, 48, c.busy ? tr('payWait') : tr('chestOpen'), takeChest, true);
