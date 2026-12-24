@@ -15278,6 +15278,52 @@ function drawStory() {
   uiBtn(W - 150, 736, 130, 42, tr('storySkip'), () => storyNext(true), false);
 }
 
+// the end screen's stage: a window onto the room behind the team. A win gets turning rays, a loss dims it and the
+// level's robots gloat at the back
+function drawEndStage(win, c) {
+  if (G.endArtAt == null || G.endArtWin !== win) { G.endArtAt = T; G.endArtWin = win; }
+  const x = 22, y = 54, w = W - 44, h = 142, t = RM ? 0 : T, col = win ? G.ch.col : '#ff6b85';
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, w, h, 22); ctx.fill();
+  ctx.save(); rr(x, y, w, h, 22); ctx.clip();
+  ctx.fillStyle = '#15122a'; ctx.fillRect(x, y, w, h);
+  if (c != null) drawRoomPart(c, 0, TOP + 30, W, W * h / w, x, y, w, h);
+  ctx.fillStyle = win ? 'rgba(14,11,32,.2)' : 'rgba(34,8,26,.6)'; ctx.fillRect(x, y, w, h);
+  if (win) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (!LOWFX) {
+      ctx.translate(W / 2, y + h - 10); ctx.fillStyle = 'rgba(255,214,120,.10)';
+      for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + t * .15; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 300, Math.sin(a) * 300); ctx.lineTo(Math.cos(a + .24) * 300, Math.sin(a + .24) * 300); ctx.closePath(); ctx.fill(); }
+      ctx.translate(-W / 2, -(y + h - 10));
+    }
+    glowAt(W / 2, y + h - 10, 170, '255,200,87', .28); ctx.restore();
+  } else {
+    const types = [...new Set((G.lvl.waves || []).flat().map(e => e[0]))].filter(q => q !== 'boss').slice(0, 3);
+    if (!types.length) types.push('vac');
+    types.forEach((q, i) => drawFoe(q, W / 2 + (i - (types.length - 1) / 2) * 104, y + 38 - Math.abs(Math.sin(t * 3 + i * 1.3)) * 5, 19));
+  }
+  // the floor the team stands on
+  const fg = ctx.createLinearGradient(0, y + h - 40, 0, y + h); fg.addColorStop(0, 'rgba(10,8,24,0)'); fg.addColorStop(1, 'rgba(10,8,24,.75)');
+  ctx.fillStyle = fg; ctx.fillRect(x, y + h - 40, w, 40);
+  const n = G.heroes.length, step = n > 4 ? 80 : 90;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.ellipse(W / 2 + (i - (n - 1) / 2) * step, 180, 27, 6, 0, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = col; ctx.lineWidth = 2.5; rr(x, y, w, h, 22); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; rr(x + 5, y + 5, w - 10, h - 10, 18); ctx.stroke();
+}
+// a star of the result: a gold one drops into its socket with a flash, a missed one stays an empty socket
+function endStar(x, y, r, got, age) {
+  star(x, y, r, '#1d1838', '#4a4278');
+  if (!got || age <= 0) return;
+  const k = Math.min(1, age / .35), sc = easeOutBack(k) * (RM ? 1 : 1 + Math.sin(T * 3 + x) * .03);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x, y, r * 2, '255,200,87', .3 + .5 * Math.max(0, 1 - age / .6)); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  star(0, 2.5, r, '#a8661a');
+  const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#fff0b0'); g.addColorStop(.45, '#ffc857'); g.addColorStop(1, '#f09a2e');
+  star(0, 0, r, g);
+  star(0, -1, r * .55, 'rgba(255,255,255,.28)');
+  ctx.restore();
+  if (age < .7) for (let q = 0; q < 8; q++) { const a = q / 8 * TAU, f = age / .7; star(x + Math.cos(a) * r * (1 + f), y + Math.sin(a) * r * (1 + f), 4 * (1 - f), '#ffe9a8'); }
+}
 function drawEnd() {
   const win = G.state === 'win';
   ctx.fillStyle = G.ch.shade; ctx.fillRect(0, 0, W, H);
@@ -15288,6 +15334,7 @@ function drawEnd() {
     for (const p of G.confetti) drawPart(p);
   }
   chTrim(c, 0, 0, W, G.ch.col + '44'); chTrim(c, 0, H - 10, W, G.ch.col + '44');
+  drawEndStage(win, c);
   G.heroes.forEach((h, i) => drawHero(h, W / 2 + (i - (G.heroes.length - 1) / 2) * (G.heroes.length > 4 ? 80 : 90), 150 + (win ? Math.abs(Math.sin(T * 5 + i)) * -14 : 6), 28, null, { mood: win ? 'happy' : 'sad', look: [0, 1] }));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = win ? '#ffc857' : '#ff6b85'; ctx.font = `900 34px ${FD}`;
@@ -15298,8 +15345,7 @@ function drawEnd() {
   let y0 = 320;
   if (win) {
     for (let s = 0; s < 3; s++) {
-      const pop = s < G.stars ? 1 + Math.sin(T * 5 + s) * .06 : 1;
-      star(W / 2 - 60 + s * 60, 322, 24 * pop, s < G.stars ? '#ffc857' : '#2f2a52', s < G.stars ? null : '#3b3563');
+      endStar(W / 2 - 60 + s * 60, 322, 24, s < G.stars, RM ? 9 : T - G.endArtAt - .25 - s * .22);
     }
     y0 = 382;
   }
@@ -15313,7 +15359,10 @@ function drawEnd() {
   const rows = [[tr('st.knots'), st.knots], [tr('st.lasers'), st.lasers], [tr('st.crits'), st.crits], [tr('st.portals'), st.portals]].filter(([, v]) => v > 0);
   rows.forEach(([k, v], i) => {
     const y = y0 + i * 34;
-    ctx.fillStyle = '#231e44'; rr(80, y - 14, W - 160, 28, 10); ctx.fill();
+    const rg = ctx.createLinearGradient(80, 0, W - 80, 0); rg.addColorStop(0, '#2e2859'); rg.addColorStop(1, '#1f1a40');
+    ctx.fillStyle = rg; rr(80, y - 14, W - 160, 28, 10); ctx.fill();
+    ctx.strokeStyle = '#3b3563'; ctx.lineWidth = 1.5; rr(80, y - 14, W - 160, 28, 10); ctx.stroke();
+    ctx.fillStyle = G.ch.col; rr(85, y - 7, 3.5, 14, 2); ctx.fill();
     ctx.textAlign = 'left'; ctx.fillStyle = '#c9c2e6'; ctx.font = `700 13px ${FB}`; ctx.fillText(k, 96, y);
     ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = `900 16px ${FD}`; ctx.fillText(v, W - 96, y);
   });
