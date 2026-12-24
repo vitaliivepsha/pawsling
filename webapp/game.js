@@ -13347,42 +13347,87 @@ function guideArt(key, cx, cy) {
   const hero = id => HEROES.find(h => h.id === id), t = RM ? 0 : T;
   const thread = (pts, col, w = 4) => { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
   const bang = (x, y, col, r = 14) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x, y, r * 1.8, hexRgb(col), .7); ctx.restore(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); };
+  // little looping scenes that act the rule out; with reduced motion they stand still on a telling frame
+  const loop = (sec, still) => (RM ? still : frac(T / sec)), seg = (p, u, v) => Math.max(0, Math.min(1, (p - u) / (v - u))), mix = (u, v, k) => u + (v - u) * k;
+  const badge = (x, y, r, txt, col) => { ctx.fillStyle = col; circ(x, y, r); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = `900 ${r * 1.2}px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 1); };
   if (key === 'b0') {
-    ctx.fillStyle = '#fff'; for (let i = 1; i <= 4; i++) circ(cx - 4 + i * 6, cy - 2 - i * 6, 2.2 - i * .2);
-    drawHero(hero('mochi'), cx - 10, cy + 12, 16, null, { look: [.7, -.7] });
+    // pulled back, then off it goes along the dots
+    const p = loop(2.2, .4), pull = seg(p, 0, .45), fly = seg(p, .6, .9), hx = mix(cx - 4 - pull * 12, cx + 44, fly), hy = mix(cy + 4 + pull * 12, cy - 44, fly);
+    if (!fly) {
+      ctx.fillStyle = '#fff'; for (let i = 1; i <= 4; i++) { ctx.globalAlpha = pull * (1.1 - i * .18); circ(cx - 2 + i * 7.5, cy + 2 - i * 7.5, 2.4 - i * .2); } ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(255,200,87,.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx - 4, cy + 4); ctx.lineTo(hx, hy); ctx.stroke();
+    } else thread([[cx - 16, cy + 16], [hx, hy]], '#ff9f43', 3);
+    drawHero(hero('mochi'), hx, hy, 14, null, { look: [.7, -.7], hat: false });
   } else if (key === 'b1') {
-    drawHero(hero('bandit'), cx - 13, cy + 9, 14, null, {}); drawHero(hero('pixel'), cx + 14, cy - 9, 14, null, {});
+    // above: a bounce back off the robot; below: straight through it
+    const p = loop(2.4, .3), k1 = p < .4 ? seg(p, .05, .4) : 1 - seg(p, .4, .8), k2 = seg(p, .05, .85);
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 32, cy); ctx.lineTo(cx + 32, cy); ctx.stroke();
+    drawFoe('vac', cx + 21, cy - 18, 10); drawFoe('vac', cx + 2, cy + 18, 10);
+    const x1 = mix(cx - 24, cx + 3, k1), x2 = mix(cx - 25, cx + 26, RM ? .85 : k2);
+    thread([[cx - 34, cy - 16], [x1, cy - 16]], 'rgba(255,159,67,.8)', 2.5); thread([[cx - 34, cy + 18], [x2, cy + 18]], 'rgba(177,140,255,.8)', 2.5);
+    drawHero(hero('mochi'), x1, cy - 18, 9, null, { look: [1, 0], hat: false }); drawHero(hero('pixel'), x2, cy + 18, 9, null, { look: [1, 0], hat: false });
+    if (Math.abs(p - .4) < .05) star(cx + 11, cy - 18, 6, '#ffe066');
   } else if (key === 'b2') {
-    drawFoe('vac', cx - 4, cy + 6, 20);
-    ctx.fillStyle = '#ff3b5c'; circ(cx + 16, cy - 14, 10); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + 16, cy - 14, 10, 0, TAU); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = `900 12px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('1', cx + 16, cy - 13);
+    // the last turn: a red number and a dotted line to the target
+    const pu = .5 + .5 * Math.sin(t * 5);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx - 11, cy - 10, 28, '255,59,92', .3 + .3 * pu); ctx.restore();
+    ctx.strokeStyle = '#ff6b85'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.lineDashOffset = -t * 14; ctx.beginPath(); ctx.moveTo(cx - 2, cy); ctx.lineTo(cx + 14, cy + 15); ctx.stroke(); ctx.setLineDash([]);
+    drawFoe('vac', cx - 11, cy - 9, 16); drawHero(hero('bandit'), cx + 19, cy + 20, 10, null, { look: [-.8, -.8], hat: false });
+    badge(cx + 7, cy - 23, 8.5 + pu, '1', '#ff3b5c');
   } else if (key === 'b3') {
-    heart(cx - 18, cy - 4, 8, '#ff5d7a'); heart(cx, cy - 4, 8, '#ff5d7a'); heart(cx + 18, cy - 4, 8, 'rgba(59,53,99,.9)');
-    ctx.fillStyle = '#ffe066'; for (let k = 0; k < 3; k++) { const a = t * 3 + k * TAU / 3; star(cx + Math.cos(a) * 14, cy + 20 + Math.sin(a) * 4, 4, '#ffe066'); }
+    // hearts run out one by one, then stars circle over the sleeper
+    const p = loop(3.2, .85), left = 3 - Math.floor(Math.min(.999, p / .66) * 4), n = Math.max(0, left), ko = n === 0;
+    for (let k = 0; k < 3; k++) heart(cx - 17 + k * 17, cy - 24, 7, k < n ? '#ff5d7a' : 'rgba(80,72,128,.9)');
+    ctx.save(); if (ko) { ctx.globalAlpha = .6; ctx.translate(cx, cy + 12); ctx.rotate(.16); ctx.translate(-cx, -cy - 12); }
+    drawHero(hero('nugget'), cx, cy + 12, 17, null, { mood: ko ? 'happy' : p > .05 && p % .165 < .05 ? 'hurt' : null, hat: false }); ctx.restore();
+    if (ko) { ctx.fillStyle = '#c9c2e6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (let q = 0; q < 2; q++) { const f = RM ? .3 + q * .35 : frac(t * .6 + q * .5); ctx.globalAlpha = Math.sin(f * Math.PI); ctx.font = `900 ${8 + f * 5}px ${FD}`; ctx.fillText('z', cx + 18 + f * 9, cy + 4 - f * 20); } ctx.globalAlpha = 1; }
+    if (ko) for (let k = 0; k < 3; k++) { const a = t * 3 + k * TAU / 3; star(cx + Math.cos(a) * 17, cy - 9 + Math.sin(a) * 4, 4, '#ffe066'); }
   } else if (key === 'b4') {
-    drawHero(hero('mochi'), cx - 12, cy + 8, 14, null, { mood: 'happy' }); drawHero(hero('nugget'), cx + 14, cy - 8, 14, null, { mood: 'happy' });
-    star(cx + 2, cy - 2, 6, '#ffe066');
+    // a touch, and the friend's purr goes round
+    const p = loop(2.2, .6), k = seg(p, 0, .3), w = seg(p, .3, 1);
+    if (w > 0) for (const q of [0, .25]) { const f = w - q; if (f > 0) { ctx.strokeStyle = `rgba(255,159,67,${.9 * (1 - f)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx - 11, cy + 8, 12 + f * 34, 0, TAU); ctx.stroke(); } }
+    drawHero(hero('mochi'), cx - 11, cy + 8, 14, null, { mood: w > 0 ? 'happy' : null, hat: false }); drawHero(hero('nugget'), mix(cx + 34, cx + 13, k), mix(cy - 30, cy - 9, k), 13, null, { mood: w > 0 ? 'happy' : null, look: [-.7, .7], hat: false });
+    if (w > 0 && w < .35) star(cx + 2, cy, 9 * (1 - w), '#ffe066');
   } else if (key === 'b5') {
-    ctx.fillStyle = '#231e44'; rr(cx - 28, cy - 9, 56, 18, 9); ctx.fill();
-    ctx.fillStyle = '#ffd166'; rr(cx - 28, cy - 9, 56, 18, 9); ctx.fill();
-    ctx.fillStyle = '#15122a'; ctx.font = `900 11px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('×2', cx, cy + 1);
-    thread([[cx - 24, cy + 24], [cx, cy + 16], [cx + 24, cy + 24]], '#ffd166', 3);
+    // the meter fills, turns gold and the golden shot with a double hit goes off
+    const p = loop(3, .85), f = seg(p, 0, .55), z = seg(p, .62, .9), full = f >= 1;
+    if (z > 0) { const hx = mix(cx - 40, cx + 14, z); thread([[cx - 40, cy + 2], [hx, cy - 10 + (1 - z) * 6]], '#ffd166', 5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(hx, cy - 10, 26, '255,209,102', .7); ctx.restore(); drawHero(hero('pixel'), hx, cy - 10, 13, null, { look: [1, 0], hat: false }); }
+    else { drawHero(hero('pixel'), cx, cy - 9, 13, null, { mood: full ? 'happy' : null, hat: false }); }
+    ctx.fillStyle = '#0e0b20'; rr(cx - 28, cy + 13, 56, 13, 6.5); ctx.fill();
+    ctx.fillStyle = full ? '#ffd166' : '#ff8fb1'; rr(cx - 28, cy + 13, 13 + 43 * f, 13, 6.5); ctx.fill();
+    ctx.strokeStyle = full ? '#fff3c4' : '#4a4278'; ctx.lineWidth = 1.5; rr(cx - 28, cy + 13, 56, 13, 6.5); ctx.stroke();
+    if (full) { ctx.fillStyle = '#15122a'; ctx.font = `900 10px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('×2', cx, cy + 20.5); }
   } else if (key === 'b6') {
-    drawHero(hero('pixel'), cx - 12, cy + 10, 14, null, { look: [.8, -.6] });
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx + 16, cy - 14, 14, '255,60,90', .9); ctx.restore(); ctx.fillStyle = '#fff'; circ(cx + 16, cy - 14, 2.5);
+    // after the red dot, into box A and out of box B
+    const p = loop(3, .25), box = (x, y, l) => { ctx.fillStyle = '#e3aa6a'; ctx.beginPath(); ctx.moveTo(x - 10, y - 7); ctx.lineTo(x - 14, y - 12); ctx.lineTo(x + 14, y - 12); ctx.lineTo(x + 10, y - 7); ctx.fill(); ctx.fillStyle = '#c98a4b'; rr(x - 11, y - 8, 22, 17, 2.5); ctx.fill(); ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 1.2; rr(x - 11, y - 8, 22, 17, 2.5); ctx.stroke(); ctx.fillStyle = '#3a2413'; ctx.font = `900 12px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(l, x, y + 1.5); };
+    const i1 = seg(p, 0, .4), o1 = seg(p, .5, .85), lx = p < .5 ? cx - 18 : cx + 18 + o1 * 6, ly = p < .5 ? mix(cy - 22, cy + 6, i1) : cy - 12 - o1 * 14;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(lx, ly, 12, '255,60,90', .9); ctx.restore(); ctx.fillStyle = '#ff3b5c'; circ(lx, ly, 3); ctx.fillStyle = '#fff'; circ(lx, ly, 1.3);
+    if (p < .4) drawHero(hero('pixel'), cx - 18, mix(cy - 38, cy + 4, i1), 10 * (1 - .5 * seg(p, .3, .4)), null, { look: [0, 1], hat: false });
+    if (p > .5) drawHero(hero('pixel'), cx + 18, mix(cy + 4, cy - 16, o1), 5 + 5 * seg(p, .5, .6), null, { look: [.3, -1], hat: false });
+    box(cx - 18, cy + 20, 'A'); box(cx + 18, cy + 20, 'B');
   } else if (key === 'b7') {
-    star(cx - 20, cy + 4, 9, '#ffc857'); star(cx, cy - 4, 11, '#ffc857'); star(cx + 20, cy + 4, 9, '#ffc857');
-    ctx.save(); ctx.translate(cx, cy + 22); drawHat('crown', 16); ctx.restore();
-  } else if (key === 'k0') {
-    thread([[cx - 26, cy + 20], [cx + 26, cy - 20]], '#ff9f43'); thread([[cx - 26, cy - 20], [cx + 26, cy + 20]], '#b18cff'); bang(cx, cy, '#ff8fb1');
+    const p = loop(3.6, .9) * 3.6;
+    endStar(cx - 20, cy - 4, 10, true, RM ? 9 : p - .3); endStar(cx, cy - 13, 12, true, RM ? 9 : p - .7); endStar(cx + 20, cy - 4, 10, true, RM ? 9 : p - 1.1);
+    if (RM || p > 1.6) { ctx.save(); ctx.translate(cx, cy + 27); const k = RM ? 1 : easeOutBack(Math.min(1, (p - 1.6) / .35)); ctx.scale(k, k); drawHat('crown', 19); ctx.restore(); }
+  } else if (key === 'k0' || key === 'k2') {
+    // an old thread lies there, another hero crosses it: a knot goes off at the crossing (a golden one hits harder)
+    const gold = key === 'k2', p = loop(2.6, .62), k = seg(p, .08, .6), hx = mix(cx - 28, cx + 28, k), hy = mix(cy - 24, cy + 24, k), boom = seg(p, .34, .8);
+    thread([[cx - 30, cy + 22], [cx + 30, cy - 22]], gold ? '#ffd166' : '#ff9f43', gold ? 5 : 4);
+    if (k > 0) thread([[cx - 30, cy - 26], [hx, hy]], '#b18cff');
+    if (boom > 0 && boom < 1) {
+      const c2 = gold ? '#ffd166' : '#ff8fb1', r = (gold ? 24 : 17) * Math.sqrt(boom); ctx.globalAlpha = 1 - boom * .7; bang(cx, cy, c2, r);
+      for (let q = 0; q < (gold ? 8 : 5); q++) { const a = q / (gold ? 8 : 5) * TAU + .4; star(cx + Math.cos(a) * r * 1.15, cy + Math.sin(a) * r * 1.15, 4 * (1 - boom) + 1, gold ? '#fff3c4' : '#ffc4d6'); } ctx.globalAlpha = 1;
+    }
+    drawHero(hero('pixel'), hx, hy, 9, null, { look: [1, .8], hat: false });
   } else if (key === 'k1') {
-    ctx.globalAlpha = .35; thread([[cx - 26, cy + 18], [cx - 6, cy - 10], [cx + 26, cy + 6]], '#5ce1c6'); ctx.globalAlpha = 1;
-    thread([[cx - 26, cy - 18], [cx + 4, cy + 20], [cx + 26, cy - 14]], '#ff9f43');
-    ctx.fillStyle = '#fff'; ctx.font = `900 13px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('2', cx + 18, cy + 22);
-  } else if (key === 'k2') {
-    thread([[cx - 26, cy + 20], [cx + 26, cy - 20]], '#ffd166', 5); thread([[cx - 26, cy - 20], [cx + 26, cy + 20]], '#ff9f43'); bang(cx, cy, '#ffd166', 16);
+    // a thread lives for two turns: bright, faint, gone
+    const p = loop(3, .15), left = p < .4 ? 2 : p < .8 ? 1 : 0, al = left === 2 ? 1 : left === 1 ? .45 : .45 * (1 - seg(p, .8, .9));
+    ctx.globalAlpha = al; thread([[cx - 34, cy + 18], [cx - 12, cy - 14], [cx + 8, cy + 14], [cx + 24, cy - 8]], '#ff9f43'); ctx.globalAlpha = 1;
+    drawHero(hero('mochi'), cx + 23, cy - 9, 9, null, { hat: false });
+    badge(cx - 18, cy - 22, 9, String(left), left === 2 ? '#2fb39a' : left ? '#e0913a' : '#6f6893');
   } else if (key === 'k3') {
-    bang(cx - 18, cy - 10, KNOT_COL.fire, 9); bang(cx + 18, cy - 10, KNOT_COL.purr, 11); bang(cx, cy + 14, KNOT_COL.trash, 9);
+    // the three special knots as bows in their colours
+    [[cx - 17, cy - 13, KNOT_COL.fire], [cx + 17, cy - 13, KNOT_COL.purr], [cx, cy + 16, KNOT_COL.trash]].forEach(([x, y, col], i) => drawKnotMark(x, y + Math.sin(t * 2.4 + i * 2) * 1.5, 10, col));
   } else if (key === 'k4') {
     drawFoe('vac', cx - 14, cy - 12, 11); drawFoe('spray', cx + 14, cy - 12, 10); drawFoe('vac', cx, cy + 12, 11);
     ctx.globalAlpha = .8; thread([[cx - 28, cy + 2], [cx + 28, cy - 2]], '#ff9f43', 3); thread([[cx - 6, cy - 28], [cx + 6, cy + 28]], '#5ce1c6', 3); ctx.globalAlpha = 1;
@@ -13592,13 +13637,16 @@ function drawGuide() {
     ctx.font = `800 13px ${FB}`;
     const lines = splitLines(e.desc, tw), h = Math.max(92, 44 + lines.length * 18 + 12) + (e.kills >= 0 ? 14 : 0);
     if (y - GUIDE.y < H && y + h - GUIDE.y > GUIDE_TOP) {
-      ctx.fillStyle = '#1d1938'; rr(16, y, W - 32, h, 16); ctx.fill();
-      ctx.strokeStyle = '#3b3563'; ctx.lineWidth = 1.5; rr(16, y, W - 32, h, 16); ctx.stroke();
+      const cg = ctx.createLinearGradient(16, 0, W - 16, 0); cg.addColorStop(0, '#26204a'); cg.addColorStop(1, '#1a1633');
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; rr(16, y + 3, W - 32, h, 16); ctx.fill();
+      ctx.fillStyle = cg; rr(16, y, W - 32, h, 16); ctx.fill();
+      ctx.strokeStyle = GUIDE.tab === 2 ? '#3b3563' : hexA(e.col, .3); ctx.lineWidth = 1.5; rr(16, y, W - 32, h, 16); ctx.stroke();
       const ay = y + h / 2;
       const ag = ctx.createLinearGradient(0, ay - 36, 0, ay + 36);
       ag.addColorStop(0, '#2e2859'); ag.addColorStop(1, '#1a1633');
       ctx.fillStyle = ag; rr(28, ay - 36, 72, 72, 14); ctx.fill();
       ctx.save(); rr(28, ay - 36, 72, 72, 14); ctx.clip(); guideArt(e.art, 64, ay); ctx.restore();
+      ctx.strokeStyle = GUIDE.tab === 2 ? 'rgba(255,255,255,.08)' : hexA(e.col, .4); ctx.lineWidth = 1.5; rr(28, ay - 36, 72, 72, 14); ctx.stroke();
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillStyle = e.col; fitFont(e.title, e.kills >= 0 ? tw - 92 : tw, 16); ctx.fillText(e.title, 114, y + 24);
       if (e.kills >= 0) {
