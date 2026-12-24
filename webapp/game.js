@@ -4218,7 +4218,10 @@ function roomPlant(b, ch) {
 
 const SUB = { lamps: [70, 225, 380], sign: [225, TOP + 96], clock: [W - 54, TOP + 92], map: [60, TOP + 76] };
 function roomSubway(b, ch) {
-  const R = seeded(457);
+  const R = seeded(457), C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  const paw = (x, y, k, f, q = 0) => { b.save(); b.translate(x, y); b.rotate(q); b.scale(k, k); E(0, 1.6, 4.6, 3.8, f); for (const [dx, dy] of [[-5, -2.6], [-1.8, -5.3], [1.8, -5.3], [5, -2.6]]) C(dx, dy, 1.7, f); b.restore(); };
+  const headPath = (x, y, k) => { b.beginPath(); for (const [i, u, v] of [[0, -15, 3], [1, -14, -15], [1, -6, -9], [1, 6, -9], [1, 14, -15], [1, 15, 3]]) i ? b.lineTo(x + u * k, y + v * k) : b.moveTo(x + u * k, y + v * k); b.quadraticCurveTo(x + 13 * k, y + 13 * k, x, y + 14 * k); b.quadraticCurveTo(x - 13 * k, y + 13 * k, x - 15 * k, y + 3 * k); b.closePath(); };
+  b.lineCap = 'round'; b.lineJoin = 'round';
   // the station wall: cream tiles gone grubby, a red band, an arched ceiling with strip lights
   const g = b.createLinearGradient(0, TOP, 0, BOT);
   g.addColorStop(0, '#221a1e'); g.addColorStop(1, '#0d090a');
@@ -4226,21 +4229,24 @@ function roomSubway(b, ch) {
   const wy = TOP + 34, wh = 170;
   for (let y = wy, j = 0; y < wy + wh; y += 17, j++) for (let x = (j % 2) * -11; x < W; x += 22) {
     const v = 200 + R() * 30 | 0;
-    b.fillStyle = `rgba(${v},${v - 10},${v - 25},${.13 + R() * .05})`; b.fillRect(x + 1, y + 1, 20, 15);
-    b.fillStyle = 'rgba(255,255,255,.05)'; b.fillRect(x + 2, y + 2, 18, 2);
+    b.fillStyle = `rgba(${v},${v - 14},${v - 40},${.38 + R() * .1})`; b.fillRect(x + 1, y + 1, 20, 15);
+    b.fillStyle = 'rgba(255,250,235,.16)'; b.fillRect(x + 2, y + 1.5, 18, 1.5);
   }
-  b.fillStyle = 'rgba(0,0,0,.25)'; for (let k = 0; k < 14; k++) { const x = R() * W, y = wy + R() * wh; b.beginPath(); b.ellipse(x, y, 10 + R() * 22, 5 + R() * 8, 0, 0, TAU); b.fill(); }
-  b.fillStyle = '#ff5a5f'; b.fillRect(0, wy + 112, W, 12);
-  b.fillStyle = 'rgba(255,255,255,.18)'; b.fillRect(0, wy + 112, W, 2);
-  b.fillStyle = '#1a1214'; b.fillRect(0, wy + 124, W, 4);
+  b.fillStyle = 'rgba(20,8,8,.1)'; for (let k = 0; k < 14; k++) { const x = R() * W, y = wy + R() * wh; b.beginPath(); b.ellipse(x, y, 10 + R() * 22, 5 + R() * 8, 0, 0, TAU); b.fill(); }
+  // a frieze of small mosaic with paws
+  b.fillStyle = '#2a1418'; b.fillRect(0, wy + 108, W, 20); for (let y = 0; y < 3; y++) for (let x = 0; x < W; x += 6) { b.fillStyle = ['#c9474d', '#b83c44', '#d65459'][R() * 3 | 0]; b.fillRect(x + .5, wy + 109.5 + y * 6, 5, 5); } for (let x = 15; x < W; x += 30) paw(x, wy + 118, .95, '#f6dfb6'); b.fillStyle = 'rgba(255,240,220,.35)'; b.fillRect(0, wy + 107, W, 1.4);
   // the arched ceiling with ribs
-  b.fillStyle = '#140e10'; b.beginPath(); b.moveTo(0, TOP); b.lineTo(W, TOP); b.lineTo(W, wy + 6); b.quadraticCurveTo(W / 2, wy - 26, 0, wy + 6); b.closePath(); b.fill();
-  b.strokeStyle = 'rgba(255,255,255,.05)'; b.lineWidth = 2; for (let x = 30; x < W; x += 60) { b.beginPath(); b.moveTo(x, TOP); b.lineTo(x, wy + 2); b.stroke(); }
+  b.fillStyle = '#3a2a2c'; b.beginPath(); b.moveTo(0, TOP); b.lineTo(W, TOP); b.lineTo(W, wy + 6); b.quadraticCurveTo(W / 2, wy - 26, 0, wy + 6); b.closePath(); b.fill();
+  b.strokeStyle = '#c0955a'; b.lineWidth = 3; b.beginPath(); b.moveTo(0, wy + 6); b.quadraticCurveTo(W / 2, wy - 26, W, wy + 6); b.stroke(); for (const lx of SUB.lamps) { const lg = b.createRadialGradient(lx, TOP + 28, 6, lx, TOP + 28, 105); lg.addColorStop(0, 'rgba(255,232,185,.3)'); lg.addColorStop(1, 'rgba(255,232,185,0)'); b.fillStyle = lg; b.fillRect(lx - 105, TOP, 210, 134); }
+  b.strokeStyle = 'rgba(255,235,210,.13)'; b.lineWidth = 2; for (let x = 30; x < W; x += 60) { b.beginPath(); b.moveTo(x, TOP); b.lineTo(x, wy + 2); b.stroke(); }
   b.strokeStyle = '#0a0607'; b.lineWidth = 6; b.lineCap = 'round'; b.beginPath(); b.moveTo(0, TOP + 8); b.lineTo(W, TOP + 8); b.stroke();
   b.strokeStyle = '#2a2024'; b.lineWidth = 3; b.beginPath(); b.moveTo(0, TOP + 14); b.lineTo(W, TOP + 14); b.stroke();
   for (const lx of SUB.lamps) { b.fillStyle = '#3a3036'; rr(lx - 34, TOP + 14, 68, 9, 3, b); b.fill(); b.fillStyle = 'rgba(255,245,220,.75)'; rr(lx - 30, TOP + 22, 60, 4, 2, b); b.fill(); }
-  // the M roundel on the wall
+  // posters: a ball-of-yarn holiday and a cat in headphones
+  for (const [x, q, k] of [[147, '#2f8f94', 0], [304, '#7a5ab0', 1]]) { const y = TOP + 86; b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(x - 20, y - 27, 44, 58); b.fillStyle = '#f0e4cc'; b.fillRect(x - 22, y - 30, 44, 58); b.fillStyle = q; b.fillRect(x - 19, y - 27, 38, 43); if (k) { b.fillStyle = '#f0b45a'; headPath(x, y - 1, .92); b.fill(); b.strokeStyle = '#2a1c3c'; b.lineWidth = 3; b.beginPath(); b.arc(x, y - 1, 15, Math.PI + .1, -.1); b.stroke(); for (const m of [-1, 1]) { b.fillStyle = '#e2585c'; rr(x + m * 15 - 3, y - 5, 6, 12, 3, b); b.fill(); b.strokeStyle = '#3a2210'; b.lineWidth = 1.5; b.beginPath(); b.arc(x + m * 5.5, y + 1, 2.6, Math.PI + .2, -.2); b.stroke(); } E(x, y + 5, 1.8, 1.2, '#3a2210'); } else { b.fillStyle = '#f2d27a'; b.fillRect(x - 19, y + 6, 38, 10); C(x + 9, y - 17, 5, '#ffe08a'); C(x - 3, y - 1, 10, '#e2688f'); b.strokeStyle = 'rgba(255,225,235,.75)'; b.lineWidth = 1.3; for (const u of [0, .8, 1.6]) { b.beginPath(); b.ellipse(x - 3, y - 1, 9, 4, u, 0, TAU); b.stroke(); } b.strokeStyle = '#e2688f'; b.beginPath(); b.moveTo(x + 5, y + 6); b.quadraticCurveTo(x + 11, y + 14, x + 17, y + 10); b.stroke(); } b.fillStyle = '#8a7458'; b.fillRect(x - 14, y + 19, 28, 2); b.fillRect(x - 9, y + 23, 18, 2); }
+  // the M roundel on the wall, with cat ears
   const [mx, my] = SUB.sign;
+  for (const m of [-1, 1]) { b.fillStyle = '#c93f46'; b.beginPath(); b.moveTo(mx + m * 27, my - 6); b.lineTo(mx + m * 25, my - 37); b.lineTo(mx + m * 6, my - 26); b.closePath(); b.fill(); b.fillStyle = '#f6c9b8'; b.beginPath(); b.moveTo(mx + m * 22, my - 18); b.lineTo(mx + m * 21.5, my - 30); b.lineTo(mx + m * 13, my - 25); b.closePath(); b.fill(); }
   b.fillStyle = 'rgba(0,0,0,.4)'; b.beginPath(); b.arc(mx + 2, my + 4, 30, 0, TAU); b.fill();
   b.fillStyle = '#f4efe6'; b.beginPath(); b.arc(mx, my, 28, 0, TAU); b.fill();
   b.strokeStyle = '#ff5a5f'; b.lineWidth = 7; b.beginPath(); b.arc(mx, my, 24, 0, TAU); b.stroke();
@@ -4259,21 +4265,30 @@ function roomSubway(b, ch) {
   b.fillStyle = '#2a2024'; b.beginPath(); b.arc(cx, cy, 24, 0, TAU); b.fill();
   b.fillStyle = '#f4efe6'; b.beginPath(); b.arc(cx, cy, 20, 0, TAU); b.fill();
   b.strokeStyle = '#1a1214'; b.lineWidth = 1.5; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; b.beginPath(); b.moveTo(cx + Math.cos(a) * 15, cy + Math.sin(a) * 15); b.lineTo(cx + Math.cos(a) * 18, cy + Math.sin(a) * 18); b.stroke(); }
-  // the tunnel floor below: dark concrete with cable troughs and grime
-  const fy = wy + wh;
-  const fg = b.createLinearGradient(0, fy, 0, BOT);
-  fg.addColorStop(0, '#1e181a'); fg.addColorStop(1, '#141012');
-  b.fillStyle = fg; b.fillRect(0, fy, W, BOT - fy);
-  for (let k = 0; k < 1100; k++) { b.fillStyle = `rgba(${R() < .5 ? '255,230,220' : '0,0,0'},${.02 + R() * .04})`; b.fillRect(R() * W, fy + R() * (BOT - fy), 1.5, 1.5); }
-  b.fillStyle = 'rgba(0,0,0,.5)'; b.fillRect(0, fy, W, 4);
-  for (const x of [8, W - 20]) { b.fillStyle = '#2a2024'; b.fillRect(x, fy, 12, BOT - fy - 34); b.fillStyle = '#1a1214'; for (let y = fy + 20; y < BOT - 40; y += 40) b.fillRect(x - 2, y, 16, 4); b.strokeStyle = '#ff5a5f'; b.lineWidth = 2; b.beginPath(); b.moveTo(x + 3, fy); b.lineTo(x + 3, BOT - 34); b.stroke(); b.strokeStyle = '#ffd166'; b.beginPath(); b.moveTo(x + 8, fy); b.lineTo(x + 8, BOT - 34); b.stroke(); }
-  b.save(); b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 34px ${FD}`; b.fillStyle = 'rgba(255,90,95,.08)'; b.fillText('20', 225, BOT - 70); b.restore();
+  // the hall's floor: polished terrazzo slabs with stone chips, thin brass strips between them, granite diamonds at the corners
+  const fy = wy + wh, ink = 'rgba(30,14,18,.7)'; b.save(); b.beginPath(); b.rect(0, fy, W, BOT - fy); b.clip(); b.fillStyle = '#8a6a44'; b.fillRect(0, fy, W, BOT - fy); const Q = 75; for (let y = fy, j = 0; y < BOT; y += Q, j++) for (let x = 0, i = 0; x < W; x += Q, i++) { const c = (i + j) % 2 ? ['#5b4648', '#463538'] : ['#4b4346', '#393337'], g2 = b.createLinearGradient(x, y, x + Q, y + Q); g2.addColorStop(0, c[0]); g2.addColorStop(1, c[1]); b.fillStyle = g2; b.fillRect(x + .8, y + .8, Q - 1.6, Q - 1.6); for (let k = 0; k < 23; k++) { b.fillStyle = ['rgba(240,215,190,.2)', 'rgba(210,120,115,.22)', 'rgba(20,12,14,.32)', 'rgba(170,185,180,.18)'][R() * 4 | 0]; b.beginPath(); const u = x + 4 + R() * (Q - 8), v = y + 4 + R() * (Q - 8), r = 1 + R() * 2.2; b.ellipse(u, v, r, r * .65, R() * 3, 0, TAU); b.fill(); } b.fillStyle = 'rgba(255,240,225,.1)'; b.beginPath(); b.moveTo(x + 10, y + 2); b.lineTo(x + 32, y + 2); b.lineTo(x + 12, y + Q - 2); b.lineTo(x + 2, y + Q - 2); b.lineTo(x + 2, y + 30); b.closePath(); b.fill(); if (R() < .16) { b.strokeStyle = 'rgba(12,6,8,.45)'; b.lineWidth = 1.2; b.beginPath(); b.moveTo(x + 2, y + 20 + R() * 20); b.lineTo(x + 25, y + 34 + R() * 12); b.lineTo(x + 36, y + 58); b.lineTo(x + 52, y + Q - 2); b.stroke(); } }
+  for (let y = fy; y <= BOT; y += Q) for (let x = 0; x <= W; x += Q) { b.save(); b.translate(x, y); b.rotate(Math.PI / 4); b.fillStyle = '#8f3a40'; b.fillRect(-7, -7, 14, 14); b.strokeStyle = '#a87f4e'; b.lineWidth = 1; b.strokeRect(-7, -7, 14, 14); b.restore(); }
+  for (const lx of SUB.lamps) { const pl = b.createRadialGradient(lx, fy + 46, 6, lx, fy + 46, 92); pl.addColorStop(0, 'rgba(255,230,190,.11)'); pl.addColorStop(1, 'rgba(255,230,190,0)'); b.fillStyle = pl; b.fillRect(lx - 92, fy, 184, 140); } b.restore();
+  const fs = b.createLinearGradient(0, fy, 0, fy + 26); fs.addColorStop(0, 'rgba(0,0,0,.5)'); fs.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = fs; b.fillRect(0, fy, W, 26); b.fillStyle = '#2a1418'; b.fillRect(0, fy - 7, W, 8); b.fillStyle = 'rgba(255,235,210,.25)'; b.fillRect(0, fy - 7, W, 1.3);
+  // by the wall: a bench with a newspaper and somebody's hat, a ticket machine with cat ears
+  b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(34, fy - 1, 104, 7); b.fillStyle = '#3a2a2c'; for (const x of [42, 124]) b.fillRect(x, fy - 21, 5, 24); for (const [y, c] of [[-45, '#a8713f'], [-35, '#98643a'], [-22, '#b57d48']]) { b.fillStyle = c; rr(34, fy + y, 104, 8, 2, b); b.fill(); b.fillStyle = 'rgba(255,240,215,.25)'; b.fillRect(36, fy + y + 1, 100, 1.4); } b.save(); b.translate(62, fy - 25); b.rotate(-.06); b.fillStyle = '#e9e2d2'; b.fillRect(-14, -4, 28, 7); b.fillStyle = '#9a9284'; for (const x of [-11, -3, 5]) b.fillRect(x, -2, 6, 1.4); b.restore(); E(112, fy - 23, 14, 3, '#2f4a5a'); b.fillStyle = '#3c6076'; rr(103, fy - 36, 18, 13, 5, b); b.fill(); b.fillStyle = '#e2585c'; b.fillRect(103, fy - 28, 18, 3);
+  b.save(); b.translate(346, fy - 28); b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(-19, 28, 46, 6); b.fillStyle = '#2f7f86'; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(m * 20, -28); b.lineTo(m * 19, -43); b.lineTo(m * 6, -31); b.closePath(); b.fill(); } rr(-21, -34, 42, 64, 5, b); b.fill(); b.fillStyle = 'rgba(255,255,255,.2)'; b.fillRect(-17, -32, 34, 1.5); b.fillStyle = '#12292c'; rr(-15, -28, 30, 20, 3, b); b.fill(); b.fillStyle = '#8ff0d8'; headPath(0, -17, .5); b.fill(); for (let k = 0; k < 6; k++) { b.fillStyle = k === 5 ? '#e2585c' : '#f0e4cc'; rr(-14 + (k % 3) * 7, -3 + (k / 3 | 0) * 7, 5, 5, 1, b); b.fill(); } b.fillStyle = '#12292c'; b.fillRect(10, -3, 6, 2.4); rr(-12, 15, 24, 10, 2, b); b.fill(); b.fillStyle = '#ffd166'; b.fillRect(-5, 17, 11, 6); b.restore();
+  // cable troughs along both walls
+  for (const x of [6, W - 20]) { b.fillStyle = '#2b2226'; b.fillRect(x, fy, 14, BOT - fy - 34); for (const [u, c] of [[3, '#e2585c'], [7, '#ffd166'], [11, '#4fb8ae']]) { b.strokeStyle = c; b.lineWidth = 2; b.beginPath(); b.moveTo(x + u, fy); b.lineTo(x + u, BOT - 34); b.stroke(); } b.fillStyle = '#6a5a5e'; for (let y = fy + 20; y < BOT - 40; y += 40) { rr(x - 2, y, 18, 5, 1.5, b); b.fill(); } }
+  // the station's emblem in the floor: the front of a train with a cat's ears and face, inside a ring line with stations and paws; muted so the play stands out
+  b.save(); b.translate(225, 424); C(0, 0, 128, 'rgba(18,8,10,.4)'); b.globalAlpha = .34; b.lineWidth = 9; for (const [q, c] of [[0, '#ff6b70'], [1, '#ffd166'], [2, '#4fc4b8']]) { b.strokeStyle = c; b.beginPath(); b.arc(0, 0, 116, q * TAU / 3 - 1.45, (q + 1) * TAU / 3 - 1.7); b.stroke(); } b.globalAlpha = 1; for (let k = 0; k < 12; k++) { const q = k * TAU / 12 - Math.PI / 2, x = Math.cos(q) * 116, y = Math.sin(q) * 116; if (k % 4) { C(x, y, 5.4, 'rgba(250,235,215,.4)'); C(x, y, 2.6, 'rgba(50,25,30,.6)'); } else paw(x, y, 1.6, 'rgba(250,235,215,.42)', q + Math.PI / 2); }
+  const t0 = 'rgba(255,190,170,.32)'; b.fillStyle = t0; b.beginPath(); b.moveTo(-50, 58); b.lineTo(-50, -30); b.lineTo(-46, -74); b.lineTo(-20, -55); b.quadraticCurveTo(0, -60, 20, -55); b.lineTo(46, -74); b.lineTo(50, -30); b.lineTo(50, 58); b.quadraticCurveTo(50, 68, 40, 68); b.lineTo(-40, 68); b.quadraticCurveTo(-50, 68, -50, 58); b.closePath(); b.fill();
+  b.fillStyle = ink; rr(-40, -36, 80, 40, 9, b); b.fill(); for (const m of [-1, 1]) { E(m * 19, -16, 6, 8, 'rgba(255,215,150,.5)'); E(m * 19, -16, 2, 7, ink); C(m * 34, 48, 6.5, 'rgba(255,225,160,.5)'); b.strokeStyle = ink; b.lineWidth = 2.6; for (const d of [-1, 1]) { b.beginPath(); b.moveTo(m * 17, 22 + d * 3); b.lineTo(m * 40, 20 + d * 7); b.stroke(); } b.beginPath(); b.arc(m * 5.5, 24, 5.5, .3, Math.PI - .3); b.stroke(); } E(0, 18, 5.4, 3.8, ink); b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 20px ${FD}`; b.fillStyle = ink; b.fillText('20', 0, 51); b.restore();
+  for (let k = 0; k < 6; k++) paw(318 + k * 14, 596 - k * 9 + (k % 2) * 9, 1.05, `rgba(245,225,205,${.34 - k * .04})`, .95);
   windowLight(b, ch, .04);
   // the platform edge at the bottom: concrete, a yellow tactile strip with bumps
-  b.fillStyle = '#3a3034'; b.fillRect(0, BOT - 32, W, 32);
+  b.fillStyle = '#5a4a4e'; b.fillRect(0, BOT - 32, W, 32); b.fillStyle = 'rgba(0,0,0,.28)'; for (let x = 45; x < W; x += 90) b.fillRect(x, BOT - 21, 1.6, 21); b.fillStyle = 'rgba(255,240,225,.14)'; b.fillRect(0, BOT - 21, W, 1.4); for (let x = 90; x < W; x += 135) paw(x, BOT - 9, 1.1, 'rgba(255,215,130,.4)');
   b.fillStyle = '#ffd166'; b.fillRect(0, BOT - 32, W, 10);
   b.fillStyle = 'rgba(120,80,0,.5)'; for (let x = 4; x < W; x += 9) for (const yy of [BOT - 29, BOT - 25]) { b.beginPath(); b.arc(x + (yy % 2 ? 4 : 0), yy, 1.4, 0, TAU); b.fill(); }
   b.fillStyle = 'rgba(0,0,0,.4)'; b.fillRect(0, BOT - 34, W, 2);
+  // on the platform: a travel suitcase with stickers, a busker's guitar in an open case with coins
+  b.save(); b.translate(128, BOT - 58); E(3, 23, 30, 6, 'rgba(0,0,0,.42)'); b.strokeStyle = '#5a3a20'; b.lineWidth = 4; b.beginPath(); b.moveTo(-9, -17); b.lineTo(-9, -25); b.lineTo(9, -25); b.lineTo(9, -17); b.stroke(); b.fillStyle = '#b5713a'; rr(-28, -18, 56, 40, 5, b); b.fill(); b.fillStyle = '#8a5228'; for (const x of [-19, 12]) b.fillRect(x, -18, 7, 40); b.fillStyle = 'rgba(255,240,215,.3)'; b.fillRect(-25, -16.5, 50, 1.5); for (const [x, y] of [[-27, -17], [21, -17], [-27, 15], [21, 15]]) { b.fillStyle = '#e0b45c'; rr(x, y, 6, 6, 2, b); b.fill(); } C(0, -4, 7.5, '#3a9aa0'); paw(0, -4, .9, '#f4efe0'); b.save(); b.translate(2, 13); b.rotate(-.15); b.fillStyle = '#f0e4cc'; b.fillRect(-8, -4, 14, 9); b.fillStyle = '#e2585c'; b.fillRect(-8, -4, 14, 3); b.restore(); b.restore();
+  b.save(); b.translate(302, BOT - 58); b.rotate(-.3); const cs = (g, c) => { b.fillStyle = c; b.beginPath(); b.ellipse(-16, 0, 17 + g, 16 + g, 0, 0, TAU); b.ellipse(3, 0, 13 + g, 12 + g, 0, 0, TAU); b.fill(); rr(8, -6 - g, 38 + g, 12 + g * 2, 4, b); b.fill(); }; b.save(); b.translate(2, 5); cs(5, 'rgba(0,0,0,.4)'); b.restore(); cs(5, '#2b1a1c'); cs(2, '#a03a48'); E(-16, 0, 14, 12.5, '#d99a4e'); E(1, 0, 10.5, 9.5, '#d99a4e'); E(-18, -3, 9, 6, 'rgba(255,235,200,.22)'); C(-3, 0, 4.4, '#3a2210'); b.fillStyle = '#6a4024'; b.fillRect(2, -2.6, 34, 5.2); rr(34, -4.4, 10, 8.8, 2, b); b.fill(); b.fillRect(-21, -4, 3, 8); b.strokeStyle = 'rgba(255,245,225,.6)'; b.lineWidth = .7; for (const y of [-1.4, 0, 1.4]) { b.beginPath(); b.moveTo(-20, y); b.lineTo(38, y); b.stroke(); } b.restore();
   vignette(b, '8,4,6', .6);
   hudBars(b, ch, c => {
     c.strokeStyle = 'rgba(255,90,95,.3)'; c.lineWidth = 2;
