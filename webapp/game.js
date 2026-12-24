@@ -3061,50 +3061,57 @@ function roomAttic(b, ch) {
   });
 }
 function roomGarage(b, ch) {
-  const R = seeded(67);
-  b.fillStyle = '#2a2d33'; b.fillRect(0, TOP, W, BOT - TOP);
-  for (let i = 0; i < 2500; i++) { b.fillStyle = `rgba(${R() < .5 ? '255,255,255' : '0,0,0'},${.03 + R() * .05})`; b.fillRect(R() * W, TOP + R() * (BOT - TOP), 2, 2); }
-  b.fillStyle = 'rgba(0,0,0,.35)';
-  for (let y = TOP + 150; y < BOT; y += 150) b.fillRect(0, y, W, 2);
-  b.fillRect(W / 2 - 1, TOP + 50, 2, BOT - TOP - 50);
-  // parking bay
-  b.fillStyle = 'rgba(255,209,102,.5)';
-  b.fillRect(58, 170, 8, 380); b.fillRect(W - 66, 170, 8, 380);
-  for (let x = 66; x < W - 66; x += 34) b.fillRect(x, 546, 20, 6);
-  // oil stains
-  for (const [x, y, rx, ry] of [[180, 330, 52, 30], [272, 420, 34, 22], [150, 470, 22, 14], [320, 250, 18, 12]]) {
-    const g = b.createRadialGradient(x, y, 2, x, y, rx);
-    g.addColorStop(0, 'rgba(8,8,12,.6)'); g.addColorStop(1, 'rgba(8,8,12,0)');
-    b.fillStyle = g; b.beginPath(); b.ellipse(x, y, rx, ry, .3, 0, TAU); b.fill();
-  }
-  windowLight(b, ch, .05);
-  // workbench with tools along the top wall
+  const R = seeded(67), C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  // concrete slabs, speckled, with cracks and a drain channel across
+  for (let j = 0, y = TOP; y < BOT; y += 112, j++) for (let i = 0; i < 4; i++) { b.fillStyle = ['#30343c', '#2b2f36', '#343841', '#2e3239'][R() * 4 | 0]; b.fillRect(i * 112.5, y, 112.5, 112); const g = b.createLinearGradient(i * 112.5, y, i * 112.5 + 112, y + 112); g.addColorStop(0, 'rgba(220,235,255,.06)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); b.fillStyle = g; b.fillRect(i * 112.5, y, 112.5, 112); }
+  for (let i = 0; i < 2600; i++) { b.fillStyle = `rgba(${R() < .5 ? '255,255,255' : '0,0,0'},${.03 + R() * .06})`; b.fillRect(R() * W, TOP + R() * (BOT - TOP), 2, 2); }
+  for (let y = TOP + 112; y < BOT; y += 112) { b.fillStyle = 'rgba(0,0,0,.42)'; b.fillRect(0, y, W, 2.4); b.fillStyle = 'rgba(255,255,255,.05)'; b.fillRect(0, y + 2.4, W, 1); } for (let x = 112.5; x < W; x += 112.5) { b.fillStyle = 'rgba(0,0,0,.42)'; b.fillRect(x, TOP, 2.4, BOT - TOP); }
+  b.strokeStyle = 'rgba(0,0,0,.38)'; b.lineWidth = 1.3; for (let k = 0; k < 9; k++) { let x = R() * W, y = TOP + 70 + R() * 520; b.beginPath(); b.moveTo(x, y); for (let q = 0; q < 5; q++) { x += (R() - .5) * 24; y += 7 + R() * 9; b.lineTo(x, y); } b.stroke(); }
+  // tyre tracks up to the bay
+  for (const x0 of [128, 296]) for (let y = 172; y < BOT - 12; y += 9) { const x = x0 + Math.sin(y * .008) * 9; b.strokeStyle = `rgba(6,7,10,${.2 + .12 * Math.sin(y * .05)})`; b.lineWidth = 3; b.beginPath(); b.moveTo(x, y); b.lineTo(x + 12, y - 5); b.lineTo(x + 24, y); b.stroke(); }
+  // the bay: worn yellow lines and a big paw badge painted on the floor
+  b.save(); b.globalAlpha = .56; b.fillStyle = '#d9b04a'; b.fillRect(56, 166, 9, 388); b.fillRect(W - 65, 166, 9, 388); for (let x = 65; x < W - 66; x += 34) b.fillRect(x, 546, 22, 8);
+  for (const x of [56, W - 91]) b.fillRect(x, 166, 35, 9);
+  b.restore();
+  b.save(); b.translate(225, 362); b.globalAlpha = .5; b.strokeStyle = '#d9b04a'; b.lineWidth = 7; b.beginPath(); b.arc(0, 0, 112, 0, TAU); b.stroke(); b.lineWidth = 2; b.beginPath(); b.arc(0, 0, 101, 0, TAU); b.stroke();
+  // a gear around the paw
+  b.fillStyle = '#5c7d9c'; b.beginPath(); for (let k = 0; k < 12; k++) { const q = k / 12 * TAU, d = TAU / 12; for (const [o, r] of [[-.3, 76], [-.2, 91], [.2, 91], [.3, 76]]) b.lineTo(Math.cos(q + o * d) * r, Math.sin(q + o * d) * r); } b.closePath(); b.fill(); C(0, 0, 63, '#2c3038'); b.globalAlpha = .56;
+  E(0, 17, 27, 22, '#d9b04a'); for (const [x, y, q] of [[-33, -8, -.35], [-12.5, -28, -.1], [12.5, -28, .1], [33, -8, .35]]) E(x, y, 9.5, 13, '#d9b04a', q); b.restore();
+  // the paint is worn: concrete shows through
+  for (let k = 0; k < 420; k++) { const q = R() * TAU, r = Math.sqrt(R()) * 122; b.fillStyle = `rgba(44,48,56,${.35 + R() * .5})`; b.fillRect(225 + Math.cos(q) * r, 362 + Math.sin(q) * r, 1.5 + R() * 6, 1 + R() * 2.4); } for (let k = 0; k < 170; k++) { b.fillStyle = 'rgba(44,48,56,.65)'; b.fillRect((R() < .5 ? 55 : W - 66) + R() * 9, 166 + R() * 388, 1.5 + R() * 4, 1 + R() * 3); }
+  // oil puddles with a rainbow sheen, paw prints out of one of them
+  const oil = (x, y, rx, ry, q) => { b.save(); b.translate(x, y); b.rotate(q); b.beginPath(); for (let k = 0; k <= 30; k++) { const u = k / 30 * TAU, r = 1 + .13 * Math.sin(u * 3 + x) + .07 * Math.sin(u * 5 + y); b.lineTo(Math.cos(u) * rx * r, Math.sin(u) * ry * r); } const og = b.createRadialGradient(0, 0, 1, 0, 0, rx * 1.1); og.addColorStop(0, 'rgba(12,13,19,.62)'); og.addColorStop(1, 'rgba(12,13,19,.4)'); b.fillStyle = og; b.fill(); b.clip(); const sh = b.createLinearGradient(-rx, -ry, rx, ry); for (const [o, c1] of [[.2, 'rgba(150,110,220,0)'], [.36, 'rgba(150,110,220,.2)'], [.48, 'rgba(90,170,210,.2)'], [.6, 'rgba(110,200,150,.16)'], [.76, 'rgba(220,180,90,0)']]) sh.addColorStop(o, c1); b.fillStyle = sh; b.fillRect(-rx * 1.3, -ry * 1.3, rx * 2.6, ry * 2.6); b.restore(); E(x - rx * .4, y - ry * .42, rx * .2, ry * .1, 'rgba(255,255,255,.16)', q - .2); };
+  oil(104, 500, 27, 16, .2); oil(350, 212, 23, 13, -.3); oil(134, 520, 7, 4, 0);
+  [[132, 480, 1], [152, 482, 1.1], [168, 464, 1], [190, 466, 1.2], [206, 480, 1.7], [228, 474, 1.6]].forEach(([x, y, q], k) => { b.save(); b.translate(x, y + 24); b.rotate(q); const c1 = `rgba(8,9,14,${.6 - k * .08})`; E(0, 1.5, 4.4, 3.7, c1); for (const [dx, dy] of [[-4.7, -2.6], [-1.7, -5.1], [1.9, -5.1], [4.9, -2.6]]) C(dx, dy, 1.6, c1); b.restore(); });
+  windowLight(b, ch, .06);
+  // the workbench along the top wall: a vice, tools, a toolbox, jars of nuts, a robot's arm under repair
   const ty = TOP;
-  b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(0, ty + 42, W, 7);
-  b.fillStyle = '#6b4a30'; b.fillRect(0, ty, W, 42);
-  b.fillStyle = '#7d5838'; b.fillRect(0, ty + 36, W, 6);
-  b.fillStyle = 'rgba(0,0,0,.15)'; for (let i = 0; i < 5; i++) b.fillRect(0, ty + 5 + i * 7, W, 1);
-  b.strokeStyle = '#b9c3cf'; b.lineWidth = 5; b.lineCap = 'round';
-  b.beginPath(); b.moveTo(52, ty + 12); b.lineTo(104, ty + 27); b.stroke();
-  b.lineWidth = 3; b.beginPath(); b.arc(46, ty + 10, 7, .6, 5.6); b.stroke();
-  b.fillStyle = '#c99a62'; b.save(); b.translate(150, ty + 20); b.rotate(-.3); b.fillRect(-4, -2, 44, 5); b.fillStyle = '#8a96a3'; b.fillRect(36, -8, 9, 17); b.restore();
-  b.fillStyle = '#d9423f'; rr(300, ty + 6, 76, 28, 4, b); b.fill();
-  b.fillStyle = '#a82e2b'; b.fillRect(300, ty + 16, 76, 3);
-  b.strokeStyle = '#2a2d33'; b.lineWidth = 3; b.beginPath(); b.moveTo(326, ty + 6); b.lineTo(326, ty + 1); b.lineTo(350, ty + 1); b.lineTo(350, ty + 6); b.stroke();
-  b.fillStyle = '#b9c3cf'; for (const [x, y] of [[220, 14], [232, 22], [245, 12], [258, 26]]) { b.beginPath(); b.arc(x, ty + y, 2.2, 0, TAU); b.fill(); }
-  // stacked tyres and a jerry can
-  for (let k = 0; k < 3; k++) {
-    const x = W - 42 + k * 2, y = BOT - 46 - k * 5;
-    b.fillStyle = 'rgba(0,0,0,.35)'; b.beginPath(); b.arc(x + 3, y + 5, 30, 0, TAU); b.fill();
-    b.fillStyle = '#1b1b1f'; b.beginPath(); b.arc(x, y, 30, 0, TAU); b.fill();
-    b.strokeStyle = '#2e2e35'; b.lineWidth = 3; b.beginPath(); b.arc(x, y, 24, 0, TAU); b.stroke();
-    b.fillStyle = '#8a96a3'; b.beginPath(); b.arc(x, y, 12, 0, TAU); b.fill();
-    b.fillStyle = '#5a6470'; b.beginPath(); b.arc(x, y, 5, 0, TAU); b.fill();
+  const sg = b.createLinearGradient(0, ty + 42, 0, ty + 60); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = sg; b.fillRect(0, ty + 42, W, 18);
+  const wg = b.createLinearGradient(0, ty, 0, ty + 42); wg.addColorStop(0, '#7d5838'); wg.addColorStop(1, '#64452c'); b.fillStyle = wg; b.fillRect(0, ty, W, 42); b.fillStyle = '#96703f'; b.fillRect(0, ty + 37, W, 5); b.fillStyle = 'rgba(255,225,175,.3)'; b.fillRect(0, ty + 37, W, 1.2);
+  b.strokeStyle = 'rgba(35,18,8,.25)'; b.lineWidth = 1; for (let k = 0; k < 6; k++) { b.beginPath(); for (let x = 0; x <= W; x += 25) b.lineTo(x, ty + 4 + k * 6 + Math.sin(x * .035 + k * 2) * 1.4); b.stroke(); } for (const [x, y, r] of [[136, 30, 7], [262, 8, 5]]) E(x, ty + y, r * 1.6, r * .7, 'rgba(25,12,5,.35)');
+  b.lineCap = 'round'; b.fillStyle = 'rgba(0,0,0,.3)'; rr(8, ty + 7, 42, 28, 4, b); b.fill(); b.fillStyle = '#4c6f92'; rr(6, ty + 4, 42, 28, 4, b); b.fill(); b.fillStyle = '#7f9fbf'; b.fillRect(8, ty + 6, 38, 3); b.fillStyle = '#c4ced8'; b.fillRect(24, ty + 6, 6, 24); b.strokeStyle = '#c4ced8'; b.lineWidth = 3; b.beginPath(); b.moveTo(27, ty + 32); b.lineTo(27, ty + 43); b.moveTo(18, ty + 43); b.lineTo(36, ty + 43); b.stroke();
+  b.strokeStyle = 'rgba(0,0,0,.3)'; b.lineWidth = 5; b.beginPath(); b.moveTo(72, ty + 15); b.lineTo(112, ty + 29); b.stroke(); b.strokeStyle = '#c2ccd7'; b.beginPath(); b.moveTo(70, ty + 12); b.lineTo(110, ty + 26); b.stroke(); b.lineWidth = 3.4; b.beginPath(); b.arc(64, ty + 10, 6, .8, 5.8); b.stroke(); b.beginPath(); b.arc(114, ty + 28, 5, -2.4, 2.4); b.stroke();
+  b.save(); b.translate(130, ty + 24); b.rotate(-.35); b.fillStyle = 'rgba(0,0,0,.3)'; b.fillRect(-2, 1, 46, 6); b.fillStyle = '#d6a86a'; rr(-4, -2.5, 42, 6, 2.5, b); b.fill(); b.fillStyle = '#8f9ba8'; rr(34, -9, 11, 19, 2, b); b.fill(); b.fillStyle = '#c2ccd7'; b.fillRect(35.5, -8, 2.5, 17); b.restore();
+  for (const [x, c1] of [[193, '#6fb3c8'], [215, '#c88a6f']]) { C(x + 1.5, ty + 17, 9.5, 'rgba(0,0,0,.3)'); C(x, ty + 14, 9.5, c1); C(x, ty + 14, 7.4, '#2c2620'); for (let k = 0; k < 7; k++) { const q = k / 7 * TAU; C(x + Math.cos(q) * 4.3, ty + 14 + Math.sin(q) * 4.3, 1.9, k % 2 ? '#c2ccd7' : '#d9b46a'); } }
+  for (const [x, y] of [[232, 9], [240, 27], [180, 31], [207, 31]]) { b.fillStyle = '#b9c3cf'; b.beginPath(); for (let k = 0; k < 6; k++) b.lineTo(x + Math.cos(k * TAU / 6) * 3.4, ty + y + Math.sin(k * TAU / 6) * 3.4); b.fill(); C(x, ty + y, 1.4, '#5a4028'); }
+  b.strokeStyle = 'rgba(0,0,0,.3)'; b.lineWidth = 10; b.beginPath(); b.moveTo(258, ty + 26); b.lineTo(276, ty + 17); b.lineTo(296, ty + 27); b.stroke(); b.strokeStyle = '#aeb9c6'; b.lineWidth = 9; b.beginPath(); b.moveTo(256, ty + 23); b.lineTo(274, ty + 14); b.lineTo(293, ty + 24); b.stroke(); C(274, ty + 14, 6.4, '#5b6675'); C(274, ty + 14, 2.6, '#ff6b6b'); b.strokeStyle = '#7d8997'; b.lineWidth = 3; for (const q of [-4, 4]) { b.beginPath(); b.moveTo(296, ty + 25 + q * .5); b.quadraticCurveTo(304, ty + 24 + q * 2, 307, ty + 27 + q); b.stroke(); }
+  b.strokeStyle = '#e05a4a'; b.lineWidth = 1.6; b.beginPath(); b.moveTo(254, ty + 21); b.quadraticCurveTo(247, ty + 14, 251, ty + 6); b.stroke(); b.strokeStyle = '#5aa8e0'; b.beginPath(); b.moveTo(253, ty + 25); b.quadraticCurveTo(243, ty + 24, 245, ty + 34); b.stroke();
+  b.fillStyle = 'rgba(0,0,0,.35)'; rr(324, ty + 8, 84, 30, 4, b); b.fill(); const rg = b.createLinearGradient(0, ty + 4, 0, ty + 34); rg.addColorStop(0, '#e2574c'); rg.addColorStop(1, '#b5352f'); b.fillStyle = rg; rr(321, ty + 4, 84, 30, 4, b); b.fill(); b.fillStyle = '#7d2420'; b.fillRect(321, ty + 18, 84, 2.4); b.fillStyle = '#e8c25a'; for (const x of [338, 382]) rr(x, ty + 15, 8, 8, 1.5, b), b.fill(); b.strokeStyle = '#2a2d33'; b.lineWidth = 4; b.beginPath(); b.moveTo(348, ty + 11); b.lineTo(378, ty + 11); b.stroke();
+  C(431, ty + 20, 12, 'rgba(0,0,0,.3)'); C(429, ty + 17, 11.5, '#e8e2d2'); C(429, ty + 17, 8.6, '#4a2a18'); b.strokeStyle = '#e8e2d2'; b.lineWidth = 3; b.beginPath(); b.arc(442, ty + 17, 4, -1.4, 1.4); b.stroke(); C(426, ty + 14, 2, 'rgba(255,235,200,.4)');
+  // the strip lamp's body (its light is in the live layer)
+  b.fillStyle = 'rgba(0,0,0,.4)'; rr(158, ty + 47, 136, 10, 4, b); b.fill(); b.fillStyle = '#6d7886'; rr(157, ty + 42.5, 136, 11, 4, b); b.fill(); b.fillStyle = '#3a424d'; b.fillRect(163, ty + 45, 124, 6);
+  // shelves with paint tins at the left wall
+  b.fillStyle = 'rgba(0,0,0,.4)'; b.fillRect(0, 246, 34, 150); b.fillStyle = '#4b525e'; b.fillRect(0, 240, 28, 150); b.fillStyle = '#69727f'; b.fillRect(26, 240, 2.5, 150);
+  [['#d9604f', 258], ['#e0b04a', 283], ['#5aa9a0', 308], ['#6c86c8', 333], ['#b57ac4', 358]].forEach(([c1, y], k) => { C(13, y + 3, 11.5, 'rgba(0,0,0,.35)'); C(12, y, 11.2, '#aab4bf'); C(12, y, 9, c1); if (k % 2) { b.strokeStyle = '#e9edf1'; b.lineWidth = 1.4; b.beginPath(); b.arc(12, y, 10, 2.4, 5.2); b.stroke(); } else E(9, y - 3, 3.4, 1.6, 'rgba(255,255,255,.4)', -.5); }); E(33, 292, 6, 8, '#e0b04a'); C(40, 304, 2.4, '#e0b04a');
+  // an old scooter leaning on the right wall
+  b.save(); b.translate(W - 15, 332); b.fillStyle = 'rgba(0,0,0,.35)'; rr(-8, -48, 18, 106, 7, b); b.fill(); for (const y of [-52, 50]) { b.fillStyle = '#17181c'; rr(-5, y - 10, 9, 21, 4, b); b.fill(); b.fillStyle = '#8f9ba8'; b.fillRect(-2, y - 4, 3, 9); } b.fillStyle = '#3f9d92'; rr(-8, -34, 15, 74, 6, b); b.fill(); b.fillStyle = 'rgba(10,30,30,.45)'; for (let k = 0; k < 7; k++) b.fillRect(-5, -14 + k * 7, 9, 2.6); b.strokeStyle = '#c2ccd7'; b.lineWidth = 4; b.beginPath(); b.moveTo(-24, -40); b.lineTo(12, -40); b.stroke(); b.strokeStyle = '#e0604f'; b.lineWidth = 6; b.beginPath(); b.moveTo(-25, -40); b.lineTo(-17, -40); b.stroke(); b.restore();
+  // stacked tyres, a jerry can, a traffic cone
+  for (let k = 0; k < 2; k++) {
+    const x = W - 40 + k * 3, y = BOT - 46 - k * 6; C(x + 4, y + 6, 31, 'rgba(0,0,0,.4)'); C(x, y, 31, '#18191d'); b.strokeStyle = '#34363d'; b.lineWidth = 3.4; for (let q = 0; q < 26; q++) { const u = q / 26 * TAU; b.beginPath(); b.moveTo(x + Math.cos(u) * 26, y + Math.sin(u) * 26); b.lineTo(x + Math.cos(u + .06) * 30, y + Math.sin(u + .06) * 30); b.stroke(); }
+    b.strokeStyle = '#3f424a'; b.lineWidth = 1.6; b.beginPath(); b.arc(x, y, 21.5, 0, TAU); b.stroke(); C(x, y, 15.5, '#9aa7b5'); C(x, y, 13, '#5f6b79'); for (let q = 0; q < 5; q++) { const u = q / 5 * TAU; b.strokeStyle = '#b8c3cf'; b.lineWidth = 4; b.beginPath(); b.moveTo(x, y); b.lineTo(x + Math.cos(u) * 13, y + Math.sin(u) * 13); b.stroke(); } C(x, y, 4.4, '#e0b04a');
   }
-  b.fillStyle = 'rgba(0,0,0,.35)'; rr(24, BOT - 76, 38, 50, 6, b); b.fill();
-  b.fillStyle = '#c0392b'; rr(20, BOT - 80, 38, 50, 6, b); b.fill();
-  b.strokeStyle = '#8e2a20'; b.lineWidth = 2; b.beginPath(); b.moveTo(24, BOT - 76); b.lineTo(54, BOT - 34); b.moveTo(54, BOT - 76); b.lineTo(24, BOT - 34); b.stroke();
-  b.fillStyle = '#e8e8e8'; b.fillRect(44, BOT - 88, 8, 9);
+  b.fillStyle = 'rgba(0,0,0,.4)'; rr(18, BOT - 74, 42, 54, 7, b); b.fill(); const jg = b.createLinearGradient(14, 0, 56, 0); jg.addColorStop(0, '#d14a3c'); jg.addColorStop(1, '#9e2f26'); b.fillStyle = jg; rr(14, BOT - 78, 42, 54, 7, b); b.fill(); b.strokeStyle = 'rgba(90,18,12,.75)'; b.lineWidth = 2.6; rr(20, BOT - 66, 30, 36, 3, b); b.stroke(); b.beginPath(); b.moveTo(20, BOT - 66); b.lineTo(50, BOT - 30); b.moveTo(50, BOT - 66); b.lineTo(20, BOT - 30); b.stroke(); b.fillStyle = '#e6e2d6'; rr(42, BOT - 86, 9, 11, 2, b); b.fill(); b.strokeStyle = '#7d2018'; b.lineWidth = 3.6; b.beginPath(); b.moveTo(21, BOT - 74); b.lineTo(36, BOT - 74); b.stroke();
+  b.fillStyle = 'rgba(0,0,0,.35)'; rr(68, BOT - 50, 32, 32, 4, b); b.fill(); b.fillStyle = '#b8521f'; rr(65, BOT - 53, 32, 32, 4, b); b.fill(); C(81, BOT - 37, 12.5, '#e8742c'); C(81, BOT - 37, 9.4, '#f0e8dc'); C(81, BOT - 37, 6.4, '#e8742c'); C(81, BOT - 37, 2.8, '#5a2a12');
   // hazard stripe along the door
   b.save(); b.beginPath(); b.rect(0, BOT - 10, W, 10); b.clip();
   b.fillStyle = '#ffc857'; b.fillRect(0, BOT - 10, W, 10);
