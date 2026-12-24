@@ -13529,7 +13529,7 @@ function drawShop() {
     ctx.font = `800 12px ${FB}`; const lw = ctx.measureText(tr('shopHave')).width;
     const x0 = W - 18 - items.length * cw - lw - 8;
     // boosters: one row each
-    shopSection(tr('shopBoosts'), 70, x0 - 10); ctx.font = `800 12px ${FB}`;
+    shopSection(tr('shopBoosts'), 66, x0 - 10); ctx.font = `800 12px ${FB}`;
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c9c2e6'; ctx.fillText(tr('shopHave'), x0, cy + ch / 2);
     items.forEach(([k, n, col], i) => {
       const prev = HAVE_SEEN[k];
@@ -13566,12 +13566,12 @@ function drawShop() {
     ctx.fillStyle = tg; rr(tx, ty, ts, ts, 11); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.14)'; rr(tx + 3, ty + 3, ts - 6, ts * .34, 8); ctx.fill();
     ctx.save(); ctx.translate(tx + ts / 2, ty + ts / 2); ctx.scale(.85, .85); drawShopIcon(id, 0, 0); ctx.restore();
-    // the note takes two lines when one would run into the info dot
-    const desc = `${tr('itemd.' + id)} · ${tr('owned', a.have)}`, dw = W - 236;
-    ctx.font = `700 11px ${FB}`; const one = ctx.measureText(desc).width <= dw;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; fitFont(tr('item.' + id), dw, 14); ctx.fillText(tr('item.' + id), 70, y + (one ? 15 : 12));
-    ctx.fillStyle = '#b9b2da'; ctx.font = `700 ${one ? 11 : 10}px ${FB}`;
-    if (one) ctx.fillText(desc, 70, y + 33); else (ctx.measureText(tr('itemd.' + id)).width <= dw ? [tr('itemd.' + id), tr('owned', a.have)] : splitLines(desc, dw).slice(0, 2)).forEach((ln, k) => ctx.fillText(ln, 70, y + 26 + k * 11.5));
+    // the note: one line, or two smaller ones when it would run into the info dot. How many you have is on the chips above
+    const desc = tr('itemd.' + id), dw = W - 236;
+    ctx.font = `700 12px ${FB}`; const one = ctx.measureText(desc).width <= dw;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; fitFont(tr('item.' + id), dw, 15); ctx.fillText(tr('item.' + id), 70, y + (one ? 15 : 12));
+    ctx.fillStyle = '#c9c2e6'; ctx.font = `700 ${one ? 12 : 11}px ${FB}`;
+    (one ? [desc] : splitLines(desc, dw).slice(0, 2)).forEach((ln, k) => ctx.fillText(ln, 70, y + (one ? 33 : 26 + k * 12)));
     UI.push({ x: 16, y, w: W - 32, h: 46, cb: () => openDetail('item', id) });
     infoDot(W - 148, y + 23);
     uiBtn(W - 130, y + 6, 104, 34, a.label, a.cb, a.primary);
@@ -13582,7 +13582,7 @@ function drawShop() {
   // two wide cards, or four narrow ones once the legendary heroes show
   const heroIds = ['hero_spark', 'hero_rex', 'hero_possum', 'hero_panda'].filter(id => heroVisible(id.slice(5))), wide = heroIds.length <= 2;
   heroIds.forEach((id, i) => {
-    const gap = wide ? 12 : 8, cw = (W - 32 - (heroIds.length - 1) * gap) / heroIds.length, x = 16 + i * (cw + gap), y = 302, ch = 168, a = shopAction(id), h = HEROES.find(d => d.id === id.slice(5));
+    const gap = wide ? 12 : 8, cw = (W - 32 - (heroIds.length - 1) * gap) / heroIds.length, x = 16 + i * (cw + gap), y = 302, ch = 176, a = shopAction(id), h = HEROES.find(d => d.id === id.slice(5));
     const cg = ctx.createLinearGradient(0, y, 0, y + ch);
     cg.addColorStop(0, '#3a2b6b'); cg.addColorStop(1, '#1d1938');
     ctx.fillStyle = cg; rr(x, y, cw, ch, 16); ctx.fill();
@@ -13606,8 +13606,8 @@ function drawShop() {
     drawHero(h, x + cw / 2, y + (wide ? 50 : 42) + Math.sin(t * 2.5 + i) * 2, wide ? 28 : 21, null, { hat: false, look: [0, .5] });
     ctx.textAlign = 'center'; ctx.fillStyle = h.yarn; fitFont(tr('item.' + id), cw - 16, 16); ctx.fillText(tr('item.' + id), x + cw / 2, y + (wide ? 94 : 79));
     ctx.fillStyle = '#c9c2e6'; ctx.font = `700 ${wide ? 11 : 10}px ${FB}`;
-    const dl = splitLines(tr('itemd.' + id), cw - (wide ? 20 : 12)), dn = wide ? 2 : 3;
-    dl.slice(0, dn).forEach((ln, k) => ctx.fillText(k === dn - 1 && dl.length > dn ? ln.replace(/[\s,.:;]*$/, '') + '…' : ln, x + cw / 2, wide ? y + 112 + k * 13 : y + 95 + k * 11.5));
+    const dl = splitLines(tr('itemd.' + id), cw - (wide ? 20 : 12)), dn = wide ? 2 : 4;
+    dl.slice(0, dn).forEach((ln, k) => ctx.fillText(k === dn - 1 && dl.length > dn ? ln.replace(/[\s,.:;]*$/, '') + '…' : ln, x + cw / 2, wide ? y + 112 + k * 13 : y + 94 + k * 11.5));
     if (!a.have && OLD_PRICES[id] && wide) {
       // the discount: a badge in the corner and the old price struck through
       const bx = x + cw - 12, pct = Math.round((1 - PRICES[id] / OLD_PRICES[id]) * 100);
@@ -13622,17 +13622,17 @@ function drawShop() {
     }
     UI.push({ x, y, w: cw, h: ch, cb: () => openDetail('hero', h.id) });
     infoDot(x + 16, y + 16);
-    uiBtn(x + 10, y + ch - 40, cw - 20, 32, a.label, a.cb, a.primary);
+    uiBtn(x + 10, y + ch - 38, cw - 20, 30, a.label, a.cb, a.primary);
   });
 
   // style: every hat on Mochi, and the rainbow yarn
   const looks = ['hat_party', 'hat_crown', 'hat_bow'].concat(EVENTS.filter(e => PROG.hats && PROG.hats[e.hat]).map(e => 'hat_' + e.hat),
     ['hat_wreath_gold', 'hat_wreath_silver', 'hat_wreath_bronze', 'hat_star_gold', 'hat_snow_silver', 'hat_snow_bronze', 'hat_elf'].filter(owns), ['rainbow']);
-  shopSection(tr('shopLooks'), 484);
+  shopSection(tr('shopLooks'), 491);
   const cols = 3, gw = (W - 32 - (cols - 1) * 10) / cols, rows = Math.ceil(looks.length / cols);
-  const gh = Math.min(132, (H - 40 - 496) / rows - 10), mochi = HEROES[0];
+  const gh = Math.min(132, (H - 40 - 502) / rows - 10), mochi = HEROES[0];
   looks.forEach((id, i) => {
-    const x = 16 + (i % cols) * (gw + 10), y = 496 + Math.floor(i / cols) * (gh + 10), a = shopAction(id);
+    const x = 16 + (i % cols) * (gw + 10), y = 502 + Math.floor(i / cols) * (gh + 10), a = shopAction(id);
     const cg = ctx.createLinearGradient(0, y, 0, y + gh);
     if (id === 'rainbow') { cg.addColorStop(0, '#3b2b5a'); cg.addColorStop(1, '#1d1938'); }
     else { cg.addColorStop(0, '#4a3512'); cg.addColorStop(1, '#1d1938'); }
