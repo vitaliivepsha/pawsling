@@ -2748,48 +2748,76 @@ function crescent(c, x, y, r, col) {
 }
 
 function roomBedroom(b, ch) {
-  const R = seeded(23), PH = 52;
+  const R = seeded(23), PH = 38, C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  // floorboards: each plank its own shade, grain, knots and nails
   for (let y = TOP, j = 0; y < BOT; y += PH, j++) {
-    b.fillStyle = j % 2 ? '#10242c' : '#0e1f27'; b.fillRect(0, y, W, PH);
-    b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(0, y, W, 1.5);
-    for (let x = (j * 131) % 170; x < W; x += 150 + R() * 80) b.fillRect(x, y, 1.5, PH);
-    b.strokeStyle = 'rgba(160,220,230,.035)'; b.lineWidth = 1;
-    for (let g = 0; g < 3; g++) { b.beginPath(); b.moveTo(0, y + 12 + g * 14); for (let gx = 0; gx <= W; gx += 25) b.lineTo(gx, y + 12 + g * 14 + Math.sin(gx * .04 + j + g) * 2.5); b.stroke(); }
+    for (let x = -((j * 97) % 150); x < W;) {
+      const w = 120 + R() * 80; b.fillStyle = ['#15303a', '#122a33', '#18353f', '#13262f'][R() * 4 | 0]; b.fillRect(x, y, w, PH);
+      const g = b.createLinearGradient(0, y, 0, y + PH); g.addColorStop(0, 'rgba(170,225,235,.07)'); g.addColorStop(.3, 'rgba(170,225,235,0)'); g.addColorStop(1, 'rgba(0,0,0,.16)'); b.fillStyle = g; b.fillRect(x, y, w, PH);
+      b.save(); b.beginPath(); b.rect(x, y, w, PH); b.clip(); b.strokeStyle = 'rgba(150,215,225,.07)'; b.lineWidth = 1;
+      for (let q = 0; q < 4; q++) { const oy = y + 5 + q * 9; b.beginPath(); b.moveTo(x, oy); for (let gx = 0; gx <= w; gx += 14) b.lineTo(x + gx, oy + Math.sin((x + gx) * .045 + j * 2 + q) * 2.2); b.stroke(); }
+      if (R() < .4) { const kx = x + 25 + R() * (w - 50), ky = y + PH / 2; E(kx, ky, 7, 4, 'rgba(0,0,0,.22)'); b.strokeStyle = 'rgba(150,215,225,.1)'; for (const q of [9, 12]) { b.beginPath(); b.ellipse(kx, ky, q, q * .55, 0, 0, TAU); b.stroke(); } }
+      b.restore();
+      b.fillStyle = 'rgba(0,0,0,.45)'; b.fillRect(x, y, 1.5, PH); C(x + 6, y + 8, 1.1, 'rgba(0,0,0,.5)'); C(x + 6, y + PH - 8, 1.1, 'rgba(0,0,0,.5)');
+      x += w;
+    }
+    b.fillStyle = 'rgba(0,0,0,.45)'; b.fillRect(0, y, W, 1.6);
   }
-  windowLight(b, ch, .12);
-  // fluffy round rug with a sleeping moon
-  b.fillStyle = 'rgba(0,0,0,.4)'; b.beginPath(); b.ellipse(230, 398, 170, 190, 0, 0, TAU); b.fill();
-  b.fillStyle = '#173a42'; b.beginPath(); b.ellipse(225, 390, 166, 186, 0, 0, TAU); b.fill();
-  b.lineCap = 'round'; b.lineWidth = 2;
-  const fur = ['#1e4a53', '#12313a', '#265c66', '#1a434c'];
-  for (let i = 0; i < 2200; i++) {
-    const a = R() * TAU, rr0 = Math.sqrt(R()) * 1.02, x = 225 + Math.cos(a) * 166 * rr0, y = 390 + Math.sin(a) * 186 * rr0, fa = R() * TAU, l = 3 + R() * 5;
-    b.strokeStyle = fur[i % 4]; b.beginPath(); b.moveTo(x, y); b.lineTo(x + Math.cos(fa) * l, y + Math.sin(fa) * l); b.stroke();
+  windowLight(b, ch, .13);
+  // fluffy round rug: a scalloped rim, a ring of stars, a sleeping moon among clouds; muted so the play stands out
+  b.save(); b.translate(225, 390);
+  E(6, 10, 174, 194, 'rgba(0,0,0,.42)');
+  for (let k = 0; k < 48; k++) { const q = k / 48 * TAU; C(Math.cos(q) * 163, Math.sin(q) * 183, 12, k % 2 ? '#1a4550' : '#22555f'); }
+  E(0, 0, 163, 183, '#173c45'); b.lineCap = 'round'; b.lineWidth = 2.2;
+  const fur = ['#1f4d57', '#14353e', '#255a64', '#1a454e'];
+  for (let i = 0; i < 2300; i++) { const a = R() * TAU, k = Math.sqrt(R()), x = Math.cos(a) * 166 * k, y = Math.sin(a) * 186 * k, fa = a + (R() - .5) * 2, l = 3 + R() * 4.5; b.strokeStyle = fur[i % 4]; b.beginPath(); b.moveTo(x, y); b.lineTo(x + Math.cos(fa) * l, y + Math.sin(fa) * l); b.stroke(); }
+  b.strokeStyle = 'rgba(110,200,195,.22)'; b.lineWidth = 3; for (const q of [0, 26]) { b.beginPath(); b.ellipse(0, 0, 148 - q, 167 - q, 0, 0, TAU); b.stroke(); }
+  for (let k = 0; k < 20; k++) { const q = k / 20 * TAU; b.globalAlpha = .42; star(Math.cos(q) * 135, Math.sin(q) * 154, k % 2 ? 4 : 6.5, k % 2 ? '#8fd8d0' : '#d8cf9a', null, b); } b.globalAlpha = 1;
+  crescent(b, -6, 2, 66, 'rgba(205,200,150,.42)');
+  // the moon's closed eye, smile and cheek
+  b.strokeStyle = 'rgba(16,44,52,.75)'; b.lineWidth = 2.6; b.beginPath(); b.arc(-50, -4, 6.5, .2, Math.PI - .2); b.stroke(); b.beginPath(); b.arc(-38, 25, 6, .5, 2.3); b.stroke(); E(-56, 14, 5.5, 3.6, 'rgba(232,140,150,.35)', .3);
+  for (const [x, y, k] of [[54, 62, 1], [-58, -92, .8]]) { const f = 'rgba(150,205,210,.24)'; b.fillStyle = f; b.beginPath(); b.arc(x - 20 * k, y, 11 * k, 0, TAU); b.arc(x, y - 8 * k, 15 * k, 0, TAU); b.arc(x + 20 * k, y, 11 * k, 0, TAU); b.rect(x - 20 * k, y - 2, 40 * k, 13 * k); b.fill(); }
+  b.globalAlpha = .4; for (const [x, y, r] of [[46, -40, 9], [72, -6, 5], [20, -88, 6], [-66, 74, 6], [-14, 104, 5]]) star(x, y, r, '#bfe8dc', null, b); b.globalAlpha = 1;
+  b.restore();
+  // the bed along the top wall: a patchwork quilt, a turned-down sheet, two pillows, a teddy tucked in
+  const sg = b.createLinearGradient(0, TOP + 50, 0, TOP + 68); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = sg; b.fillRect(0, TOP + 50, W, 18);
+  const pc = ['#245a69', '#2f6f78', '#4a4f82', '#1f4a5a', '#7a5a74', '#2c6660'];
+  for (let x = 96, i = 0; x < W; x += 24, i++) for (let j = 0; j < 2; j++) {
+    const y = TOP + j * 24, k = (i * 5 + j * 3 + (i >> 1)) % 6; b.fillStyle = pc[k]; b.fillRect(x, y, 24, 24);
+    if (k === 0) for (const [dx, dy] of [[6, 6], [18, 6], [12, 12], [6, 18], [18, 18]]) C(x + dx, y + dy, 1.7, 'rgba(230,245,240,.4)');
+    else if (k === 2) { b.globalAlpha = .55; star(x + 12, y + 12, 6, '#e8dca0', null, b); b.globalAlpha = 1; }
+    else if (k === 4) { b.fillStyle = 'rgba(255,225,230,.3)'; for (let q = 0; q < 3; q++) b.fillRect(x, y + 3 + q * 8, 24, 3); }
+    else if (k === 5) { b.fillStyle = 'rgba(220,245,235,.3)'; b.beginPath(); b.arc(x + 9.5, y + 10, 3.4, 0, TAU); b.arc(x + 14.5, y + 10, 3.4, 0, TAU); b.moveTo(x + 6.3, y + 11.5); b.lineTo(x + 12, y + 18.5); b.lineTo(x + 17.7, y + 11.5); b.fill(); }
   }
-  crescent(b, 215, 395, 62, 'rgba(92,225,198,.28)');
-  b.globalAlpha = .45;
-  for (const [x, y, r] of [[300, 320, 9], [150, 300, 6], [310, 460, 7], [135, 470, 5], [260, 250, 5]]) star(x, y, r, '#5ce1c6', null, b);
-  b.globalAlpha = 1;
-  // quilt at the foot of the bed
-  b.fillStyle = 'rgba(0,0,0,.4)'; b.fillRect(0, TOP + 44, W, 8);
-  for (let x = 0, i = 0; x < W; x += 30, i++) for (let y = TOP, j = 0; y < TOP + 44; y += 22, j++) {
-    b.fillStyle = (i + j) % 2 ? '#1d4652' : '#245463'; b.fillRect(x, y, 30, 22);
-  }
-  b.strokeStyle = 'rgba(255,255,255,.14)'; b.lineWidth = 1; b.setLineDash([3, 3]);
-  for (let x = 30; x < W; x += 30) { b.beginPath(); b.moveTo(x, TOP); b.lineTo(x, TOP + 44); b.stroke(); }
-  b.beginPath(); b.moveTo(0, TOP + 22); b.lineTo(W, TOP + 22); b.stroke(); b.setLineDash([]);
-  b.fillStyle = '#245463';
-  for (let x = 0; x < W; x += 15) { b.beginPath(); b.arc(x + 7.5, TOP + 44, 7.5, 0, Math.PI); b.fill(); }
-  // slippers and a night light
-  for (const [x, y, a] of [[398, 566, -.25], [424, 580, -.05]]) {
+  b.strokeStyle = 'rgba(255,255,255,.22)'; b.lineWidth = 1; b.setLineDash([3, 3]); for (let x = 120; x < W; x += 24) { b.beginPath(); b.moveTo(x, TOP); b.lineTo(x, TOP + 48); b.stroke(); } b.beginPath(); b.moveTo(96, TOP + 24); b.lineTo(W, TOP + 24); b.stroke(); b.setLineDash([]);
+  for (let x = 90; x < W; x += 15) { b.fillStyle = '#2f6f78'; b.beginPath(); b.arc(x + 7.5, TOP + 47, 7.5, 0, Math.PI); b.fill(); b.strokeStyle = 'rgba(255,255,255,.2)'; b.beginPath(); b.arc(x + 7.5, TOP + 47, 5, .2, Math.PI - .2); b.stroke(); }
+  // somebody is asleep under the quilt: a hump and the tip of a tail
+  const hg = b.createRadialGradient(262, TOP + 16, 4, 262, TOP + 24, 44); hg.addColorStop(0, 'rgba(255,255,255,.2)'); hg.addColorStop(.6, 'rgba(255,255,255,.03)'); hg.addColorStop(.85, 'rgba(0,0,0,.2)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); b.save(); b.beginPath(); b.rect(96, TOP, W, 48); b.clip(); b.fillStyle = hg; b.fillRect(214, TOP, 96, 48); b.restore();
+  b.strokeStyle = '#8f7f96'; b.lineWidth = 7; b.lineCap = 'round'; b.beginPath(); b.moveTo(292, TOP + 50); b.quadraticCurveTo(296, TOP + 62, 307, TOP + 60); b.stroke(); C(307, TOP + 60, 3.6, '#e6dfe8');
+  b.fillStyle = '#c3d6dc'; b.fillRect(0, TOP, 96, 48); b.fillStyle = 'rgba(0,0,0,.12)'; b.fillRect(0, TOP + 42, 96, 6);
+  b.fillStyle = '#dfeaee'; b.fillRect(80, TOP, 18, 50); b.fillStyle = 'rgba(20,50,60,.25)'; b.fillRect(97, TOP, 4, 48); b.strokeStyle = 'rgba(92,170,170,.6)'; b.lineWidth = 1.2; for (const q of [84, 87]) { b.beginPath(); b.moveTo(q, TOP); b.lineTo(q, TOP + 50); b.stroke(); }
+  b.fillStyle = 'rgba(20,50,60,.3)'; rr(14, TOP + 6, 50, 38, 12, b); b.fill(); b.fillStyle = '#eef4f5'; rr(11, TOP + 3, 50, 38, 12, b); b.fill(); b.strokeStyle = 'rgba(110,150,160,.4)'; b.lineWidth = 1.3; for (const [x0, y0, x1, y1] of [[17, 9, 25, 16], [55, 9, 47, 16], [17, 35, 25, 29], [55, 35, 47, 29]]) { b.beginPath(); b.moveTo(x0, TOP + y0); b.lineTo(x1, TOP + y1); b.stroke(); }
+  for (const q of [-1, 1]) { C(60 + q * 8, TOP + 12, 4.4, '#8a6242'); C(60 + q * 8, TOP + 12, 2.2, '#c99a78'); } C(60, TOP + 20, 10.5, '#a3764f'); E(60, TOP + 24, 5, 3.8, '#d9b48e'); C(56, TOP + 18, 1.4, '#22160e'); C(64, TOP + 18, 1.4, '#22160e'); E(60, TOP + 22.4, 1.9, 1.3, '#22160e'); E(60, TOP + 36, 9, 8, '#8f6543');
+  b.fillStyle = '#5a4030'; b.fillRect(0, TOP, 6, 52); b.fillStyle = '#7a5a44'; b.fillRect(0, TOP, 2.5, 52);
+  // a low bookcase at the right wall: the spines of the bedtime stories
+  b.fillStyle = 'rgba(0,0,0,.4)'; b.fillRect(W - 24, 262, 8, 132); b.fillStyle = '#4a3a34'; b.fillRect(W - 18, 256, 18, 136); b.fillStyle = '#64504a'; b.fillRect(W - 18, 256, 2, 136);
+  for (let y = 260, k = 0; y < 384; k++) { const h = 7 + R() * 7; b.fillStyle = ['#b06a74', '#5ca89a', '#c9a45c', '#6e6aa8', '#7fa6b8'][k % 5]; rr(W - 14, y, 14, h, 1.5, b); b.fill(); b.fillStyle = 'rgba(255,255,255,.35)'; b.fillRect(W - 11, y + h / 2 - .6, 8, 1.2); y += h + 1.2; }
+  // toy bricks by the left wall
+  for (const [x, y, a, c, m] of [[14, 236, .2, '#b06a74', 'o'], [34, 252, -.35, '#5c8fa8', 'x'], [13, 262, -.1, '#c9a45c', 'z']]) { b.save(); b.translate(x, y); b.rotate(a); b.fillStyle = 'rgba(0,0,0,.35)'; rr(-7, -6, 18, 18, 3, b); b.fill(); b.fillStyle = c; rr(-9, -9, 18, 18, 3, b); b.fill(); b.strokeStyle = 'rgba(255,255,255,.4)'; b.lineWidth = 1.2; rr(-6.5, -6.5, 13, 13, 2, b); b.stroke(); b.lineWidth = 1.8; b.beginPath(); if (m === 'o') b.arc(0, 0, 3, 0, TAU); else if (m === 'x') { b.moveTo(-3, -3); b.lineTo(3, 3); b.moveTo(3, -3); b.lineTo(-3, 3); } else { b.moveTo(-3, -3); b.lineTo(3, -3); b.lineTo(-3, 3); b.lineTo(3, 3); } b.stroke(); b.restore(); }
+  // a storybook left open on the floor
+  b.save(); b.translate(330, BOT - 30); b.rotate(-.14); b.fillStyle = 'rgba(0,0,0,.35)'; rr(-25, -14, 54, 34, 3, b); b.fill(); b.fillStyle = '#6e4a7a'; rr(-28, -18, 56, 35, 3, b); b.fill();
+  for (const q of [-1, 1]) { b.fillStyle = q < 0 ? '#dcd8c4' : '#e8e4d2'; b.beginPath(); b.moveTo(0, -14); b.quadraticCurveTo(q * 12, -18, q * 25, -15); b.lineTo(q * 25, 13); b.quadraticCurveTo(q * 12, 10, 0, 14); b.closePath(); b.fill(); }
+  crescent(b, -13, -3, 7, '#5a86a0'); b.strokeStyle = 'rgba(70,60,80,.45)'; b.lineWidth = 1.2; for (let k = 0; k < 5; k++) { b.beginPath(); b.moveTo(5, -9 + k * 4.4); b.lineTo(k === 4 ? 14 : 21, -10.5 + k * 4.4); b.stroke(); } b.strokeStyle = 'rgba(0,0,0,.3)'; b.beginPath(); b.moveTo(0, -14); b.lineTo(0, 14); b.stroke(); b.restore();
+  // bunny slippers
+  for (const [x, y, a] of [[398, 562, -.25], [424, 576, -.05]]) {
     b.save(); b.translate(x, y); b.rotate(a);
-    b.fillStyle = 'rgba(0,0,0,.35)'; b.beginPath(); b.ellipse(2, 3, 9, 16, 0, 0, TAU); b.fill();
-    b.fillStyle = '#e8a0b4'; b.beginPath(); b.ellipse(0, 0, 9, 16, 0, 0, TAU); b.fill();
-    b.fillStyle = '#f7d4de'; b.beginPath(); b.ellipse(0, 4, 5.5, 9, 0, 0, TAU); b.fill();
-    b.fillStyle = '#fff'; b.beginPath(); b.arc(0, -11, 4, 0, TAU); b.fill();
-    b.restore();
+    E(3, 4, 10.5, 17, 'rgba(0,0,0,.35)'); E(-4.5, -20, 3, 7.5, '#e8a0b4', -.25); E(4.5, -20, 3, 7.5, '#e8a0b4', .25); E(-4.5, -20, 1.4, 5, '#f7d4de', -.25); E(4.5, -20, 1.4, 5, '#f7d4de', .25);
+    E(0, 0, 10, 16.5, '#e8a0b4'); E(0, 5, 6.5, 9.5, '#8a4f66'); C(-3.5, -9.5, 1.2, '#3a1f2c'); C(3.5, -9.5, 1.2, '#3a1f2c'); C(0, -6.5, 1.5, '#fff'); b.restore();
   }
-  b.fillStyle = '#ffe8a3'; b.beginPath(); b.arc(22, BOT - 22, 8, 0, TAU); b.fill();
+  // a mushroom night light in the corner
+  const ng = b.createRadialGradient(28, BOT - 28, 4, 28, BOT - 28, 84); ng.addColorStop(0, 'rgba(255,214,130,.42)'); ng.addColorStop(1, 'rgba(255,214,130,0)'); b.fillStyle = ng; b.fillRect(0, BOT - 114, 114, 114);
+  E(28, BOT - 13, 13, 4, 'rgba(0,0,0,.35)'); b.fillStyle = '#fff0c8'; rr(21, BOT - 30, 14, 18, 5, b); b.fill(); b.fillStyle = '#f0a45c'; b.beginPath(); b.arc(28, BOT - 28, 17, Math.PI, 0); b.quadraticCurveTo(28, BOT - 21, 11, BOT - 28); b.fill();
+  for (const [x, y, r] of [[21, 34, 3], [30, 39, 3.6], [38, 32, 2.4]]) C(x, BOT - y, r, '#fff3d0');
   vignette(b, '2,8,14', .7);
   hudBars(b, ch, c => {
     const r2 = seeded(5);
@@ -15925,12 +15953,12 @@ let NYDECOR = null;
 function nyDecor() {
   if (NYDECOR) return NYDECOR;
   NYDECOR = layer(b => {
-    // the quilt turns festive: red and green squares with little white stars
-    for (let x = 0, i = 0; x < W; x += 30, i++) for (let y = TOP, j = 0; y < TOP + 44; y += 22, j++) {
-      b.fillStyle = (i + j) % 2 ? 'rgba(190,40,55,.55)' : 'rgba(40,130,80,.45)'; b.fillRect(x, y, 30, 22);
-      if ((i + j) % 3 === 0) star(x + 15, y + 11, 4, 'rgba(255,255,255,.55)', null, b);
+    // the quilt turns festive: red and green squares with little white stars; the pillow and the sheet (x < 98) stay
+    for (let x = 96, i = 0; x < W; x += 24, i++) for (let y = TOP, j = 0; y < TOP + 48; y += 24, j++) {
+      b.fillStyle = (i + j) % 2 ? 'rgba(150,34,48,.86)' : 'rgba(30,98,66,.86)'; b.fillRect(x + (i ? 0 : 3), y, i ? 24 : 21, 24);
+      if ((i + j) % 3 === 0) star(x + 12, y + 12, 4.5, 'rgba(255,255,255,.55)', null, b);
     }
-    b.fillStyle = 'rgba(190,40,55,.55)'; for (let x = 0; x < W; x += 15) { b.beginPath(); b.arc(x + 7.5, TOP + 44, 7.5, 0, Math.PI); b.fill(); }
+    b.fillStyle = 'rgba(150,34,48,.86)'; for (let x = 105; x < W; x += 15) { b.beginPath(); b.arc(x + 7.5, TOP + 48, 7.5, 0, Math.PI); b.fill(); }
     // frost creeping in from the side walls
     for (const sd of [0, 1]) {
       const fx = sd ? W : 0, fg = b.createLinearGradient(fx, 0, sd ? W - 46 : 46, 0); fg.addColorStop(0, 'rgba(210,235,255,.22)'); fg.addColorStop(1, 'rgba(210,235,255,0)');
