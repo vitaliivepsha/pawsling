@@ -14215,30 +14215,58 @@ function drawFoe(type, x, y, r) {
   if (type === 'boss') drawBoss(foeStub('boss', r), r, RM ? 0 : T); else ENEMY_DRAW[type](foeStub(type, r), r, RM ? 0 : T);
   ctx.restore();
 }
+// the moving part of the new-enemy card: the robot bobbing in its spotlight and the blinking hint
+function foeLive(f) {
+  drawFoe(f.type, W / 2, 320 + (RM ? 0 : Math.sin(T * 3)) * 4, 54);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (f.t > .6) { ctx.globalAlpha *= .75 + .25 * Math.sin(T * 3.5); ctx.fillStyle = '#e4dcf8'; ctx.font = `800 14px ${FB}`; ctx.fillText(tr('storyTap'), W / 2, f.cb - 24); }
+}
+function foeStill() {
+  const f = G.foe;
+  if (!f || !f.shot || f.shot.width !== cv.width || f.shot.height !== cv.height) return false;
+  UI = []; UI.push({ x: 0, y: 0, w: W, h: H, cb: closeFoe });
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f.shot, 0, 0); ctx.restore();
+  ctx.save(); foeLive(f); ctx.restore();
+  return true;
+}
 function drawFoeCard() {
   const f = G.foe, k = Math.min(1, f.t / .35), sc = RM ? 1 : .8 + .2 * easeOutBack(k), [name, desc] = tr('foe.' + f.type), col = G.ch.col;
   UI = [];
   UI.push({ x: 0, y: 0, w: W, h: H, cb: () => { if (G.foe && G.foe.t > .35) closeFoe(); } });
   ctx.save();
   ctx.globalAlpha = Math.min(1, f.t / .2);
-  ctx.fillStyle = 'rgba(8,6,18,.82)'; ctx.fillRect(0, 0, W, H);
+  // the newcomer stands on the room's floor in a spotlight; under the picture its name and what it does. The card grows
+  // with the description, the "tap to continue" hint sits inside it, at the bottom
+  const x = 32, y = 206, w = W - 64, ph = 196, tt = RM ? 0 : T, rgb = hexRgb(col), dark = `rgb(${rgb.split(',').map(v => Math.round(v * .45 + 10)).join()})`;
+  popNight(col, Math.min(1, f.t / .2), y + 110);
   ctx.translate(W / 2, 400); ctx.scale(sc, sc); ctx.translate(-W / 2, -400);
-  // the card grows with the description; the "tap to continue" hint sits inside it, at the bottom
-  ctx.font = `800 16px ${FB}`;
-  const lines = splitLines(desc, W - 120), cb = Math.max(580, 462 + lines.length * 21 + 46);
-  const cg = ctx.createLinearGradient(0, 220, 0, cb);
-  cg.addColorStop(0, G.ch.hud); cg.addColorStop(1, '#15122a');
-  ctx.fillStyle = cg; rr(40, 220, W - 80, cb - 220, 24); ctx.fill();
-  ctx.strokeStyle = col; ctx.lineWidth = 2.5; rr(40, 220, W - 80, cb - 220, 24); ctx.stroke();
-  ctx.font = `900 14px ${FD}`; const lw = ctx.measureText(tr('foeNew')).width + 30;
-  ctx.fillStyle = col; rr(W / 2 - lw / 2, 204, lw, 32, 16); ctx.fill();
-  ctx.fillStyle = '#15122a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tr('foeNew'), W / 2, 221);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, 330, 110, hexRgb(col), .3); ctx.restore();
-  drawFoe(f.type, W / 2, 326 + (RM ? 0 : Math.sin(T * 3) * 4), 46);
-  ctx.fillStyle = col; fitFont(name, W - 120, 28); ctx.fillText(name, W / 2, 422);
-  ctx.fillStyle = '#f4efe6'; ctx.font = `800 16px ${FB}`;
-  lines.forEach((ln, i) => ctx.fillText(ln, W / 2, 462 + i * 21));
-  if (f.t > .6) { ctx.globalAlpha *= .55 + .45 * Math.sin(T * 4); ctx.fillStyle = '#d6d0ee'; ctx.font = `800 14px ${FB}`; ctx.fillText(tr('storyTap'), W / 2, cb - 22); }
+  ctx.font = `800 17px ${FB}`;
+  const lines = splitLines(desc, w - 48), cb = y + ph + 58 + lines.length * 23 + 50;
+  // everything but the robot and the hint is put together once, when the card opens
+  if (!f.pic) {
+    const c = document.createElement('canvas'), main = ctx; c.width = W * 2; c.height = (cb - y + 60) * 2;
+    ctx = c.getContext('2d', { willReadFrequently: true }); ctx.scale(2, 2); ctx.translate(0, 40 - y);
+    try {
+      popCard(x, y, w, cb - y, col, `rgb(${rgb.split(',').map(v => Math.round(v * .3 + 16)).join()})`, ph, () => {
+        drawRoomPart(G.lvl.ch, 0, THUMB_Y, W, Math.min(THUMB_H, W * ph / w), x, y, w, ph);
+        ctx.fillStyle = 'rgba(10,6,24,.3)'; ctx.fillRect(x, y, w, ph); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,226,150,.12)'; ctx.beginPath();
+        for (let q = 0; q < 14; q++) { const aa = q / 14 * TAU; ctx.moveTo(W / 2, y + 112); ctx.lineTo(W / 2 + Math.cos(aa) * 300, y + 112 + Math.sin(aa) * 300); ctx.lineTo(W / 2 + Math.cos(aa + .2) * 300, y + 112 + Math.sin(aa + .2) * 300); ctx.closePath(); }
+        ctx.fill(); glowAt(W / 2, y + 112, 140, '255,214,130', .5); ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(W / 2, y + 168, 52, 10, 0, 0, TAU); ctx.fill();
+      });
+      ctx.font = `900 24px ${FD}`; chestRibbon(tr('foeNew'), y + 2, Math.max(200, Math.min(w - 36, ctx.measureText(tr('foeNew')).width + 60)), col, dark);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; fitFont(name, w - 40, 28); ctx.strokeStyle = '#15102a'; ctx.lineWidth = 6; ctx.strokeText(name, W / 2, y + ph + 31); ctx.fillStyle = col; ctx.fillText(name, W / 2, y + ph + 31);
+      ctx.fillStyle = '#ffffff'; ctx.font = `800 17px ${FB}`;
+      lines.forEach((ln, i) => ctx.fillText(ln, W / 2, y + ph + 68 + i * 23));
+    } finally { ctx = main; }
+    f.pic = c;
+  }
+  ctx.drawImage(f.pic, 0, y - 40, W, cb - y + 60);
+  // once the card has landed, the whole screen under the robot is kept as a picture: the game behind it stands still
+  if (f.t > .5 && cv.width) {
+    const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d', { willReadFrequently: true }).drawImage(cv, 0, 0); f.shot = c;
+  }
+  f.cb = cb; foeLive(f);
   ctx.restore();
 }
 
@@ -16609,10 +16637,10 @@ function drawEnd() {
   const rows = [[0, tr('st.knots'), st.knots], [1, tr('st.lasers'), st.lasers], [2, tr('st.crits'), st.crits], [3, tr('st.portals'), st.portals]].filter(([, , v]) => v > 0);
   const few = rows.length < 3, y0 = win ? (few ? 392 : 374) : 304, y1 = y0 + (few ? (win ? 58 : rows.length ? 44 : 4) : 92);
   rows.forEach(([q, k, v], i) => { const tw = (W - 70) / 2, lone = i === rows.length - 1 && i % 2 === 0; endTile(q, lone ? W / 2 - tw / 2 : i % 2 ? W / 2 + 4 : W / 2 - 4 - tw, y0 + (i >> 1) * 48, tw, k, v, age - .5 - i * .12); });
-  if (G.xpGain) {
-    const up = G.levelUps && G.levelUps.length ? ' · ' + tr('lvlUp', G.levelUps.join(', ')) : '';
-    endPill(tr('xpGain', G.xpGain) + up, y1, up ? '#5ce1c6' : '#d6d0ee');
-  }
+  // heroes who levelled up get a line of their own, and the lines move closer together
+  const up = G.xpGain && G.levelUps && G.levelUps.length ? tr('lvlUp', G.levelUps.join(', ')) : '';
+  if (G.xpGain) endPill(tr('xpGain', G.xpGain), up ? y1 - 5 : y1, '#d6d0ee');
+  if (up) endPill(up.charAt(0).toUpperCase() + up.slice(1), y1 + 18, '#ffd166');
   if (!win && !G.lvl.endless) endFoes(few ? (rows.length || G.xpGain ? 400 : 356) : 0, rows.length || G.xpGain ? 22 : 30, !!(G.lvl.raid || G.lvl.chal));
   if (win && G.challengeWon) {
     // today's challenge is done: a gold plaque pops in with the gift, a tick and a burst of sparkles
@@ -16650,12 +16678,12 @@ function drawEnd() {
     }
   }
   if (win && G.newBest) {
-    endPill(tr('newBestLevel'), y1 + 26, '#5ce1c6');
+    endPill(tr('newBestLevel'), up ? y1 + 41 : y1 + 26, '#5ce1c6');
   }
   if (win && G.achMsg) {
     // an achievement reward: it pops in on a glowing pill with a gift icon and a glint passing over
     if (G.achAt == null) G.achAt = T;
-    const ak = RM ? 1 : Math.min(1, (T - G.achAt) / .4), sc = RM ? 1 : easeOutBack(ak), ay = y1 + 56;
+    const ak = RM ? 1 : Math.min(1, (T - G.achAt) / .4), sc = RM ? 1 : easeOutBack(ak), ay = y1 + (up ? 66 : 56);
     ctx.save(); ctx.globalAlpha = Math.min(1, ak * 2); ctx.translate(W / 2, ay); ctx.scale(sc, sc); ctx.translate(-W / 2, -ay);
     ctx.font = `800 14px ${FB}`; fitFont(G.achMsg, W - 92, 14, 800, FB);
     const tw = Math.min(W - 92, ctx.measureText(G.achMsg).width), pw = tw + 58, px = W / 2 - pw / 2;
@@ -16672,7 +16700,7 @@ function drawEnd() {
     ctx.restore();
   }
   if (G.lvl.endless) {
-    endPill(G.newBest ? tr('newBestNight') : tr('record', wavesWord(PROG.endless || 0)), y1 + 26, G.newBest ? '#5ce1c6' : '#d6d0ee');
+    endPill(G.newBest ? tr('newBestNight') : tr('record', wavesWord(PROG.endless || 0)), up ? y1 + 40 : y1 + 26, G.newBest ? '#5ce1c6' : '#d6d0ee');
     const wind = drawSecondWind();
     endFoes(0, 0, !wind);
     uiBtn(75, 600, W - 150, wind ? 50 : 56, tr('again'), startEndless, !wind);
@@ -16904,6 +16932,7 @@ function nyDecor() {
   return NYDECOR;
 }
 function drawGameScene() {
+  if (G.state === 'foe' && !G.menu && foeStill()) return;
   const c = G.lvl.ch;
   ctx.drawImage(bg(c), 0, 0, W, H);
   if (G.lvl.event && G.lvl.event.id === 'newyear') ctx.drawImage(nyDecor(), 0, 0, W, H);
