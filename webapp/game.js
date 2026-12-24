@@ -8332,54 +8332,96 @@ function drawWasher(e, r, t) {
   }
 }
 function drawBlower(e, r, t) {
-  ctx.fillStyle = '#3d5a2c'; rr(-r * .15, r * .35, r * .3, r * .95, r * .1); ctx.fill();
-  ctx.fillStyle = '#2b4020'; rr(-r * .2, r * 1.2, r * .4, r * .14, r * .05); ctx.fill();
+  // a leaf blower: a motor housing with exhausts and a pull cord, a turbine in a toothed mouth, a ribbed barrel that
+  // blows down at the heroes, leaves whirling round it
+  const puff = RM ? 0 : Math.sin(t * 22) * r * .008;
+  // the barrel: ribbed hose, a flared nozzle, the gust out of it
   ctx.strokeStyle = '#e8fff0'; ctx.lineCap = 'round';
   for (let k = 0; k < 6; k++) {
-    const ph = frac(t * 1.6 + k / 6), y = r * 1.35 + ph * r * .9, xo = (k % 3 - 1) * r * .18 * (1 + ph);
-    ctx.save(); ctx.globalAlpha *= 1 - ph; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(xo, y); ctx.lineTo(xo, y + r * .22); ctx.stroke();
-    ctx.restore();
+    const ph = frac(t * 1.6 + k / 6), y = r * 1.42 + ph * r * .85, xo = (k % 3 - 1) * r * .2 * (1 + ph);
+    ctx.save(); ctx.globalAlpha *= 1 - ph; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xo, y); ctx.quadraticCurveTo(xo + r * .06, y + r * .1, xo, y + r * .22); ctx.stroke(); ctx.restore();
   }
-  const g = ctx.createRadialGradient(-r * .3, -r * .35, r * .1, 0, -r * .05, r * .85);
-  g.addColorStop(0, '#c4f58c'); g.addColorStop(1, '#4f9a2c');
-  ctx.fillStyle = g; circ(0, -r * .05, r * .82);
-  ctx.strokeStyle = '#2f5a1c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -r * .05, r * .82, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = '#2f5a1c'; ctx.lineWidth = r * .1;
-  ctx.beginPath(); ctx.arc(0, -r * .82, r * .3, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
-  ctx.fillStyle = '#233a17'; circ(0, r * .18, r * .42);
-  ctx.save(); ctx.translate(0, r * .18); ctx.rotate(t * 25);
-  ctx.fillStyle = '#9ee06a';
-  for (let i = 0; i < 5; i++) { ctx.rotate(TAU / 5); ctx.beginPath(); ctx.ellipse(r * .2, 0, r * .18, r * .07, .4, 0, TAU); ctx.fill(); }
+  ctx.lineCap = 'butt';
+  const ng = ctx.createLinearGradient(-r * .24, 0, r * .24, 0); ng.addColorStop(0, '#2a3a30'); ng.addColorStop(.35, '#7f9a86'); ng.addColorStop(1, '#1f2c24');
+  ctx.fillStyle = ng; ctx.fillRect(-r * .2, r * .6, r * .4, r * .6);
+  ctx.fillStyle = 'rgba(8,20,12,.45)'; for (let k = 0; k < 4; k++) ctx.fillRect(-r * .2, r * (.8 + k * .1), r * .4, r * .04);
+  ctx.fillStyle = '#f2a033'; ctx.beginPath(); ctx.moveTo(-r * .22, r * 1.16); ctx.lineTo(r * .22, r * 1.16); ctx.lineTo(r * .34, r * 1.4); ctx.lineTo(-r * .34, r * 1.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#8a4f10'; ctx.lineWidth = r * .04; ctx.stroke();
+  ctx.fillStyle = '#1b1208'; ctx.beginPath(); ctx.ellipse(0, r * 1.4, r * .3, r * .06, 0, 0, TAU); ctx.fill();
+  // exhausts with smoke, the carrying handle, the pull cord
+  for (const m of [-1, 1]) {
+    if (!RM) for (let k = 0; k < 2; k++) { const f = frac(t * .7 + k / 2 + (m > 0 ? .25 : 0)); ctx.fillStyle = `rgba(210,225,205,${.3 * (1 - f)})`; circ(m * r * (.74 + f * .16), -r * (.86 + f * .4), r * (.06 + f * .1)); }
+    ctx.save(); ctx.translate(m * r * .62, -r * .56); ctx.rotate(m * .32); ctx.fillStyle = '#59665f'; rr(-r * .1, -r * .3, r * .2, r * .4, r * .05); ctx.fill(); ctx.fillStyle = '#c3ccc6'; rr(-r * .13, -r * .33, r * .26, r * .09, r * .04); ctx.fill(); ctx.restore();
+  }
+  ctx.strokeStyle = '#26352a'; ctx.lineWidth = r * .15; ctx.beginPath(); ctx.moveTo(-r * .36, -r * .7); ctx.quadraticCurveTo(-r * .34, -r * 1.12, 0, -r * 1.12); ctx.quadraticCurveTo(r * .34, -r * 1.12, r * .36, -r * .7); ctx.stroke();
+  ctx.strokeStyle = '#f2a033'; ctx.lineWidth = r * .07; ctx.beginPath(); ctx.moveTo(-r * .2, -r * 1.08); ctx.quadraticCurveTo(0, -r * 1.15, r * .2, -r * 1.08); ctx.stroke();
+  const cw = RM ? 0 : Math.sin(t * 3) * r * .05; ctx.strokeStyle = '#e8eef0'; ctx.lineWidth = r * .03; ctx.beginPath(); ctx.moveTo(-r * .8, -r * .05); ctx.quadraticCurveTo(-r * 1.02, r * .1, -r * .98 + cw, r * .34); ctx.stroke(); ctx.fillStyle = '#e8463a'; rr(-r * 1.1 + cw, r * .33, r * .24, r * .1, r * .04); ctx.fill();
+  // the housing
+  const g = ctx.createLinearGradient(-r * .5, -r * .9, r * .5, r * .8); g.addColorStop(0, '#c6f58e'); g.addColorStop(.45, '#7cc648'); g.addColorStop(1, '#3f8026');
+  ctx.beginPath(); ctx.moveTo(-r * .52, -r * .84); ctx.lineTo(r * .52, -r * .84); ctx.quadraticCurveTo(r * .84, -r * .8, r * .87, -r * .42); ctx.lineTo(r * .84, r * .3); ctx.quadraticCurveTo(r * .74, r * .78, r * .26, r * .84); ctx.lineTo(-r * .26, r * .84); ctx.quadraticCurveTo(-r * .74, r * .78, -r * .84, r * .3); ctx.lineTo(-r * .87, -r * .42); ctx.quadraticCurveTo(-r * .84, -r * .8, -r * .52, -r * .84); ctx.closePath();
+  ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#264a17'; ctx.lineWidth = r * .05; ctx.stroke();
+  ctx.strokeStyle = 'rgba(245,255,225,.55)'; ctx.lineWidth = r * .05; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * .74, -r * .36); ctx.quadraticCurveTo(-r * .72, -r * .68, -r * .46, -r * .72); ctx.stroke(); ctx.lineCap = 'butt';
+  for (const m of [-1, 1]) { ctx.fillStyle = 'rgba(25,55,15,.6)'; for (let k = 0; k < 3; k++) { rr(m * r * .69 - r * .08, r * (-.12 + k * .12), r * .16, r * .055, r * .025); ctx.fill(); } ctx.fillStyle = '#e8f3dc'; circ(m * r * .7, -r * .62, r * .04); circ(m * r * .58, r * .56, r * .04); }
+  // the visor with heavy brows
+  ctx.fillStyle = '#16240f'; rr(-r * .6, -r * .69, r * 1.2, r * .33, r * .15); ctx.fill(); ctx.strokeStyle = '#f2a033'; ctx.lineWidth = r * .04; ctx.stroke();
+  angryEyes(0, -r * .52, r * .68, '#ff3b5c');
+  // the turbine in a mouth full of teeth
+  ctx.fillStyle = '#f2a033'; circ(0, r * .2, r * .52 + puff); ctx.strokeStyle = '#8a4f10'; ctx.lineWidth = r * .04; ctx.beginPath(); ctx.arc(0, r * .2, r * .52 + puff, 0, TAU); ctx.stroke();
+  const hg = ctx.createRadialGradient(0, r * .2, r * .05, 0, r * .2, r * .44); hg.addColorStop(0, '#33501f'); hg.addColorStop(1, '#0c1608'); ctx.fillStyle = hg; circ(0, r * .2, r * .43);
+  ctx.save(); ctx.translate(0, r * .2); ctx.rotate(t * 25);
+  for (let i = 0; i < 6; i++) { ctx.rotate(TAU / 6); ctx.fillStyle = i % 2 ? '#a9e870' : '#7cc648'; ctx.beginPath(); ctx.moveTo(r * .05, -r * .03); ctx.quadraticCurveTo(r * .2, -r * .16, r * .36, -r * .04); ctx.quadraticCurveTo(r * .24, r * .06, r * .05, r * .05); ctx.closePath(); ctx.fill(); }
   ctx.restore();
-  ctx.fillStyle = '#c9ced6'; circ(0, r * .18, r * .07);
-  angryEyes(0, -r * .5, r * .5, '#ff3b5c');
+  ctx.fillStyle = '#e4ebee'; circ(0, r * .2, r * .09); ctx.fillStyle = '#5d6b73'; circ(0, r * .2, r * .04);
+  ctx.fillStyle = '#fbfff2'; for (let k = 0; k < 14; k++) { const a = k * TAU / 14; ctx.beginPath(); ctx.moveTo(Math.cos(a - .15) * r * .44, r * .2 + Math.sin(a - .15) * r * .44); ctx.lineTo(Math.cos(a) * r * .31, r * .2 + Math.sin(a) * r * .31); ctx.lineTo(Math.cos(a + .15) * r * .44, r * .2 + Math.sin(a + .15) * r * .44); ctx.fill(); }
+  // leaves caught in its wind
+  for (let k = 0; k < 5; k++) { const a = t * 1.3 + k * TAU / 5, x = Math.cos(a) * r * 1.12, y = Math.sin(a) * r * .5 + r * .1; if (Math.sin(a) < -.15) continue; ctx.save(); ctx.translate(x, y); ctx.rotate(a * 2.3 + k); ctx.fillStyle = ['#e8803a', '#ffd166', '#c9493f'][k % 3]; ctx.beginPath(); ctx.moveTo(-r * .1, 0); ctx.quadraticCurveTo(0, -r * .09, r * .11, 0); ctx.quadraticCurveTo(0, r * .09, -r * .1, 0); ctx.fill(); ctx.strokeStyle = 'rgba(80,30,10,.6)'; ctx.lineWidth = r * .015; ctx.beginPath(); ctx.moveTo(-r * .13, 0); ctx.lineTo(r * .07, 0); ctx.stroke(); ctx.restore(); }
 }
 function drawGhostVac(e, r, t) {
+  // the ghost of a vacuum cleaner: a patched see-through sheet with the old machine glowing inside, a wailing mouth, a
+  // hose for an arm and a plug on its tail; it fades with e.fade
   ctx.save();
-  ctx.globalAlpha *= (.8 + .15 * Math.sin(t * 3)) * (1 - e.fade * .9);
+  ctx.globalAlpha *= (.86 + .1 * Math.sin(t * 3)) * (1 - e.fade * .9);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(0, 0, r * 1.4, '170,140,255', .22 + .06 * Math.sin(t * 2.4)); ctx.restore();
   ctx.translate(0, Math.sin(t * 2) * r * .06);
-  const g = ctx.createLinearGradient(0, -r, 0, r);
-  g.addColorStop(0, '#f5f1ff'); g.addColorStop(1, '#a998dc');
-  ctx.fillStyle = g; ctx.beginPath();
-  ctx.arc(0, -r * .1, r * .82, Math.PI, 0);
-  ctx.lineTo(r * .82, r * .7);
-  for (let i = 0; i < 5; i++) {
-    const x0 = r * .82 - i * r * .328, wob = Math.sin(t * 4 + i) * r * .06;
-    ctx.quadraticCurveTo(x0 - r * .164, r * (i % 2 ? .72 : 1.0) + wob, x0 - r * .328, r * .75);
+  const sw = Math.sin(t * 2) * r * .05;
+  // the cord with a plug, behind
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#5a4a8a'; ctx.lineWidth = r * .06; ctx.beginPath(); ctx.moveTo(-r * .5, r * .5); ctx.bezierCurveTo(-r * .7, r * 1.05, -r * 1.05, r * .85, -r * .98 + sw, r * .42); ctx.stroke();
+  ctx.save(); ctx.translate(-r * .98 + sw, r * .38); ctx.rotate(-.12); ctx.fillStyle = '#e4dcfa'; ctx.fillRect(-r * .07, -r * .23, r * .035, r * .12); ctx.fillRect(r * .035, -r * .23, r * .035, r * .12); ctx.fillStyle = '#7a68b4'; rr(-r * .11, -r * .13, r * .22, r * .19, r * .05); ctx.fill(); ctx.restore();
+  // the sheet
+  const sheet = () => {
+    ctx.beginPath(); ctx.moveTo(-r * .84, r * .62); ctx.bezierCurveTo(-r * .92, 0, -r * .86, -r * .94, 0, -r * .95); ctx.bezierCurveTo(r * .86, -r * .94, r * .92, 0, r * .84, r * .62);
+    for (let i = 0; i < 6; i++) { const x0 = r * .84 - i * r * .28, w = Math.sin(t * 4 + i * 1.4) * r * .06; ctx.quadraticCurveTo(x0 - r * .05, r * (i % 2 ? .86 : 1.06) + w, x0 - r * .14, r * (i % 2 ? .84 : 1.02) + w); ctx.quadraticCurveTo(x0 - r * .24, r * .8 + w, x0 - r * .28, r * .7); }
+    ctx.closePath();
+  };
+  const g = ctx.createLinearGradient(-r * .4, -r, r * .3, r); g.addColorStop(0, '#fbf8ff'); g.addColorStop(.45, '#d5c9f5'); g.addColorStop(1, '#8f7cc9');
+  ctx.fillStyle = g; sheet(); ctx.fill();
+  ctx.save(); sheet(); ctx.clip();
+  // the machine inside: a dust bag, a motor, its lamp
+  ctx.fillStyle = 'rgba(84,62,145,.3)'; ctx.beginPath(); ctx.moveTo(-r * .2, r * .3); ctx.quadraticCurveTo(-r * .44, r * .62, -r * .3, r * .92); ctx.lineTo(r * .3, r * .92); ctx.quadraticCurveTo(r * .44, r * .62, r * .2, r * .3); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(84,62,145,.35)'; ctx.lineWidth = r * .035; for (const y of [.5, .64, .78]) { ctx.beginPath(); ctx.moveTo(-r * .3, r * y); ctx.quadraticCurveTo(0, r * (y + .06), r * .3, r * y); ctx.stroke(); }
+  // folds and a shine
+  for (const [x, a] of [[-.62, .3], [.6, .34], [-.34, .2], [.36, .2]]) { ctx.strokeStyle = `rgba(100,78,165,${a})`; ctx.lineWidth = r * .07; ctx.beginPath(); ctx.moveTo(x * r * .9, r * .16); ctx.quadraticCurveTo(x * r * 1.12, r * .5, x * r * 1.02, r * .98); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.beginPath(); ctx.ellipse(-r * .4, -r * .62, r * .24, r * .1, -.7, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#6a55a8'; ctx.lineWidth = r * .045; sheet(); ctx.stroke();
+  // a sewn patch, a cobweb on its shoulder
+  ctx.save(); ctx.translate(r * .5, -r * .52); ctx.rotate(.4); ctx.fillStyle = '#f0a8c4'; rr(-r * .13, -r * .12, r * .26, r * .24, r * .03); ctx.fill(); ctx.strokeStyle = '#7a3a68'; ctx.lineWidth = r * .025; ctx.setLineDash([r * .05, r * .04]); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  // hollow eyes, burning inside, heavy brows
+  for (const m of [-1, 1]) {
+    ctx.fillStyle = '#251a42'; ctx.beginPath(); ctx.ellipse(m * r * .31, -r * .2, r * .22, r * .26, m * -.12, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#6a55a8'; ctx.lineWidth = r * .07; ctx.beginPath(); ctx.moveTo(m * r * .52, -r * .56); ctx.lineTo(m * r * .16, -r * .43); ctx.stroke();
   }
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(120,100,180,.6)'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.strokeStyle = '#8f7fc2'; ctx.lineWidth = r * .16; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(0, r * .25); ctx.quadraticCurveTo(r * .1, r * .75, r * .7 + Math.sin(t * 2) * r * .05, r * .9); ctx.stroke();
-  ctx.fillStyle = '#5a4a8a'; rr(r * .6, r * .82, r * .3, r * .16, r * .05); ctx.fill();
-  for (const sd of [-1, 1]) {
-    ctx.fillStyle = '#2a1f45'; ctx.beginPath(); ctx.ellipse(sd * r * .3, -r * .2, r * .17, r * .22, 0, 0, TAU); ctx.fill();
-  }
-  angryEyes(0, -r * .2, r * .62, '#ff5d7a');
-  ctx.fillStyle = '#2a1f45'; ctx.beginPath(); ctx.ellipse(0, r * .15, r * .1, r * .13, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = 'rgba(200,190,230,.6)';
-  for (let i = 0; i < 6; i++) { const ph = frac(t * .4 + i / 6); circ(Math.cos(i * 2.1) * r * (.9 + ph * .4), -r * .2 + Math.sin(i * 1.3) * r * .5 - ph * r * .4, 2); }
+  angryEyes(0, -r * .19, r * .8, '#ff5d7a');
+  // the wailing mouth, a suction port with teeth
+  const mo = RM ? 0 : Math.sin(t * 3.2) * r * .03;
+  ctx.fillStyle = '#251a42'; ctx.beginPath(); ctx.ellipse(0, r * .22, r * .2, r * .19 + mo, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fbf8ff'; for (const x of [-.1, 0, .1]) { ctx.beginPath(); ctx.moveTo((x - .045) * r, r * (.055 + Math.abs(x) * .2) - mo); ctx.lineTo(x * r, r * .15 - mo); ctx.lineTo((x + .045) * r, r * (.055 + Math.abs(x) * .2) - mo); ctx.fill(); }
+  // the hose for an arm, ribbed, with a wide nozzle
+  const hose = () => { ctx.beginPath(); ctx.moveTo(r * .62, r * .2); ctx.bezierCurveTo(r * 1.12, r * .16, r * 1.1, r * .62, r * .86 + sw, r * .8); };
+  ctx.lineCap = 'butt'; ctx.strokeStyle = '#54438a'; ctx.lineWidth = r * .2; hose(); ctx.stroke(); ctx.strokeStyle = '#a694dc'; ctx.lineWidth = r * .13; ctx.setLineDash([r * .06, r * .035]); hose(); ctx.stroke(); ctx.setLineDash([]);
+  ctx.save(); ctx.translate(r * .84 + sw, r * .84); ctx.rotate(.5); ctx.fillStyle = '#54438a'; ctx.beginPath(); ctx.moveTo(-r * .1, -r * .06); ctx.lineTo(r * .1, -r * .06); ctx.lineTo(r * .25, r * .16); ctx.lineTo(-r * .25, r * .16); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ff8fb0'; ctx.fillRect(-r * .25, r * .14, r * .5, r * .05); ctx.restore();
+  // dust drawn up round it
+  ctx.fillStyle = 'rgba(225,215,250,.75)';
+  for (let i = 0; i < 8; i++) { const ph = frac(t * .4 + i / 8); circ(Math.cos(i * 2.1) * r * (.95 + ph * .35), -r * .1 + Math.sin(i * 1.3) * r * .55 - ph * r * .4, r * .045 * (1.2 - ph)); }
   ctx.restore();
 }
 function drawSpiderBoss(e, r, t) {
