@@ -5577,7 +5577,7 @@ function setScreen(s) {
   if (TG && tgv('6.1')) { try { TG.setHeaderColor(col); TG.setBackgroundColor(col); } catch (e) {} }
 }
 function goMap() { if (G && G.lvl && G.lvl.endless && G.state !== 'lose') endEndless(); G = null; setScreen('map'); }
-function closeHowto() { lsSet('pawsling-seen', '1'); notePref('seen', 1); setScreen('map'); }
+function closeHowto() { TITLE_BG = null; lsSet('pawsling-seen', '1'); notePref('seen', 1); setScreen('map'); }
 
 function uiBtn(x, y, w, h, label, cb, primary) {
   UI.push({ x, y, w, h, cb });
@@ -12433,32 +12433,64 @@ function drawBanner() {
 const FEATURE_COLS = ['#ff8fb1', '#ff3b5c', '#c68a4f', '#5ce1c6', '#c3cbe0'];
 const FEATURES = () => tr('features').map((f, i) => [FEATURE_COLS[i], ...f]);
 
-// the title screen's stage: the living room in lamplight behind the whole cast
-function drawTitleStage() {
-  const x = 12, y = 44, w = W - 24, h = 118, t = RM ? 0 : T;
-  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, w, h, 22); ctx.fill();
-  ctx.save(); rr(x, y, w, h, 22); ctx.clip();
-  drawRoomPart(1, 0, TOP + 30, W, W * h / w, x, y, w, h);
-  ctx.fillStyle = 'rgba(14,11,32,.25)'; ctx.fillRect(x, y, w, h);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  if (!LOWFX) {
-    ctx.translate(W / 2, y + h); ctx.fillStyle = 'rgba(255,214,120,.09)';
-    for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + t * .1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 320, Math.sin(a) * 320); ctx.lineTo(Math.cos(a + .2) * 320, Math.sin(a + .2) * 320); ctx.closePath(); ctx.fill(); }
-    ctx.translate(-W / 2, -(y + h));
-  }
-  glowAt(W / 2, y + h, 200, '255,200,87', .3); ctx.restore();
-  const fg = ctx.createLinearGradient(0, y + h - 52, 0, y + h); fg.addColorStop(0, 'rgba(10,8,24,0)'); fg.addColorStop(.6, 'rgba(10,8,24,.8)'); fg.addColorStop(1, 'rgba(10,8,24,.92)');
-  ctx.fillStyle = fg; ctx.fillRect(x, y + h - 52, w, 52);
+// the title screen's stage: the living room in lamplight across the whole top, two robots peeking in from the sides.
+// What never moves (the wall, the room, the glows, the rug, the rules' cards) is painted once into TITLE_BG
+const TITLE_H = 244;
+let TITLE_BG = null;
+function titlePath() { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, TITLE_H - 16); ctx.quadraticCurveTo(W / 2, TITLE_H + 14, 0, TITLE_H - 16); ctx.closePath(); }
+function titleStill() {
+  const h = TITLE_H, fy = h - 42;
+  const wg = ctx.createLinearGradient(0, 200, 0, H); wg.addColorStop(0, '#4a2f6e'); wg.addColorStop(.6, '#231c48'); wg.addColorStop(1, '#110e22'); ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.02)'; for (let q = 0; q < 10; q++) ctx.fillRect(q * 45, 0, 22, H);
+  ctx.save(); titlePath(); ctx.clip();
+  drawRoomPart(1, 0, TOP + 30, W, h, 0, 0, W, h);
+  const dg = ctx.createLinearGradient(0, 0, 0, h); dg.addColorStop(0, 'rgba(60,24,70,.62)'); dg.addColorStop(.55, 'rgba(60,24,70,.2)'); dg.addColorStop(1, 'rgba(20,10,34,.5)'); ctx.fillStyle = dg; ctx.fillRect(0, 0, W, h);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, 80, 210, '255,200,87', .42); glowAt(30, 100, 90, '255,70,90', .4); glowAt(W - 30, 100, 90, '255,70,90', .4); ctx.restore();
+  // the rug the team stands on
+  ctx.fillStyle = '#b8486e'; ctx.beginPath(); ctx.ellipse(W / 2, fy + 8, W / 2 + 6, 30, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.setLineDash([8, 7]); ctx.beginPath(); ctx.ellipse(W / 2, fy + 8, W / 2 - 8, 23, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
   ctx.restore();
-  ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2.5; rr(x, y, w, h, 22); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; rr(x + 5, y + 5, w - 10, h - 10, 18); ctx.stroke();
+  ctx.strokeStyle = '#7a3f12'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-4, h - 13); ctx.quadraticCurveTo(W / 2, h + 17, W + 4, h - 13); ctx.stroke();
+  ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-4, h - 16); ctx.quadraticCurveTo(W / 2, h + 14, W + 4, h - 16); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.font = `800 14px ${FB}`;
+  const intro = splitLines(tr('howtoIntro'), W - 44); intro.forEach((ln, k) => ctx.fillText(ln, W / 2, 273 + k * 18));
+  // each rule on a card of its own colour; the type is as large as all five cards allow
+  const top = 273 + intro.length * 18, room = 688 - top, fx = FEATURES(); let sz = 14.5, rows;
+  do { sz -= .5; ctx.font = `800 ${sz}px ${FB}`; rows = fx.map(([, , desc]) => splitLines(desc, W - 100)); } while (sz > 11.5 && rows.reduce((a, r) => a + 35 + r.length * 17 + 9, 0) > room);
+  const hs = rows.map(r => 35 + r.length * 17), gap = Math.min(14, (room - hs.reduce((a, b) => a + b, 0)) / fx.length), mid = []; let y = top;
+  fx.forEach(([col, title], i) => {
+    const h = hs[i]; mid.push(y + h / 2 - 1);
+    shopCard(14, y, W - 28, h - 2, 14, hexA(col, .46), hexA(col, .85), 2);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; fitFont(title, W - 100, 17); ctx.fillText(title, 74, y + 16);
+    ctx.fillStyle = '#f0eafc'; ctx.font = `800 ${sz}px ${FB}`; rows[i].forEach((ln, k) => ctx.fillText(ln, 74, y + 36 + k * 17));
+    y += h + gap;
+  });
+  return mid;
+}
+function drawTitleStage() {
+  // painted again when the language changes or a font arrives
+  let fonts = 0; if (document.fonts) document.fonts.forEach(f => { if (f.status === 'loaded') fonts++; });
+  const key = LANG + fonts;
+  if (!TITLE_BG || TITLE_BG.key !== key) {
+    const c = document.createElement('canvas'), main = ctx; c.width = W * 2; c.height = H * 2;
+    ctx = c.getContext('2d', { willReadFrequently: true }); ctx.scale(2, 2);
+    try { TITLE_BG = { key, c, mid: titleStill() }; } finally { ctx = main; }
+  }
+  ctx.drawImage(TITLE_BG.c, 0, 0, W, H);
+  const t = RM ? 0 : T;
+  if (!LOWFX) {
+    ctx.save(); titlePath(); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(W / 2, 70); ctx.fillStyle = 'rgba(255,214,120,.1)'; ctx.beginPath();
+    for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + t * .1; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 340, Math.sin(a) * 340); ctx.lineTo(Math.cos(a + .2) * 340, Math.sin(a + .2) * 340); ctx.closePath(); }
+    ctx.fill(); ctx.restore();
+  }
+  [['vac', 36, .2], ['mop', W - 36, -.2]].forEach(([type, rx, rot], q) => { ctx.save(); ctx.translate(rx, 110 + Math.sin(t * 1.8 + q * 2) * 5); ctx.rotate(rot); drawFoe(type, 0, 0, 27); ctx.restore(); });
 }
 // a picture for each rule of the title screen: yarn, the laser dot, a box, the mischief meter, the raccoon
 function featureIcon(i, x, y, col) {
   const t = RM ? 0 : T;
-  const g = ctx.createLinearGradient(x - 17, y - 17, x + 17, y + 17); g.addColorStop(0, hexA(col, .5)); g.addColorStop(1, hexA(col, .14));
-  ctx.fillStyle = g; rr(x - 17, y - 17, 34, 34, 11); ctx.fill();
-  ctx.strokeStyle = hexA(col, .7); ctx.lineWidth = 1.5; rr(x - 17, y - 17, 34, 34, 11); ctx.stroke();
+  const g = ctx.createLinearGradient(x - 17, y - 17, x + 17, y + 17); g.addColorStop(0, hexA(col, .75)); g.addColorStop(1, hexA(col, .22));
+  ctx.fillStyle = '#15102a'; rr(x - 17, y - 15, 34, 34, 11); ctx.fill(); ctx.fillStyle = '#1d1938'; rr(x - 17, y - 17, 34, 34, 11); ctx.fill(); ctx.fillStyle = g; rr(x - 17, y - 17, 34, 34, 11); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.5; rr(x - 17, y - 17, 34, 34, 11); ctx.stroke();
   ctx.save(); ctx.translate(x, y); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   if (i === 0) {
     ctx.strokeStyle = '#ffc4d6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5, 8); ctx.quadraticCurveTo(12, 13, 13, 6); ctx.stroke();
@@ -12482,39 +12514,27 @@ function featureIcon(i, x, y, col) {
   if (i === 4) drawHero(HEROES.find(h => h.id === 'bandit'), x - 1, y + 1, 11.5, null, { look: [.5, 0], hat: false });
 }
 function drawHowto() {
-  ctx.drawImage(bg(1), 0, 0, W, H);
-  ctx.fillStyle = 'rgba(12,10,26,.9)'; ctx.fillRect(0, 0, W, H);
+  const t = RM ? 0 : T;
   drawTitleStage();
-  const cast = HEROES.filter(h => h.id !== 'spark'), step = (W - 44) / cast.length, hr = Math.min(26, step * .31);
+  // the name: a thick dark edge, gold on top, a shine across the letters
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  fitFont('Pawsling', W - 130, 64); ctx.strokeStyle = '#4a2408'; ctx.lineWidth = 13; ctx.strokeText('Pawsling', W / 2, 59); ctx.fillStyle = '#8a4a14'; ctx.fillText('Pawsling', W / 2, 59);
+  const ng = ctx.createLinearGradient(0, 28, 0, 82); ng.addColorStop(0, '#fff3c0'); ng.addColorStop(.5, '#ffc857'); ng.addColorStop(1, '#f5902a'); ctx.fillStyle = ng; ctx.fillText('Pawsling', W / 2, 54);
+  // what it is about, on a dark pill between the robots
+  fitFont(tr('tagline'), 270, 15, 800, FB); const gw = Math.min(270, ctx.measureText(tr('tagline')).width) + 26;
+  ctx.fillStyle = 'rgba(20,10,34,.78)'; rr(W / 2 - gw / 2, 96, gw, 25, 12.5); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillText(tr('tagline'), W / 2, 109);
+  const cast = HEROES.filter(h => h.id !== 'spark'), step = (W - 20) / cast.length, hr = Math.min(27, step * .5);
   cast.forEach((h, i) => {
-    const x = 22 + step * (i + .5);
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, 130, hr * .9, 4, 0, 0, TAU); ctx.fill();
-    drawHero(h, x, 102 + Math.sin(T * 3 + i) * 4, hr, null, { look: [0, .6] });
-    ctx.fillStyle = h.yarn; ctx.textAlign = 'center'; fitFont(h.name, step - 4, 12); ctx.fillText(h.name, x, 148);
+    const x = 10 + step * (i + .5), dy = 10 * Math.sin((i + .5) / cast.length * Math.PI), hop = Math.abs(Math.sin(t * 2.4 + i * .8)) * 5;
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, 194 + dy, hr * .85, 4.5, 0, 0, TAU); ctx.fill();
+    drawHero(h, x, 170 + dy - hop, hr * .92, null, { look: [0, .4], mood: frac(t * .15 + i * .37) < .35 ? 'happy' : undefined });
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitFont(h.name, step - 5, 12.5); ctx.strokeStyle = '#1c1030'; ctx.lineWidth = 4; ctx.strokeText(h.name, x, 208 + dy); ctx.fillStyle = '#ffffff'; ctx.fillText(h.name, x, 208 + dy);
   });
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  // the name: a dark edge below, gold on top
-  ctx.font = `900 56px ${FD}`; ctx.fillStyle = '#7a3f12'; ctx.fillText('Pawsling', W / 2, 204);
-  const ng = ctx.createLinearGradient(0, 174, 0, 226); ng.addColorStop(0, '#ffe9a0'); ng.addColorStop(.5, '#ffc857'); ng.addColorStop(1, '#f5982f');
-  ctx.fillStyle = ng; ctx.fillText('Pawsling', W / 2, 200);
-  ctx.fillStyle = '#f4efe6'; ctx.font = `800 15px ${FB}`; fitFont(tr('tagline'), W - 40, 15, 800, FB); ctx.fillText(tr('tagline'), W / 2, 240);
-  ctx.fillStyle = '#c9c2e6'; ctx.font = `700 12.5px ${FB}`;
-  wrap(tr('howtoIntro'), W / 2, 270, W - 80, 16);
-  let y = 330;
-  for (const [i, [col, title, desc]] of FEATURES().entries()) {
-    // each rule on its own card with a picture
-    ctx.font = `700 12.5px ${FB}`; const rh = 38 + (splitLines(desc, W - 100).length - 1) * 16 + 7;
-    ctx.fillStyle = 'rgba(38,32,76,.62)'; rr(14, y - 14, W - 28, rh, 14); ctx.fill();
-    ctx.strokeStyle = hexA(col, .28); ctx.lineWidth = 1.5; rr(14, y - 14, W - 28, rh, 14); ctx.stroke();
-    featureIcon(i, 38, y - 14 + rh / 2, col);
-    ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.font = `900 16px ${FD}`; ctx.fillText(title, 62, y);
-    ctx.fillStyle = '#d6d0ee'; ctx.font = `700 12.5px ${FB}`;
-    const end = wrap(desc, 62, y + 20, W - 100, 16);
-    y = end + 32;
-  }
+  FEATURE_COLS.forEach((col, i) => { if (TITLE_BG.mid[i] == null) return; ctx.save(); ctx.translate(42, TITLE_BG.mid[i]); ctx.scale(1.22, 1.22); featureIcon(i, 0, 0, col); ctx.restore(); });
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, 728, 190, '255,190,80', .2 + .08 * Math.sin(t * 3)); ctx.restore();
   uiBtn(75, 700, W - 150, 56, tr('play'), closeHowto, true);
   // links to the privacy policy and the terms, opened in the browser
-  ctx.font = `800 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillStyle = '#b0a8d2';
+  ctx.font = `800 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillStyle = '#d6d0ee';
   const docs = [[tr('privacy'), 'privacy.html'], [tr('terms'), 'terms.html']];
   const ws = docs.map(([t]) => ctx.measureText(t).width), gap = 28, total = ws[0] + ws[1] + gap;
   let lx = W / 2 - total / 2;
