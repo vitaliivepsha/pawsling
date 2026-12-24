@@ -1440,21 +1440,21 @@ const LEVELS = [
     waves: [[['nutcracker', 140, 250], ['vac', 310, 250]], [['bomb', 100, 210], ['spray', 225, 280], ['nutcracker', 350, 210]],
       [['boss', 225, 180], ['snowball', 90, 260], ['mirror', 360, 290]]] },
   // cinema (nine levels, a mid-boss on the fifth): the projector's light that makes stars, popcorn that knocks heroes off course
-  { ch: 26, par: 14, tip: 'cinema', hpMul: 9.36, atkMul: 3.1, spot: 2,
+  { ch: 26, par: 14, tip: 'cinema', hpMul: 9.92, atkMul: 3.19, spot: 2,
     waves: [[['popcorn', 225, 200], ['vac', 110, 290], ['spray', 340, 290]]] },
-  { ch: 26, par: 20, hpMul: 6.48, atkMul: 2.7, spot: 1,
+  { ch: 26, par: 20, hpMul: 6.87, atkMul: 2.78, spot: 1,
     waves: [[['popcorn', 110, 200], ['shield', 225, 150], ['spray', 340, 250]], [['popcorn', 340, 190], ['battery', 110, 250], ['mop', 225, 290]]] },
-  { ch: 26, par: 16, hpMul: 7.74, atkMul: 3.1, spot: 3,
+  { ch: 26, par: 16, hpMul: 8.2, atkMul: 3.19, spot: 3,
     waves: [[['popcorn', 100, 210], ['popcorn', 350, 210], ['mirror', 225, 260], ['spray', 225, 160]]] },
-  { ch: 26, par: 21, hpMul: 7.2, atkMul: 2.9, spot: 1,
+  { ch: 26, par: 21, hpMul: 7.63, atkMul: 2.99, spot: 1,
     waves: [[['nutcracker', 225, 160], ['popcorn', 110, 240], ['tesla', 340, 240]], [['fan', 225, 170], ['popcorn', 340, 220], ['cryo', 110, 260]]] },
-  { ch: 26, par: 23, boss: .3, bossKind: 33, tip: 'glasses', hpMul: 8.1, atkMul: 2.95, spot: 2,
+  { ch: 26, par: 23, boss: .3, bossKind: 33, tip: 'glasses', hpMul: 8.59, atkMul: 3.04, spot: 2,
     waves: [[['popcorn', 130, 240], ['vac', 320, 240]], [['boss', 225, 180], ['popcorn', 90, 330], ['spray', 360, 330]]] },
-  { ch: 26, par: 22, hpMul: 7.38, atkMul: 3.0, spot: 1,
+  { ch: 26, par: 22, hpMul: 7.82, atkMul: 3.09, spot: 1,
     waves: [[['popcorn', 90, 180], ['warp', 225, 220], ['battery', 360, 180]], [['printer', 100, 180], ['popcorn', 225, 240], ['turret', 350, 180]]] },
-  { ch: 26, par: 21, hpMul: 6.84, atkMul: 2.9, spot: 3,
+  { ch: 26, par: 21, hpMul: 7.25, atkMul: 2.99, spot: 3,
     waves: [[['split', 225, 200], ['popcorn', 100, 260], ['popcorn', 350, 260]], [['bomb', 100, 210], ['hockey', 225, 160], ['popcorn', 350, 210]]] },
-  { ch: 26, par: 30, hpMul: 5.67, atkMul: 2.4, spot: 1,
+  { ch: 26, par: 30, hpMul: 6.01, atkMul: 2.47, spot: 1,
     waves: [[['popcorn', 90, 170], ['spray', 225, 210], ['jelly', 360, 170]], [['magnet', 100, 180], ['shield', 225, 250], ['popcorn', 350, 180]],
       [['popcorn', 90, 190], ['mirror', 360, 190], ['brush', 225, 160], ['vac', 225, 260]]] },
   { ch: 26, par: 33, boss: .75, bossKind: 34, tip: 'projector', hpMul: 6.2, atkMul: 2.6, spot: 2,
@@ -2356,13 +2356,24 @@ function fromV1(o) {
   return { ...o, unlocked: (o.unlocked || 1) > 97 ? o.unlocked - 1 : o.unlocked, stars: sh(o.stars), best: sh(o.best), hard: sh(o.hard) };
 }
 let PROG = { unlocked: 1, stars: {}, best: {} };
+// a hidden room given back to the owner to play again: its levels' results are dropped once. PROG.retry says which round
+// a copy belongs to, so an older copy (the cloud, another device) cannot bring them back in a merge
+const RETRY = { n: 1, from: 169, to: 177 };
+function dropRetry(p) {
+  const keep = m => Object.fromEntries(Object.entries(m || {}).filter(([k]) => +k < RETRY.from || +k > RETRY.to));
+  return { ...p, unlocked: Math.min(p.unlocked || 1, RETRY.from), stars: keep(p.stars), best: keep(p.best), hard: keep(p.hard) };
+}
 function mergeProg(a, b) {
+  const retry = Math.max(a.retry || 0, b.retry || 0);
+  if ((a.retry || 0) < retry) a = dropRetry(a);
+  if ((b.retry || 0) < retry) b = dropRetry(b);
   const r = { unlocked: Math.max(a.unlocked || 1, b.unlocked || 1), stars: { ...(a.stars || {}) }, best: { ...(a.best || {}) } };
   for (const k in (b.stars || {})) r.stars[k] = Math.max(r.stars[k] || 0, b.stars[k]);
   for (const k in (b.best || {})) r.best[k] = r.best[k] ? Math.min(r.best[k], b.best[k]) : b.best[k];
   const done = Object.keys(r.stars).map(Number).filter(n => n > 0);
   if (done.length) r.unlocked = Math.max(r.unlocked, Math.max(...done) + 1);
   r.unlocked = Math.min(LEVELS.length, r.unlocked);
+  if (retry) r.retry = retry;
   r.endless = Math.max(a.endless || 0, b.endless || 0);
   // this week's best Night Shift (the weekly tournament); an older week's best is dropped
   const wa = a.wk || '', wb = b.wk || '';
@@ -2430,6 +2441,7 @@ function loadProg() {
   // v2 first: where the two disagree on a single choice (the team), the earlier one in the merge wins
   if (s) { try { PROG = mergeProg(PROG, JSON.parse(s)); } catch (e) {} }
   if (old) { try { PROG = mergeProg(PROG, fromV1(JSON.parse(old))); } catch (e) {} }
+  if (lsGet('pawsling-preview') === '1' && (PROG.retry || 0) < RETRY.n) { PROG = dropRetry(PROG); PROG.retry = RETRY.n; saveProg(); }
   if (TG_CLOUD) cloudLoad();
 }
 function cloudLoad() {
