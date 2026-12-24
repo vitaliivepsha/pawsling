@@ -16213,7 +16213,7 @@ function drawStory() {
 // level's robots gloat at the back
 function drawEndStage(win, c) {
   if (G.endArtAt == null || G.endArtWin !== win) { G.endArtAt = T; G.endArtWin = win; }
-  const x = 22, y = 54, w = W - 44, h = 142, t = RM ? 0 : T, col = win ? G.ch.col : '#ff6b85';
+  const x = 22, y = 34, w = W - 44, h = 170, t = RM ? 0 : T, col = win ? G.ch.col : '#ff6b85';
   ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x, y + 6, w, h, 22); ctx.fill();
   ctx.save(); rr(x, y, w, h, 22); ctx.clip();
   ctx.fillStyle = '#15122a'; ctx.fillRect(x, y, w, h);
@@ -16230,15 +16230,21 @@ function drawEndStage(win, c) {
   } else {
     const types = [...new Set((G.lvl.waves || []).flat().map(e => e[0]))].filter(q => q !== 'boss').slice(0, 3);
     if (!types.length) types.push('vac');
-    types.forEach((q, i) => drawFoe(q, W / 2 + (i - (types.length - 1) / 2) * 104, y + 38 - Math.abs(Math.sin(t * 3 + i * 1.3)) * 5, 19));
+    // a red alarm light sweeping the room
+    if (!LOWFX) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(W / 2, y - 6); ctx.fillStyle = 'rgba(255,70,100,.12)'; for (const sd of [-1, 1]) { const a = Math.PI / 2 + sd * (.5 + Math.sin(t * 1.4) * .45); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a - .2) * 260, Math.sin(a - .2) * 260); ctx.lineTo(Math.cos(a + .2) * 260, Math.sin(a + .2) * 260); ctx.fill(); } ctx.restore(); }
+    // the boss that won stands in the middle, laughing
+    const bs = G.enemies.find(e => e.type === 'boss' && e.alive), by = y + 54;
+    if (bs) types.length = Math.min(2, types.length);
+    types.forEach((q, i) => drawFoe(q, bs ? W / 2 + (i ? 1 : -1) * 128 : W / 2 + (i - (types.length - 1) / 2) * 110, by - 4 - Math.abs(Math.sin(t * 3 + i * 1.3)) * 6, 22));
+    if (bs) { ctx.save(); ctx.translate(W / 2, by - Math.abs(Math.sin(t * 4)) * 4); ctx.rotate(Math.sin(t * 8) * .03); drawBoss({ ...foeStub('boss', 34), kind: bs.kind }, 34, t); ctx.restore(); }
   }
   // the floor the team stands on
   const fg = ctx.createLinearGradient(0, y + h - 40, 0, y + h); fg.addColorStop(0, 'rgba(10,8,24,0)'); fg.addColorStop(1, 'rgba(10,8,24,.75)');
   ctx.fillStyle = fg; ctx.fillRect(x, y + h - 40, w, 40);
   const n = G.heroes.length, step = n > 4 ? 80 : 90;
-  ctx.fillStyle = 'rgba(0,0,0,.4)'; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.ellipse(W / 2 + (i - (n - 1) / 2) * step, 180, 27, 6, 0, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.ellipse(W / 2 + (i - (n - 1) / 2) * step, 188, 28, 6, 0, 0, TAU); ctx.fill(); }
   ctx.restore();
-  ctx.strokeStyle = col; ctx.lineWidth = 2.5; rr(x, y, w, h, 22); ctx.stroke();
+  ctx.strokeStyle = win ? '#ffc857' : col; ctx.lineWidth = 3; rr(x, y, w, h, 22); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; rr(x + 5, y + 5, w - 10, h - 10, 18); ctx.stroke();
 }
 // a star of the result: a gold one drops into its socket with a flash, a missed one stays an empty socket
@@ -16255,6 +16261,58 @@ function endStar(x, y, r, got, age) {
   ctx.restore();
   if (age < .7) for (let q = 0; q < 8; q++) { const a = q / 8 * TAU, f = age / .7; star(x + Math.cos(a) * r * (1 + f), y + Math.sin(a) * r * (1 + f), 4 * (1 - f), '#ffe9a8'); }
 }
+// the plate the result stands on, and the title on a ribbon across its top edge: gold for a win, red for a loss
+function endPlate(win, title) {
+  const y = 190, h = 402, col = win ? '#ffc857' : '#ff6b85', dark = win ? '#9a6416' : '#8a2038';
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(14, y + 6, W - 28, h, 26); ctx.fill();
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, win ? G.ch.hud : '#3a1226'); g.addColorStop(1, '#14112a'); ctx.fillStyle = g; rr(14, y, W - 28, h, 26); ctx.fill();
+  ctx.save(); rr(14, y, W - 28, h, 26); ctx.clip(); ctx.translate(W / 2, 306); ctx.rotate(RM ? 0 : T * .08); ctx.fillStyle = hexA(win ? '#ffd98a' : '#ff6b85', win ? .07 : .04);
+  for (let q = 0; q < 14; q++) { ctx.rotate(TAU / 14); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-34, -420); ctx.lineTo(34, -420); ctx.fill(); } ctx.restore();
+  ctx.strokeStyle = hexA(col, .55); ctx.lineWidth = 2; rr(14, y, W - 28, h, 26); ctx.stroke();
+  return () => {
+    const k = RM ? 1 : Math.min(1, (T - G.endArtAt) / .4), sc = .7 + .3 * easeOutBack(k), ry = 215;
+    ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); ctx.translate(W / 2, ry); ctx.scale(sc, sc); ctx.translate(-W / 2, -ry);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitFont(title, W - 118, 29);
+    const rw = Math.max(210, ctx.measureText(title).width + 50);
+    for (const sd of [-1, 1]) { ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(W / 2 + sd * (rw / 2 - 12), ry - 13); ctx.lineTo(W / 2 + sd * (rw / 2 + 24), ry - 13); ctx.lineTo(W / 2 + sd * (rw / 2 + 13), ry + 7); ctx.lineTo(W / 2 + sd * (rw / 2 + 24), ry + 28); ctx.lineTo(W / 2 + sd * (rw / 2 - 12), ry + 28); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = dark; rr(W / 2 - rw / 2, ry - 20, rw, 46, 11); ctx.fill();
+    const rg = ctx.createLinearGradient(0, ry - 23, 0, ry + 21); rg.addColorStop(0, win ? '#ffe8a0' : '#ff9db0'); rg.addColorStop(1, win ? '#ffb52e' : '#ee4468'); ctx.fillStyle = rg; rr(W / 2 - rw / 2, ry - 23, rw, 44, 11); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(W / 2 - rw / 2 + 6, ry - 19, rw - 12, 10, 5); ctx.fill();
+    ctx.fillStyle = '#1d1024'; ctx.fillText(title, W / 2, ry); ctx.restore();
+  };
+}
+// one number of the result: a picture, the count running up, what it counts
+function endTile(i, x, y, w, label, v, age) {
+  const k = RM ? 1 : Math.max(0, Math.min(1, age / .3)); if (!k) return;
+  const col = ['#ff8fb1', '#ff3b5c', '#ffd166', '#e3aa6a'][i];
+  ctx.save(); ctx.globalAlpha = k; ctx.translate(0, (1 - k) * 12);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(x, y - 19, w, 42, 13); ctx.fill();
+  const g = ctx.createLinearGradient(0, y - 21, 0, y + 21); g.addColorStop(0, '#3a3270'); g.addColorStop(1, '#231d48'); ctx.fillStyle = g; rr(x, y - 21, w, 42, 13); ctx.fill();
+  ctx.strokeStyle = hexA(col, .55); ctx.lineWidth = 1.5; rr(x, y - 21, w, 42, 13); ctx.stroke();
+  if (i === 2) { ctx.fillStyle = hexA(col, .28); rr(x + 5, y - 17, 34, 34, 11); ctx.fill(); ctx.strokeStyle = hexA(col, .7); rr(x + 5, y - 17, 34, 34, 11); ctx.stroke(); star(x + 22, y, 13, '#ff7a3c', '#7a2c10'); star(x + 22, y, 7, '#fff3c4'); }
+  else featureIcon(i === 3 ? 2 : i, x + 22, y, col);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.font = `900 18px ${FD}`; ctx.fillText(String(Math.round(v * (RM ? 1 : Math.min(1, age / .7)))), x + 47, y - 7);
+  ctx.fillStyle = '#d6d0ee'; fitFont(label, w - 54, 13, 700, FB); ctx.fillText(label, x + 47, y + 11);
+  ctx.restore();
+}
+// after a loss: the robots left standing, each with its health, and what's left of the wave on one bar
+function endFoes(y, r, hint) {
+  const left = G.enemies.filter(e => e.alive && e.type !== 'mini').slice(0, 5), t = RM ? 0 : T, c = lossCloseness();
+  if (y) left.forEach((e, i) => {
+    const x = W / 2 + (i - (left.length - 1) / 2) * r * 2.9;
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y + r * .95, r * .95, r * .22, 0, 0, TAU); ctx.fill();
+    ctx.save(); ctx.translate(x, y - Math.abs(Math.sin(t * 3 + i)) * 3); if (e.type === 'boss') drawBoss({ ...foeStub('boss', r), kind: e.kind }, r * .85, t); else drawFoe(e.type, 0, 0, r * .85); ctx.restore();
+    glossBar(x - r * .8, y + r * 1.25, r * 1.6, 5, e.hp / e.maxHp, '#ff4d6d');
+  });
+  glossBar(75, 456, W - 150, 11, c.pct / 100, c.close ? '#ffb52e' : '#f0305a');
+  if (hint) { const h = c.close ? tr('almostWon', c.pct) : tr('robotsLeft', c.pct); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.close ? '#ffc857' : '#f4efe6'; fitFont(h, W - 50, 15, 900, FB); ctx.fillText(h, W / 2, 486); }
+}
+// a short line on a pill: experience, a record
+function endPill(text, y, col) {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitFont(text, W - 90, 14, 800, FB); const w = ctx.measureText(text).width + 28;
+  ctx.fillStyle = hexA(col, .16); rr(W / 2 - w / 2, y - 11, w, 22, 11); ctx.fill(); ctx.strokeStyle = hexA(col, .5); ctx.lineWidth = 1.2; rr(W / 2 - w / 2, y - 11, w, 22, 11); ctx.stroke();
+  ctx.fillStyle = col; ctx.fillText(text, W / 2, y + .5);
+}
 function drawEnd() {
   const win = G.state === 'win';
   ctx.fillStyle = G.ch.shade; ctx.fillRect(0, 0, W, H);
@@ -16265,38 +16323,30 @@ function drawEnd() {
     for (const p of G.confetti) drawPart(p);
   }
   chTrim(c, 0, 0, W, G.ch.col + '44'); chTrim(c, 0, H - 10, W, G.ch.col + '44');
-  drawEndStage(win, c);
-  G.heroes.forEach((h, i) => drawHero(h, W / 2 + (i - (G.heroes.length - 1) / 2) * (G.heroes.length > 4 ? 80 : 90), 150 + (win ? Math.abs(Math.sin(T * 5 + i)) * -14 : 6), 28, null, { mood: win ? 'happy' : 'sad', look: [0, 1] }));
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = win ? '#ffc857' : '#ff6b85'; ctx.font = `900 34px ${FD}`;
   const endTitle = win ? (G.lvl.chal ? tr('chalDone', G.turn) : G.lvl.raid ? tr('raidDone') : G.lvl.event ? tr('evDone') : G.hard ? tr('hardDone', G.li + 1) : tr('levelDone', G.li + 1)) : G.lvl.endless ? tr('shiftOver') : tr('vacWon');
-  fitFont(endTitle, W - 40, 34); ctx.fillText(endTitle, W / 2, 235);
-  ctx.fillStyle = '#f4efe6'; ctx.font = `800 15px ${FB}`;
-  ctx.fillText(win ? tr('winSub', G.turn, G.lvl.par + (G.parBonus || 0)) : G.lvl.endless ? tr('survived', wavesWord(G.wave)) : (G.loseReason === 'turns' ? tr('hardTurns') : G.loseReason === 'ko' ? tr('allKo') : tr('waveTry', G.wave + 1, G.lvl.waves.length)), W / 2, 272);
-  let y0 = 320;
+  const ribbon = endPlate(win, endTitle);
+  drawEndStage(win, c);
+  G.heroes.forEach((h, i) => drawHero(h, W / 2 + (i - (G.heroes.length - 1) / 2) * (G.heroes.length > 4 ? 80 : 90), (win ? 156 : 163) + (win && !RM ? Math.abs(Math.sin(T * 5 + i)) * -16 : 0), 30, null, { mood: win ? 'happy' : 'sad', look: [0, 1] }));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ribbon();
+  const sub = win ? tr('winSub', G.turn, G.lvl.par + (G.parBonus || 0)) : G.lvl.endless ? tr('survived', wavesWord(G.wave)) : (G.loseReason === 'turns' ? tr('hardTurns') : G.loseReason === 'ko' ? tr('allKo') : tr('waveTry', G.wave + 1, G.lvl.waves.length));
+  ctx.fillStyle = '#f4efe6'; fitFont(sub, W - 60, 15, 800, FB); ctx.fillText(sub, W / 2, 257);
+  const age = RM ? 9 : T - G.endArtAt;
   if (win) {
-    for (let s = 0; s < 3; s++) {
-      endStar(W / 2 - 60 + s * 60, 322, 24, s < G.stars, RM ? 9 : T - G.endArtAt - .25 - s * .22);
-    }
-    y0 = 382;
+    // three stars in an arc between laurels, the middle one larger
+    laurel(W / 2 - 122, 330, 38, -1); laurel(W / 2 + 122, 330, 38, 1);
+    for (let q = 0; q < 3; q++) endStar(W / 2 + (q - 1) * 72, q === 1 ? 304 : 314, q === 1 ? 36 : 28, q < G.stars, age - .25 - q * .22);
   }
+  // only what actually happened: zeros are noise, especially after a loss. Two to a row, a lone one in the middle
+  const st = G.stats;
+  const rows = [[0, tr('st.knots'), st.knots], [1, tr('st.lasers'), st.lasers], [2, tr('st.crits'), st.crits], [3, tr('st.portals'), st.portals]].filter(([, , v]) => v > 0);
+  const few = rows.length < 3, y0 = win ? (few ? 392 : 374) : 304, y1 = y0 + (few ? (win ? 58 : rows.length ? 44 : 4) : 92);
+  rows.forEach(([q, k, v], i) => { const tw = (W - 70) / 2, lone = i === rows.length - 1 && i % 2 === 0; endTile(q, lone ? W / 2 - tw / 2 : i % 2 ? W / 2 + 4 : W / 2 - 4 - tw, y0 + (i >> 1) * 48, tw, k, v, age - .5 - i * .12); });
   if (G.xpGain) {
     const up = G.levelUps && G.levelUps.length ? ' · ' + tr('lvlUp', G.levelUps.join(', ')) : '';
-    ctx.textAlign = 'center'; ctx.fillStyle = up ? '#5ce1c6' : '#b9b2da';
-    fitFont(tr('xpGain', G.xpGain) + up, W - 40, 13, 800, FB); ctx.fillText(tr('xpGain', G.xpGain) + up, W / 2, (win ? 382 : 320) + 132);
+    endPill(tr('xpGain', G.xpGain) + up, y1, up ? '#5ce1c6' : '#d6d0ee');
   }
-  const st = G.stats;
-  // only what actually happened: rows of zeros are noise, especially after a loss
-  const rows = [[tr('st.knots'), st.knots], [tr('st.lasers'), st.lasers], [tr('st.crits'), st.crits], [tr('st.portals'), st.portals]].filter(([, v]) => v > 0);
-  rows.forEach(([k, v], i) => {
-    const y = y0 + i * 34;
-    const rg = ctx.createLinearGradient(80, 0, W - 80, 0); rg.addColorStop(0, '#2e2859'); rg.addColorStop(1, '#1f1a40');
-    ctx.fillStyle = rg; rr(80, y - 14, W - 160, 28, 10); ctx.fill();
-    ctx.strokeStyle = '#3b3563'; ctx.lineWidth = 1.5; rr(80, y - 14, W - 160, 28, 10); ctx.stroke();
-    ctx.fillStyle = G.ch.col; rr(85, y - 7, 3.5, 14, 2); ctx.fill();
-    ctx.textAlign = 'left'; ctx.fillStyle = '#c9c2e6'; ctx.font = `700 13px ${FB}`; ctx.fillText(k, 96, y);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = `900 16px ${FD}`; ctx.fillText(v, W - 96, y);
-  });
+  if (!win && !G.lvl.endless) endFoes(few ? (rows.length || G.xpGain ? 400 : 356) : 0, rows.length || G.xpGain ? 22 : 30, !!(G.lvl.raid || G.lvl.chal));
   if (win && G.challengeWon) {
     // today's challenge is done: a gold plaque pops in with the gift, a tick and a burst of sparkles
     if (G.chWonAt == null) G.chWonAt = T;
@@ -16333,13 +16383,12 @@ function drawEnd() {
     }
   }
   if (win && G.newBest) {
-    ctx.textAlign = 'center'; ctx.fillStyle = '#5ce1c6'; ctx.font = `800 14px ${FB}`;
-    ctx.fillText(tr('newBestLevel'), W / 2, y0 + 150);
+    endPill(tr('newBestLevel'), y1 + 26, '#5ce1c6');
   }
   if (win && G.achMsg) {
     // an achievement reward: it pops in on a glowing pill with a gift icon and a glint passing over
     if (G.achAt == null) G.achAt = T;
-    const ak = RM ? 1 : Math.min(1, (T - G.achAt) / .4), sc = RM ? 1 : easeOutBack(ak), ay = y0 + 172;
+    const ak = RM ? 1 : Math.min(1, (T - G.achAt) / .4), sc = RM ? 1 : easeOutBack(ak), ay = y1 + 56;
     ctx.save(); ctx.globalAlpha = Math.min(1, ak * 2); ctx.translate(W / 2, ay); ctx.scale(sc, sc); ctx.translate(-W / 2, -ay);
     ctx.font = `800 14px ${FB}`; fitFont(G.achMsg, W - 92, 14, 800, FB);
     const tw = Math.min(W - 92, ctx.measureText(G.achMsg).width), pw = tw + 58, px = W / 2 - pw / 2;
@@ -16356,10 +16405,9 @@ function drawEnd() {
     ctx.restore();
   }
   if (G.lvl.endless) {
-    ctx.textAlign = 'center'; ctx.font = `800 14px ${FB}`;
-    ctx.fillStyle = G.newBest ? '#5ce1c6' : '#8f88b5';
-    ctx.fillText(G.newBest ? tr('newBestNight') : tr('record', wavesWord(PROG.endless || 0)), W / 2, y0 + 150);
+    endPill(G.newBest ? tr('newBestNight') : tr('record', wavesWord(PROG.endless || 0)), y1 + 26, G.newBest ? '#5ce1c6' : '#d6d0ee');
     const wind = drawSecondWind();
+    endFoes(0, 0, !wind);
     uiBtn(75, 600, W - 150, wind ? 50 : 56, tr('again'), startEndless, !wind);
     uiBtn(75, 670, W - 150, 46, tr('map'), goMap, false);
     return;
@@ -16389,6 +16437,7 @@ function drawEnd() {
     const i = G.lvl.evIdx, more = win && i < EVENT_LEVELS[G.lvl.event.id].length - 1;
     if (win && G.evHat) { ctx.textAlign = 'center'; ctx.fillStyle = '#ffc857'; fitFont(tr('evHat'), W - 40, 16); ctx.fillText(tr('evHat'), W / 2, 572); }
     const wind = !win && drawSecondWind();
+    if (!win && !wind) endFoes(0, 0, true);
     if (more) {
       // a win with more to go: next, or this one again (for more stars), or the map
       uiBtn(75, 600, W - 150, 56, tr('next'), () => prepEvent(i + 1), true);
@@ -16403,6 +16452,7 @@ function drawEnd() {
   const hasNext = win && G.li < LEVELS.length - 1;
   const li = G.li;
   const wind = !win && drawSecondWind();
+  if (!win && !wind) endFoes(0, 0, true);
   if (hasNext) uiBtn(75, 600, W - 150, 56, tr('next'), () => startLevel(li + 1), true);
   else uiBtn(75, 600, W - 150, wind ? 50 : 56, win ? tr('toMap') : tr('again'),
     win ? () => (PROG.story && PROG.story.end ? goMap() : showStory('end', goMap)) : () => startLevel(li), !wind);
