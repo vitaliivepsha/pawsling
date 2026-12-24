@@ -2686,54 +2686,78 @@ function roomKitchen(b, ch) {
 }
 
 function roomLiving(b, ch) {
-  const R = seeded(11), C = 30, hh = 14, sl = 10;
-  const pal = ['#3a2b49', '#34273f', '#3f2f4e', '#2f2339', '#382a45'];
-  for (let c = 0, x = 0; x < W; x += C, c++) {
+  const R = seeded(11), CC = 30, hh = 14, sl = 10, C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  // herringbone parquet, each block with its own shade, a lit edge and grain
+  const pal = ['#443150', '#3a2b49', '#4b3759', '#352840', '#40304f'];
+  for (let c = 0, x = 0; x < W; x += CC, c++) {
     const dir = c % 2 ? 1 : -1;
     for (let y = TOP - 30; y < BOT + 20; y += hh) {
-      b.beginPath(); b.moveTo(x, y); b.lineTo(x + C, y + dir * sl); b.lineTo(x + C, y + dir * sl + hh); b.lineTo(x, y + hh); b.closePath();
-      b.fillStyle = pal[Math.floor(R() * pal.length)]; b.fill();
-      b.strokeStyle = 'rgba(0,0,0,.3)'; b.lineWidth = 1; b.stroke();
+      b.beginPath(); b.moveTo(x, y); b.lineTo(x + CC, y + dir * sl); b.lineTo(x + CC, y + dir * sl + hh); b.lineTo(x, y + hh); b.closePath();
+      b.fillStyle = pal[Math.floor(R() * pal.length)]; b.fill(); b.strokeStyle = 'rgba(0,0,0,.34)'; b.lineWidth = 1; b.stroke();
+      b.strokeStyle = 'rgba(230,205,255,.09)'; b.beginPath(); b.moveTo(x + 1, y + 1.4); b.lineTo(x + CC - 1, y + dir * sl + 1.4); b.stroke();
+      b.strokeStyle = 'rgba(0,0,0,.13)'; const q = 4 + R() * 6; b.beginPath(); b.moveTo(x + 3, y + q); b.lineTo(x + CC - 4, y + dir * sl * .86 + q); b.stroke();
     }
   }
-  // persian carpet
-  const X = 40, Y = 138, CW = 370, CH = 470;
-  b.fillStyle = 'rgba(0,0,0,.4)'; rr(X + 5, Y + 7, CW, CH, 6, b); b.fill();
-  b.strokeStyle = 'rgba(217,196,255,.45)'; b.lineWidth = 1.5;
-  for (let x = X + 8; x < X + CW - 6; x += 5) {
-    b.beginPath(); b.moveTo(x, Y); b.lineTo(x + Math.sin(x) * 1.5, Y - 7); b.stroke();
-    b.beginPath(); b.moveTo(x, Y + CH); b.lineTo(x + Math.cos(x) * 1.5, Y + CH + 7); b.stroke();
+  // persian carpet: a border of flowers and paws, a field of leaves, a medallion; muted so the play stands out
+  const X = 40, Y = 142, CW = 370, CH = 466;
+  b.fillStyle = 'rgba(0,0,0,.42)'; rr(X + 5, Y + 8, CW, CH, 6, b); b.fill();
+  b.strokeStyle = 'rgba(217,196,255,.5)'; b.lineWidth = 1.6;
+  for (let x = X + 6; x < X + CW - 4; x += 5) { const w = Math.sin(x * 1.7) * 2; b.beginPath(); b.moveTo(x, Y); b.lineTo(x + w, Y - 8); b.moveTo(x, Y + CH); b.lineTo(x - w, Y + CH + 8); b.stroke(); }
+  b.fillStyle = '#4a2c70'; rr(X, Y, CW, CH, 6, b); b.fill();
+  b.fillStyle = '#6a3f72'; b.fillRect(X + 5, Y + 5, CW - 10, CH - 10); b.fillStyle = '#563585'; b.fillRect(X + 10, Y + 10, CW - 20, CH - 20);
+  b.fillStyle = '#8a6a5a'; b.fillRect(X + 33, Y + 33, CW - 66, CH - 66); b.fillStyle = '#36225c'; b.fillRect(X + 36, Y + 36, CW - 72, CH - 72);
+  const flower = (x, y, r, c1, c2) => { for (let k = 0; k < 6; k++) { const q = k / 6 * TAU; E(x + Math.cos(q) * r * .58, y + Math.sin(q) * r * .58, r * .46, r * .27, c1, q); } C(x, y, r * .26, c2); };
+  const mark = (x, y, k) => { if (k % 2) { E(x, y + 1.6, 4.4, 3.6, 'rgba(230,205,160,.5)'); for (const [dx, dy] of [[-4.8, -2.4], [-1.7, -5], [1.7, -5], [4.8, -2.4]]) C(x + dx, y + dy, 1.6, 'rgba(230,205,160,.5)'); } else flower(x, y, 8.5, 'rgba(188,150,240,.6)', 'rgba(255,209,102,.65)'); };
+  for (let k = 0; k <= 14; k++) { const x = X + 21.5 + k * (CW - 43) / 14; mark(x, Y + 21.5, k); mark(x, Y + CH - 21.5, k); }
+  for (let k = 1; k < 18; k++) { const y = Y + 21.5 + k * (CH - 43) / 18; mark(X + 21.5, y, k); mark(X + CW - 21.5, y, k); }
+  // the field: curling stems with leaves, mirrored in both halves
+  b.save(); b.beginPath(); b.rect(X + 36, Y + 36, CW - 72, CH - 72); b.clip(); b.translate(225, Y + CH / 2); b.lineCap = 'round';
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    b.save(); b.scale(sx, sy); b.strokeStyle = 'rgba(160,120,220,.34)'; b.lineWidth = 2.2;
+    b.beginPath(); b.moveTo(14, 178); b.bezierCurveTo(60, 190, 70, 140, 108, 150); b.bezierCurveTo(140, 158, 138, 112, 116, 116); b.stroke();
+    b.beginPath(); b.moveTo(134, 12); b.bezierCurveTo(144, 50, 104, 58, 122, 92); b.stroke();
+    b.beginPath(); b.moveTo(70, 160); b.bezierCurveTo(62, 130, 90, 118, 84, 98); b.stroke();
+    for (const [x, y, q] of [[36, 184, -.3], [54, 172, .9], [84, 146, .3], [126, 146, .8], [137, 130, 1.8], [138, 34, 1.4], [118, 62, 2.2], [116, 80, .8], [68, 138, 1.2], [84, 112, 2.2]]) { E(x, y, 9, 3.8, 'rgba(126,92,190,.6)', q); E(x + 1, y - 1, 5, 1.2, 'rgba(210,180,255,.25)', q); }
+    flower(116, 116, 11, 'rgba(214,130,170,.45)', 'rgba(255,209,102,.5)'); flower(84, 98, 8, 'rgba(188,150,240,.5)', 'rgba(255,209,102,.5)'); flower(134, 12, 8, 'rgba(214,130,170,.45)', 'rgba(255,209,102,.5)');
+    b.fillStyle = 'rgba(94,60,146,.85)'; b.beginPath(); b.arc(149, 197, 42, 0, TAU); b.fill(); b.strokeStyle = 'rgba(220,180,140,.35)'; b.lineWidth = 1.6; b.stroke(); flower(136, 184, 15, 'rgba(188,150,240,.5)', 'rgba(255,209,102,.5)');
+    b.restore();
   }
-  b.fillStyle = '#4b2a73'; rr(X, Y, CW, CH, 6, b); b.fill();
-  b.fillStyle = '#5d3a8f'; b.fillRect(X + 6, Y + 6, CW - 12, CH - 12);
-  b.fillStyle = '#34205a'; b.fillRect(X + 26, Y + 26, CW - 52, CH - 52);
-  const dia = (x, y, s, col) => { b.fillStyle = col; b.beginPath(); b.moveTo(x, y - s); b.lineTo(x + s, y); b.lineTo(x, y + s); b.lineTo(x - s, y); b.closePath(); b.fill(); };
-  for (let x = X + 16; x <= X + CW - 16; x += 17.4) { dia(x, Y + 16, 5, 'rgba(177,140,255,.55)'); dia(x, Y + CH - 16, 5, 'rgba(177,140,255,.55)'); }
-  for (let y = Y + 33; y <= Y + CH - 33; y += 17.4) { dia(X + 16, y, 5, 'rgba(177,140,255,.55)'); dia(X + CW - 16, y, 5, 'rgba(177,140,255,.55)'); }
-  b.strokeStyle = 'rgba(217,196,255,.3)'; b.lineWidth = 1.5;
-  b.strokeRect(X + 6, Y + 6, CW - 12, CH - 12); b.strokeRect(X + 26, Y + 26, CW - 52, CH - 52);
-  b.strokeStyle = 'rgba(177,140,255,.09)'; b.lineWidth = 1;
-  for (let y = Y + 50; y < Y + CH - 40; y += 28) for (let x = X + 50 + ((y - Y) / 28 % 2) * 14; x < X + CW - 40; x += 28) {
-    b.beginPath(); b.moveTo(x, y - 6); b.lineTo(x + 6, y); b.lineTo(x, y + 6); b.lineTo(x - 6, y); b.closePath(); b.stroke();
-  }
-  for (const [cx, cy, a0] of [[X + 26, Y + 26, 0], [X + CW - 26, Y + 26, Math.PI / 2], [X + CW - 26, Y + CH - 26, Math.PI], [X + 26, Y + CH - 26, Math.PI * 1.5]]) {
-    b.fillStyle = 'rgba(93,58,143,.8)'; b.beginPath(); b.moveTo(cx, cy); b.arc(cx, cy, 36, a0, a0 + Math.PI / 2); b.closePath(); b.fill();
-    b.fillStyle = 'rgba(177,140,255,.35)'; b.beginPath(); b.moveTo(cx, cy); b.arc(cx, cy, 20, a0, a0 + Math.PI / 2); b.closePath(); b.fill();
-  }
-  b.save(); b.translate(225, 373);
-  dia(0, 0, 118, 'rgba(93,58,143,.75)'); dia(0, 0, 92, '#4b2a73');
-  b.rotate(Math.PI / 4); b.fillStyle = 'rgba(123,82,181,.55)'; b.fillRect(-50, -50, 100, 100); b.rotate(-Math.PI / 4);
-  b.fillStyle = 'rgba(123,82,181,.55)'; b.fillRect(-50, -50, 100, 100);
-  dia(0, 0, 40, 'rgba(177,140,255,.45)'); dia(0, 0, 16, 'rgba(255,209,102,.5)');
+  // the medallion: scalloped petals and a cat's face in the middle
+  const med = (r, ry, n, amp, f, st) => { b.beginPath(); for (let k = 0; k <= 160; k++) { const q = k / 160 * TAU, m = 1 + amp * Math.abs(Math.sin(q * n / 2)); b.lineTo(Math.cos(q) * r * m, Math.sin(q) * ry * m); } b.closePath(); b.fillStyle = f; b.fill(); if (st) { b.strokeStyle = st; b.lineWidth = 2; b.stroke(); } };
+  for (const q of [-1, 1]) { b.fillStyle = 'rgba(94,60,146,.9)'; b.beginPath(); b.moveTo(0, q * 152); b.quadraticCurveTo(22, q * 128, 0, q * 104); b.quadraticCurveTo(-22, q * 128, 0, q * 152); b.fill(); flower(0, q * 128, 9, 'rgba(188,150,240,.55)', 'rgba(255,209,102,.55)'); }
+  med(80, 98, 12, .12, '#5c3a92', 'rgba(220,180,140,.45)'); med(66, 82, 12, .1, '#45286e', 'rgba(188,150,240,.4)');
+  for (let k = 0; k < 12; k++) { const q = (k + .5) / 12 * TAU; E(Math.cos(q) * 57, Math.sin(q) * 71, 11, 5.5, k % 2 ? 'rgba(188,150,240,.42)' : 'rgba(214,130,170,.4)', Math.atan2(Math.sin(q) * 71, Math.cos(q) * 57)); }
+  med(38, 44, 8, .08, '#6b469f', 'rgba(255,209,102,.4)');
+  b.fillStyle = 'rgba(232,200,130,.62)'; b.beginPath(); b.moveTo(-20, -20); b.lineTo(-9, -12); b.quadraticCurveTo(0, -15, 9, -12); b.lineTo(20, -20); b.quadraticCurveTo(24, 4, 16, 12); b.quadraticCurveTo(0, 23, -16, 12); b.quadraticCurveTo(-24, 4, -20, -20); b.fill();
+  b.strokeStyle = '#4a2c70'; b.lineWidth = 2; for (const q of [-1, 1]) { b.beginPath(); b.arc(q * 8.5, 0, 4, .2, Math.PI - .2); b.stroke(); b.lineWidth = 1.2; for (const d of [-1.5, 2]) { b.beginPath(); b.moveTo(q * 13, 8 + d); b.lineTo(q * 25, 6 + d * 2.4); b.stroke(); } b.lineWidth = 2; } E(0, 7, 2.4, 1.7, '#4a2c70');
   b.restore();
-  windowLight(b, ch, .055);
-  // TV on the left wall, lamp and plants in the corners
-  b.fillStyle = '#0c0a14'; b.fillRect(0, 330, 10, 110);
-  b.fillStyle = 'rgba(110,195,255,.7)'; b.fillRect(8, 334, 2, 102);
-  plant(b, 28, TOP + 30); plant(b, W - 28, TOP + 30);
-  b.fillStyle = 'rgba(0,0,0,.35)'; b.beginPath(); b.arc(W - 22, BOT - 20, 20, 0, TAU); b.fill();
-  b.fillStyle = '#e8d8b0'; b.beginPath(); b.arc(W - 26, BOT - 24, 17, 0, TAU); b.fill();
-  b.strokeStyle = '#b8a47a'; b.lineWidth = 2; b.beginPath(); b.arc(W - 26, BOT - 24, 11, 0, TAU); b.stroke();
+  b.fillStyle = 'rgba(16,8,34,.24)'; b.fillRect(X, Y, CW, CH);
+  windowLight(b, ch, .07);
+  // the sofa along the top wall: a back, two seats, cushions and a knitted throw, one arm scratched
+  const sg = b.createLinearGradient(0, TOP + 50, 0, TOP + 68); sg.addColorStop(0, 'rgba(0,0,0,.5)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = sg; b.fillRect(66, TOP + 50, W - 132, 18);
+  b.fillStyle = '#7c4a86'; rr(66, TOP - 14, W - 132, 66, 13, b); b.fill();
+  for (const [x, w] of [[84, 139], [226, 140]]) { const g = b.createLinearGradient(0, TOP + 12, 0, TOP + 50); g.addColorStop(0, '#8a5596'); g.addColorStop(1, '#a26aac'); b.fillStyle = g; rr(x, TOP + 12, w, 38, 8, b); b.fill(); b.strokeStyle = 'rgba(40,16,54,.45)'; b.lineWidth = 1.3; rr(x, TOP + 12, w, 38, 8, b); b.stroke(); b.strokeStyle = 'rgba(255,225,255,.22)'; b.beginPath(); b.moveTo(x + 9, TOP + 47); b.lineTo(x + w - 9, TOP + 47); b.stroke(); }
+  b.fillStyle = 'rgba(40,16,54,.35)'; b.fillRect(84, TOP + 8, W - 168, 5); for (let x = 104; x < W - 90; x += 35) C(x, TOP + 4, 1.8, 'rgba(40,16,54,.5)');
+  for (const x of [66, W - 84]) { b.fillStyle = '#94609f'; rr(x, TOP - 8, 18, 60, 8, b); b.fill(); b.strokeStyle = 'rgba(40,16,54,.4)'; b.stroke(); b.fillStyle = 'rgba(255,225,255,.16)'; rr(x + 3, TOP + 2, 4, 42, 2, b); b.fill(); }
+  b.strokeStyle = 'rgba(240,215,235,.6)'; b.lineWidth = 1.2; for (let k = 0; k < 5; k++) { b.beginPath(); b.moveTo(W - 81 + k * 3, TOP + 24 + k % 2 * 3); b.lineTo(W - 80 + k * 3, TOP + 40 + k % 3 * 3); b.stroke(); }
+  for (const [x, y, q, c1, c2] of [[106, 24, -.2, '#d9a44e', '#f0cd88'], [340, 24, .24, '#4f9c94', '#93d2c8']]) { b.save(); b.translate(x, TOP + y); b.rotate(q); b.fillStyle = 'rgba(30,10,44,.4)'; rr(-13, -10, 30, 27, 7, b); b.fill(); b.fillStyle = c1; rr(-15, -13, 30, 27, 7, b); b.fill(); b.strokeStyle = c2; b.lineWidth = 1.5; rr(-12, -10, 24, 21, 5, b); b.stroke(); C(0, .5, 2, c2); b.restore(); }
+  b.fillStyle = 'rgba(30,10,44,.35)'; b.fillRect(251, TOP + 2, 54, 53); const kn = ['#c8697e', '#e6d8c4', '#5a78a8', '#e6d8c4', '#c8697e', '#e6d8c4', '#5a78a8'];
+  for (let k = 0; k < 7; k++) { b.fillStyle = kn[k]; b.fillRect(248, TOP - 2 + k * 8, 52, 8.4); b.strokeStyle = 'rgba(40,16,54,.2)'; b.lineWidth = 1; b.beginPath(); for (let x = 248; x <= 300; x += 4) b.lineTo(x, TOP + 1 + k * 8 + (x / 4 % 2) * 3); b.stroke(); }
+  b.strokeStyle = '#e6d8c4'; b.lineWidth = 1.4; for (let x = 250; x < 300; x += 4) { b.beginPath(); b.moveTo(x, TOP + 54); b.lineTo(x, TOP + 60); b.stroke(); }
+  plant(b, 30, TOP + 30); plant(b, W - 30, TOP + 30);
+  // the TV on its stand at the left wall
+  b.fillStyle = 'rgba(0,0,0,.4)'; rr(-6, 322, 26, 134, 5, b); b.fill(); b.fillStyle = '#54406a'; rr(-6, 318, 21, 134, 4, b); b.fill(); b.fillStyle = 'rgba(255,230,255,.14)'; b.fillRect(12.5, 322, 1.6, 126);
+  b.fillStyle = '#0c0a14'; b.fillRect(0, 330, 10, 110); b.fillStyle = 'rgba(110,195,255,.75)'; b.fillRect(8, 334, 2, 102); C(4, 446, 1.6, '#ff5d7a');
+  // a scratching post at the right wall, seen from above
+  C(W - 12, 300, 24, 'rgba(0,0,0,.35)'); C(W - 14, 296, 23, '#6e5678'); b.strokeStyle = 'rgba(255,230,255,.18)'; b.lineWidth = 1.4; b.beginPath(); b.arc(W - 14, 296, 19.5, 0, TAU); b.stroke(); C(W - 14, 296, 12, '#b9925e'); b.strokeStyle = 'rgba(90,60,30,.6)'; for (const r of [9.5, 6.5, 3.5]) { b.beginPath(); b.arc(W - 14, 296, r, 0, TAU); b.stroke(); }
+  // popcorn spilt by the bowl, magazines in the left corner
+  b.save(); b.translate(30, BOT - 30); for (const [q, c1, c2] of [[.35, '#4f7a9a', '#dfe8ee'], [-.12, '#b0566e', '#f4e2d8']]) { b.save(); b.rotate(q); b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(-15, -19, 35, 43); b.fillStyle = c1; b.fillRect(-18, -22, 35, 43); b.fillStyle = c2; b.fillRect(-14, -18, 27, 6); b.fillStyle = 'rgba(255,255,255,.3)'; b.fillRect(-14, 11, 18, 2); b.fillRect(-14, 15, 13, 2); b.restore(); } b.rotate(-.12); E(-1, 1, 8, 7, '#f0c070'); b.fillStyle = '#f0c070'; b.beginPath(); b.moveTo(-8, -1); b.lineTo(-8, -9); b.lineTo(-2, -5); b.lineTo(1, -5); b.lineTo(6, -9); b.lineTo(6, -1); b.fill(); C(-4, 0, 1.1, '#3a1c30'); C(2, 0, 1.1, '#3a1c30'); b.restore();
+  C(352, BOT - 26, 17, 'rgba(0,0,0,.35)'); C(349, BOT - 30, 16.5, '#c8566a'); for (let k = 0; k < 12; k += 2) { b.fillStyle = '#eee0d4'; b.beginPath(); b.moveTo(349, BOT - 30); b.arc(349, BOT - 30, 16.5, k / 12 * TAU, (k + 1) / 12 * TAU); b.fill(); } C(349, BOT - 30, 12.5, '#7a3548');
+  const pop = (x, y) => { C(x, y, 2.6, '#f3e6c0'); C(x + 2.4, y - 1.2, 2.1, '#fff6dc'); C(x + 1, y + 1.9, 1.8, '#e2c98c'); };
+  for (let k = 0; k < 19; k++) { const q = R() * TAU, d = Math.sqrt(R()) * 9.5; pop(349 + Math.cos(q) * d, BOT - 30 + Math.sin(q) * d); } for (const [x, y] of [[322, 20], [328, 42], [312, 32], [334, 13], [372, 14]]) pop(x, BOT - y);
+  // the floor lamp in the corner: a pleated shade from above
+  C(W - 22, BOT - 20, 23, 'rgba(0,0,0,.35)'); C(W - 26, BOT - 24, 21, '#e0c890'); b.strokeStyle = 'rgba(140,105,60,.5)'; b.lineWidth = 1.2; for (let k = 0; k < 24; k++) { const q = k / 24 * TAU; b.beginPath(); b.moveTo(W - 26 + Math.cos(q) * 10, BOT - 24 + Math.sin(q) * 10); b.lineTo(W - 26 + Math.cos(q) * 20, BOT - 24 + Math.sin(q) * 20); b.stroke(); }
+  b.strokeStyle = '#b8935a'; b.lineWidth = 2; b.beginPath(); b.arc(W - 26, BOT - 24, 20.5, 0, TAU); b.stroke(); C(W - 26, BOT - 24, 9.5, '#fff3cc'); C(W - 26, BOT - 24, 4.5, '#ffffff');
   vignette(b, '10,4,24', .55);
   hudBars(b, ch, c => {
     c.fillStyle = 'rgba(177,140,255,.06)';
