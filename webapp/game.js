@@ -13290,13 +13290,31 @@ function gfxIcon(g, x, y, s, on) {
   }
   ctx.restore();
 }
+// a language: its own colour and a speech bubble with a letter of its own (a globe for "Automatic"), gold with a seal when picked
+const LANG_MARK = { de: ['Ä', '#ff8a6b'], en: ['A', '#8f9cff'], es: ['Ñ', '#ffb347'], pl: ['Ł', '#ff7aa2'], uk: ['Ї', '#5cc8ff'] };
+function langRow(k, y, label, on, cb) {
+  const x = 40, w = W - 80, [ch, col] = LANG_MARK[k] || ['', '#5ce1c6'], bx = x + 31, by = y + 21;
+  if (on) uiBtn(x, y, w, 48, '', cb, true);
+  else { shopCard(x, y, w, 45, 14, hexA(col, .42), hexA(col, .8), 1.8); UI.push({ x, y, w, h: 48, cb }); }
+  ctx.fillStyle = 'rgba(10,8,24,.45)'; rr(bx - 16, by - 11, 32, 26, 9); ctx.fill();
+  ctx.fillStyle = on ? '#15122a' : col; rr(bx - 16, by - 13, 32, 25, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(bx - 9, by + 9); ctx.lineTo(bx - 11, by + 18); ctx.lineTo(bx + 1, by + 10); ctx.fill();
+  const ink = on ? '#ffc857' : '#15122a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = ink;
+  if (ch) { ctx.font = `900 17px ${FD}`; ctx.fillText(ch, bx, by + .5); }
+  else { ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(bx, by - .5, 8.5, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.ellipse(bx, by - .5, 3.8, 8.5, 0, 0, TAU); ctx.moveTo(bx - 8.5, by - .5); ctx.lineTo(bx + 8.5, by - .5); ctx.stroke(); }
+  ctx.fillStyle = on ? '#15122a' : '#ffffff'; fitFont(label, w - 124, 18); ctx.fillText(label, x + w / 2, y + 23);
+  if (on) shopOwned(x + w - 26, y + 23);
+}
 function drawLang() {
   // Settings: the language list, then a card with the three graphics choices
-  drawMap(); UI = [];
-  ctx.fillStyle = 'rgba(12,10,26,.97)'; ctx.fillRect(0, 0, W, H);
+  // an evening-blue wall with a faint stripe and a lamp over the title (it hides the map, so the map isn't drawn)
+  UI = [];
+  const wg = ctx.createLinearGradient(0, 0, 0, H); wg.addColorStop(0, '#2b5070'); wg.addColorStop(.45, '#20264e'); wg.addColorStop(1, '#110e22'); ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.018)'; for (let q = 0; q < 10; q++) ctx.fillRect(q * 45, 0, 22, H);
+  const lg = ctx.createRadialGradient(W / 2, 30, 10, W / 2, 30, 300); lg.addColorStop(0, 'rgba(255,200,87,.26)'); lg.addColorStop(1, 'rgba(255,200,87,0)'); ctx.fillStyle = lg; ctx.fillRect(0, 0, W, 340);
   iconBtn(12, 13, 'back', () => setScreen('map'));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffc857'; fitFont(tr('settings'), W - 120, 28); ctx.fillText(tr('settings'), W / 2, 32);
+  fitFont(tr('settings'), W - 130, 31); ctx.lineJoin = 'round'; ctx.strokeStyle = '#4a2408'; ctx.lineWidth = 7; ctx.strokeText(tr('settings'), W / 2, 37);
+  const hg = ctx.createLinearGradient(0, 20, 0, 48); hg.addColorStop(0, '#fff0b8'); hg.addColorStop(1, '#ffab3c'); ctx.fillStyle = hg; ctx.fillText(tr('settings'), W / 2, 34);
   // "Automatic" first, then the languages alphabetically by their own names
   const saved = lsGet('pawsling-lang'), auto = !(saved && LANGS[saved]);
   const pick = k => {
@@ -13306,50 +13324,47 @@ function drawLang() {
     setScreen('map');
   };
   const list = Object.entries(LANGS).sort((a, b) => a[1].localeCompare(b[1], 'en'));
-  shopSection(tr('lang'), 88);
-  ctx.font = `900 11px ${FD}`; const code = LANG.toUpperCase(), cw2 = ctx.measureText(code).width + 16;
-  ctx.fillStyle = '#0c0a1a'; ctx.fillRect(W - 30 - cw2, 80, cw2 + 12, 16);
-  ctx.fillStyle = '#2a2548'; rr(W - 24 - cw2, 80, cw2, 16, 8); ctx.fill();
-  ctx.fillStyle = '#c9c2e6'; ctx.textAlign = 'center'; ctx.fillText(code, W - 24 - cw2 / 2, 88.5);
-  uiBtn(40, 106, W - 80, 48, `${tr('langAuto')} · ${LANGS[autoLang()]}`, () => pick(null), auto);
-  list.forEach(([k, name], i) => uiBtn(40, 166 + i * 58, W - 80, 48, name, () => pick(k), !auto && k === LANG));
+  ctx.font = `900 12px ${FD}`; const code = LANG.toUpperCase(), cw2 = ctx.measureText(code).width + 20;
+  shopTag(tr('lang'), 84, '#6ec3ff', W - 24 - cw2);
+  ctx.fillStyle = 'rgba(8,10,26,.7)'; rr(W - 16 - cw2, 74, cw2, 20, 10); ctx.fill(); ctx.strokeStyle = '#6ec3ff'; ctx.lineWidth = 1.5; rr(W - 16 - cw2, 74, cw2, 20, 10); ctx.stroke();
+  ctx.font = `900 12px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.fillText(code, W - 16 - cw2 / 2, 84.5);
+  langRow(null, 106, `${tr('langAuto')} · ${LANGS[autoLang()]}`, auto, () => pick(null));
+  list.forEach(([k, name], i) => langRow(k, 166 + i * 58, name, !auto && k === LANG, () => pick(k)));
   // graphics: a card like the booster rows, three tiles with icons, what the picked one does underneath
   const gy = 166 + list.length * 58 + 30;
-  shopSection(tr('gfx'), gy);
+  shopTag(tr('gfx'), gy - 4, '#ffc857');
   const cx = 16, cw = W - 32, cy = gy + 16, ch = 182;
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(cx, cy + 4, cw, ch, 18); ctx.fill();
-  const cg = ctx.createLinearGradient(0, cy, 0, cy + ch); cg.addColorStop(0, '#231e44'); cg.addColorStop(1, '#1a1733');
-  ctx.fillStyle = cg; rr(cx, cy, cw, ch, 18); ctx.fill();
-  ctx.strokeStyle = '#3b3563'; ctx.lineWidth = 2; rr(cx, cy, cw, ch, 18); ctx.stroke();
+  shopCard(cx, cy, cw, ch, 18, '#3a4a86', '#7f8fe0', 2);
   const tw = (cw - 24 - 16) / 3, ty = cy + 12, th = 112;
   ['auto', 'high', 'low'].forEach((g, i) => {
-    const tx = cx + 12 + i * (tw + 8), on = GFX === g;
+    const tx = cx + 12 + i * (tw + 8), on = GFX === g, gc = ['#6ec3ff', '#c58bff', '#7fd16a'][i];
     UI.push({ x: tx, y: ty, w: tw, h: th, cb: () => setGfx(g) });
-    if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(tx + tw / 2, ty + th / 2, tw * .8, '255,200,87', .16); ctx.restore(); }
+    if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(tx + tw / 2, ty + th / 2, tw * .8, '255,200,87', .4); ctx.restore(); }
     const tg = ctx.createLinearGradient(0, ty, 0, ty + th);
-    tg.addColorStop(0, on ? '#ffd87a' : '#2e2859'); tg.addColorStop(1, on ? '#ffb938' : '#1f1a40');
+    tg.addColorStop(0, on ? '#ffe08a' : hexA(gc, .5)); tg.addColorStop(1, on ? '#ffb02e' : hexA(gc, .1));
     ctx.fillStyle = on ? '#b8791f' : '#0d0b1d'; rr(tx, ty + 4, tw, th, 14); ctx.fill();
+    if (!on) { ctx.fillStyle = '#1b1838'; rr(tx, ty, tw, th, 14); ctx.fill(); }
     ctx.fillStyle = tg; rr(tx, ty, tw, th, 14); ctx.fill();
-    ctx.fillStyle = on ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.05)'; rr(tx + 6, ty + 4, tw - 12, th * .26, 10); ctx.fill();
-    if (!on) { ctx.strokeStyle = '#4a4278'; ctx.lineWidth = 2; rr(tx, ty, tw, th, 14); ctx.stroke(); }
-    gfxIcon(g, tx + tw / 2, ty + 42, 20, on);
-    ctx.fillStyle = on ? '#15122a' : '#f4efe6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    fitFont(tr('gfx.' + g), tw - 14, 15); ctx.fillText(tr('gfx.' + g), tx + tw / 2, ty + 88);
-    if (on) { ctx.strokeStyle = '#15122a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(tx + tw - 22, ty + 14); ctx.lineTo(tx + tw - 17, ty + 19); ctx.lineTo(tx + tw - 9, ty + 9); ctx.stroke(); }
+    ctx.fillStyle = on ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.1)'; rr(tx + 6, ty + 4, tw - 12, th * .26, 10); ctx.fill();
+    if (!on) { ctx.strokeStyle = hexA(gc, .85); ctx.lineWidth = 2; rr(tx, ty, tw, th, 14); ctx.stroke(); }
+    gfxIcon(g, tx + tw / 2, ty + 45, 25, on);
+    ctx.fillStyle = on ? '#15122a' : '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    fitFont(tr('gfx.' + g), tw - 14, 17); ctx.fillText(tr('gfx.' + g), tx + tw / 2, ty + 91);
+    if (on) shopOwned(tx + tw - 8, ty + 7);
   });
-  ctx.textAlign = 'center'; ctx.fillStyle = '#c9c2e6'; ctx.font = `800 13px ${FB}`;
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = `800 14px ${FB}`;
   splitLines(tr('gfxd.' + GFX), cw - 40).slice(0, 2).forEach((ln, k, a) => ctx.fillText(ln, W / 2, cy + 152 + (k - (a.length - 1) / 2) * 17));
   // under the card: a little rug, and the team peeks up from the bottom edge (the art follows the picked graphics)
   const fy = cy + ch + 16;
   if (H - fy > 70) {
     const t = RM ? 0 : T, low = GFX === 'low';
     ctx.save(); ctx.beginPath(); ctx.rect(0, fy, W, H - fy); ctx.clip();
-    const rg = ctx.createRadialGradient(W / 2, H + 10, 20, W / 2, H + 10, H - fy + 6); rg.addColorStop(0, 'rgba(255,200,87,.12)'); rg.addColorStop(1, 'rgba(255,200,87,0)');
+    const rg = ctx.createRadialGradient(W / 2, H + 10, 20, W / 2, H + 10, H - fy + 6); rg.addColorStop(0, 'rgba(255,200,87,.24)'); rg.addColorStop(1, 'rgba(255,200,87,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, fy, W, H - fy);
-    ctx.fillStyle = '#2a2050'; ctx.beginPath(); ctx.ellipse(W / 2, H + 6, 190, 44, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,200,87,.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.ellipse(W / 2, H + 6, 176, 34, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#7a3b5e'; ctx.beginPath(); ctx.ellipse(W / 2, H + 6, 190, 44, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.ellipse(W / 2, H + 6, 176, 34, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     // paw prints wander across the floor
-    ctx.fillStyle = 'rgba(201,194,230,.12)';
+    ctx.fillStyle = 'rgba(201,214,250,.22)';
     for (let k = 0; k < 6; k++) {
       const px = W - 134 + k * 20, py = fy + 22 + (k % 2) * 10;
       ctx.beginPath(); ctx.ellipse(px, py, 4, 3.4, 0, 0, TAU); ctx.fill();
