@@ -12954,7 +12954,7 @@ function drawMap() {
     ctx.textAlign = 'left'; ctx.fillStyle = ch.col; ctx.font = `900 20px ${FD}`;
     ctx.fillText(ch.name, 60, y0);
     const chStars = ids.reduce((a, li) => a + (PROG.stars[String(li + 1)] || 0), 0);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#c9c2e6'; ctx.font = `800 12px ${FB}`;
+    ctx.textAlign = 'right'; ctx.fillStyle = '#d6d0ee'; ctx.font = `800 13px ${FB}`;
     ctx.fillText(tr('chStars', chStars, ids.length * 3), W - 28, y0);
     ctx.strokeStyle = ch.col; ctx.globalAlpha = .6; ctx.lineWidth = 3; ctx.setLineDash([6, 7]); ctx.lineCap = 'round';
     ctx.lineDashOffset = RM ? 0 : -T * 12;
@@ -13016,8 +13016,17 @@ function drawMap() {
   if ((DAILY.loaded || !serverOn()) && !challengeDone()) { ctx.fillStyle = '#ff5d7a'; circ(232, 740, 6); ctx.strokeStyle = '#110e22'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(232, 740, 6, 0, TAU); ctx.stroke(); }
   const nightOpen = PROG.unlocked >= ENDLESS_UNLOCK;
   const rec = PROG.endless || 0;
-  uiBtn(248, 736, W - 264, 46, nightOpen ? (rec ? `${tr('night')} · ${rec}` : tr('night')) : tr('nightAfter'),
+  uiBtn(248, 736, W - 264, 46, nightOpen ? (rec ? `${tr('night')} · ${rec}` : tr('night')) : '',
     () => { if (nightOpen) prepLevel(-1); else { Snd.play('locked'); haptic('warning'); } }, nightOpen);
+  if (!nightOpen) {
+    // still closed: a lock, the name, and what opens it on a second line
+    const [nm, when = ''] = tr('nightAfter').split(' · '), lx = 268;
+    ctx.fillStyle = '#a9a2cc'; rr(lx - 7, 758, 14, 11, 3); ctx.fill();
+    ctx.strokeStyle = '#a9a2cc'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(lx, 758, 4.6, Math.PI, 0); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f4efe6'; fitFont(nm, W - 318, 15); ctx.fillText(nm, 284, 752);
+    ctx.fillStyle = '#ffc857'; fitFont(when, W - 318, 13, 800, FB); ctx.fillText(when, 284, 770);
+  }
   iconBtn(W - 46, 13, 'sound', () => Snd.toggle());
   iconBtn(W - 90, 13, 'trophy', () => openBoard('week'));
   iconBtn(W - 134, 13, 'paw', () => setScreen('heroes'));
@@ -14114,7 +14123,7 @@ function drawWeekQuests(Y) {
     ctx.strokeStyle = done ? 'rgba(92,225,198,.7)' : '#3b3563'; ctx.lineWidth = 1.5; rr(16, y, W - 32, 100, 18); ctx.stroke();
     questIcon(id, 48, y + 40, 22, done);
     ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; fitFont(tr('q.' + id + '.t'), W - 170, 16, 900, FD); ctx.fillText(tr('q.' + id + '.t'), 80, y + 26);
-    ctx.fillStyle = '#b9b2da'; fitFont(tr('q.' + id + '.d', goal), W - 170, 12, 800, FB); ctx.fillText(tr('q.' + id + '.d', goal), 80, y + 48);
+    ctx.fillStyle = '#c9c2e6'; fitFont(tr('q.' + id + '.d', goal), W - 170, 13, 800, FB); ctx.fillText(tr('q.' + id + '.d', goal), 80, y + 48);
     // progress bar
     const bx = 80, bw = W - 216, by = y + 70; // ends before the count
     ctx.fillStyle = '#15122a'; rr(bx, by, bw, 12, 6); ctx.fill();
@@ -14460,7 +14469,7 @@ function drawDaily() {
     ctx.lineWidth = cur ? 2.5 : 1.5;
     if (next && !big) ctx.setLineDash([4, 4]);
     rr(x, ty, tw, th, 12); ctx.stroke(); ctx.setLineDash([]);
-    ctx.textAlign = 'center'; ctx.fillStyle = got || big ? '#ffc857' : '#8f88b5'; ctx.font = `900 12px ${FD}`;
+    ctx.textAlign = 'center'; ctx.fillStyle = got || big ? '#ffc857' : '#c0b9de'; ctx.font = `900 13px ${FD}`;
     ctx.fillText(tr('dayShort', i + 1), x + tw / 2, ty + 15);
     // the reward, drawn big
     ctx.save(); ctx.globalAlpha = got && !cur ? .55 : 1;
@@ -14473,16 +14482,16 @@ function drawDaily() {
       if (!RM) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, cy, 30, '255,200,87', .35 + .1 * Math.sin(T * 3)); ctx.restore(); }
       ctx.save(); ctx.translate(cx, cy + 20); drawHat('party', 24); ctx.restore();
       star(cx + 16, cy - 8, 4.5, '#fff3c4'); star(cx - 17, cy + 2, 3.5, '#fff3c4');
-    } else if (rw.heart) heart(cx, cy + 2, 12, '#ff5d7a');
+    } else if (rw.heart) heart(cx, cy + 2, 15, '#ff5d7a');
     else {
-      ctx.fillStyle = '#15122a'; rr(cx - 16, cy - 7, 32, 14, 7); ctx.fill();
-      ctx.fillStyle = '#ff8fb1'; rr(cx - 16, cy - 7, 17, 14, 7); ctx.fill();
-      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; rr(cx - 16, cy - 7, 32, 14, 7); ctx.stroke();
+      ctx.fillStyle = '#15122a'; rr(cx - 20, cy - 9, 40, 18, 9); ctx.fill();
+      ctx.fillStyle = '#ff8fb1'; rr(cx - 20, cy - 9, 21, 18, 9); ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.8; rr(cx - 20, cy - 9, 40, 18, 9); ctx.stroke();
     }
     ctx.restore();
     if (n > 1 && !rw.hat_party && !rw.wind) {
-      ctx.fillStyle = '#ffc857'; rr(x + tw - 24, ty + th - 30, 20, 16, 8); ctx.fill();
-      ctx.fillStyle = '#15122a'; ctx.font = `900 11px ${FD}`; ctx.fillText('×' + n, x + tw - 14, ty + th - 21.5);
+      ctx.fillStyle = '#ffc857'; rr(x + tw / 2 - 14, ty + th - 24, 28, 18, 9); ctx.fill();
+      ctx.fillStyle = '#15122a'; ctx.font = `900 13px ${FD}`; ctx.fillText('×' + n, x + tw / 2, ty + th - 14.5);
     }
     if (got) {
       ctx.fillStyle = '#5ce1c6'; circ(x + tw - 7, ty + 7, 9);
@@ -14507,11 +14516,11 @@ function drawDaily() {
   // the long streak: every 30 days in a row brings the party hat (or a free Second wind)
   const run = DAILY.run || DAILY.streak, left = 30 - run % 30, hat = !owns('hat_party');
   const goal = tr(hat ? 'streak30Hat' : 'streak30Wind', left);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#b9b2da'; fitFont(goal, W - 110, 12, 800, FB);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d6d0ee'; fitFont(goal, W - 84, 13, 800, FB);
   const gw = ctx.measureText(goal).width;
-  ctx.fillText(goal, W / 2 + 12, ly + 22);
-  if (hat) { ctx.save(); ctx.translate(W / 2 - gw / 2 - 6, ly + 30); drawHat('party', 13); ctx.restore(); }
-  else windIcon(W / 2 - gw / 2 - 6, ly + 22, 7);
+  ctx.fillText(goal, W / 2 + 10, ly + 24);
+  if (hat) { ctx.save(); ctx.translate(W / 2 - gw / 2 - 4, ly + 30); drawHat('party', 9); ctx.restore(); }
+  else windIcon(W / 2 - gw / 2 - 4, ly + 24, 7);
 
   // ---- challenge of the day ----
   const ch = todayChallenge(), done = challengeDone(), c = LEVELS[ch.li].ch, room = CHAPTERS[c];
@@ -14549,7 +14558,7 @@ function drawDaily() {
   ctx.fillStyle = '#ffd166'; ctx.fillRect(gx - 2, gy - 14, 4, 26);
   ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(gx - 5, gy - 17, 5, 3, -.4, 0, TAU); ctx.ellipse(gx + 5, gy - 17, 5, 3, .4, 0, TAU); ctx.stroke();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  if (rlab) { ctx.fillStyle = '#ffc857'; fitFont(rlab.toUpperCase(), rw - 64, 10, 900, FD); ctx.fillText(rlab.toUpperCase(), 80, by + 12); }
+  if (rlab) { ctx.fillStyle = '#ffc857'; fitFont(rlab.toUpperCase(), rw - 60, 11, 900, FD); ctx.fillText(rlab.toUpperCase(), 80, by + 12); }
   ctx.fillStyle = '#f4efe6'; fitFont(rval, rw - 64, 14, 900, FD); ctx.fillText(rval, 80, rlab ? by + 27 : by + 21);
   const bx = 32 + rw + 12, bw = W - 32 - bx;
   if (done) {
@@ -14572,7 +14581,7 @@ function drawDaily() {
   drawHero(HEROES.find(h => h.id === 'bandit'), hx + 30, hy + 10, 21, null, { mood: 'happy' });
   heart(hx + 6, hy - 34 + bob, 9, '#ff5d7a');
   ctx.textAlign = 'left'; ctx.fillStyle = '#c9c2e6'; ctx.font = `800 ${news ? 12 : 13}px ${FB}`;
-  splitLines(tr('inviteDesc'), W - 32 - 140 - 12).slice(0, 4).forEach((ln, i) => ctx.fillText(ln, 140, Y3 + (news ? 50 + i * 15 : 56 + i * 18)));
+  splitLines(tr('inviteDesc'), W - 32 - 148 - 4).slice(0, 4).forEach((ln, i) => ctx.fillText(ln, 148, Y3 + (news ? 50 + i * 15 : 56 + i * 18)));
   if (news) colorBtn(140, Y3 + 106, W - 32 - 12 - 140, 40, tr('inviteBtn'), inviteFriend, '#7ff0d6', '#2fb39a', '#0d2b27');
   else colorBtn(32, Y3 + 138, W - 64, 44, tr('inviteBtn'), inviteFriend, '#7ff0d6', '#2fb39a', '#0d2b27');
 
@@ -15713,7 +15722,7 @@ function drawEventCard(ev, y) {
   ctx.strokeStyle = ev.col; ctx.lineWidth = 2.5; rr(12, y, W - 24, 88, 18); ctx.stroke();
   drawEventIcon(ev.id, 54, y + 46, 22);
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = ev.col; fitFont(tr('ev.' + ev.id), W - 200, 20); ctx.fillText(tr('ev.' + ev.id), 90, y + 30);
-  ctx.fillStyle = '#c9c2e6'; fitFont(tr('evSub', done, n), W - 200, 12, 800, FB); ctx.fillText(tr('evSub', done, n), 90, y + 58);
+  ctx.fillStyle = '#d6d0ee'; fitFont(tr('evSub', done, n), W - 122, 14, 800, FB); ctx.fillText(tr('evSub', done, n), 90, y + 58);
   ctx.save(); ctx.translate(W - 58, y + 60); drawHat(ev.hat, 30); ctx.restore();
   if (done >= n) { ctx.strokeStyle = '#5ce1c6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W - 46, y + 66); ctx.lineTo(W - 40, y + 72); ctx.lineTo(W - 28, y + 58); ctx.stroke(); }
   // the stars won in the event's levels
