@@ -13737,10 +13737,10 @@ function shopSection(text, y, xEnd = W - 22) {
 // the counts the shop last showed, to bounce a chip when its count goes up
 const HAVE_SEEN = {}, HAVE_BUMP = {};
 // a section's name on a coloured tag with a swallow tail, a thin line running on from it
-function shopTag(text, y, col, xEnd = W - 18) {
+function shopTag(text, y, col, xEnd = W - 18, line = true) {
   const t = text.toUpperCase(); fitFont(t, xEnd - 47, 13); const w = ctx.measureText(t).width + 24;
   const shape = () => { ctx.beginPath(); ctx.moveTo(14, y - 11); ctx.lineTo(14 + w + 9, y - 11); ctx.lineTo(14 + w, y); ctx.lineTo(14 + w + 9, y + 11); ctx.lineTo(14, y + 11); ctx.closePath(); };
-  ctx.fillStyle = hexA(col, .3); if (xEnd > w + 34) ctx.fillRect(w + 28, y - 1, xEnd - w - 28, 2);
+  ctx.fillStyle = hexA(col, .3); if (line && xEnd > w + 34) ctx.fillRect(w + 28, y - 1, xEnd - w - 28, 2);
   ctx.save(); ctx.translate(0, 3); ctx.fillStyle = 'rgba(0,0,0,.4)'; shape(); ctx.fill(); ctx.restore();
   ctx.fillStyle = col; shape(); ctx.fill();
   const g = ctx.createLinearGradient(0, y - 11, 0, y + 11); g.addColorStop(0, 'rgba(255,255,255,.4)'); g.addColorStop(.5, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(10,6,24,.15)'); ctx.fillStyle = g; shape(); ctx.fill();
@@ -14009,20 +14009,18 @@ function modIcon(m, x, y, s) {
 }
 function drawChallengeCard(y) {
   const c = weekChallenge(), open = PROG.unlocked >= CHAL_UNLOCK, d = DAILY.chal, ch = CHAPTERS[c.room];
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(16, y + 4, W - 32, 150, 18); ctx.fill();
-  ctx.fillStyle = '#231e44'; rr(16, y, W - 32, 150, 18); ctx.fill();
-  ctx.strokeStyle = hexA(ch.col, .6); ctx.lineWidth = 1.5; rr(16, y, W - 32, 150, 18); ctx.stroke();
+  shopCard(16, y, W - 32, 150, 18, ch.hud, ch.col, 2); dayRoom(c.room, 18, y + 2, W - 36, 146, 16);
   // a little window onto the room, top right
   const rs = 56, rx = W - 32 - rs, ry = y + 12;
   ctx.save(); rr(rx, ry, rs, rs, 12); ctx.clip();
   drawRoomPart(c.room, 150, 300, 150, 150, rx, ry, rs, rs);
   ctx.fillStyle = 'rgba(12,10,26,.4)'; ctx.fillRect(rx, ry, rs, rs);
   ctx.restore();
-  ctx.strokeStyle = ch.col; ctx.lineWidth = 2; rr(rx, ry, rs, rs, 12); ctx.stroke();
+  ctx.strokeStyle = ch.col; ctx.lineWidth = 2.5; rr(rx, ry, rs, rs, 12); ctx.stroke();
   chIcon(c.room, rx + rs / 2, ry + rs / 2, 26, ch.col);
   const tw = rx - 44;
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffc857'; fitFont(tr('chalTitle'), tw, 17, 900, FD); ctx.fillText(tr('chalTitle'), 32, y + 22);
+  shopTag(tr('chalTitle'), y + 21, ch.col, tw + 60, false); ctx.textAlign = 'left';
   // the room's name and, on the same line, each modifier as a badge (icons only if the names don't fit)
   fitFont(ch.name, tw * .45, 14, 900, FD); const nmW = ctx.measureText(ch.name).width;
   ctx.fillStyle = ch.col; ctx.fillText(ch.name, 32, y + 48);
@@ -14032,13 +14030,13 @@ function drawChallengeCard(y) {
   let mx = 32 + nmW + 10;
   c.mods.forEach((m, i) => {
     const nwid = full ? Math.min(100, ctx.measureText(names[i]).width) : 0, bw2 = full ? nwid + 34 : 26;
-    ctx.fillStyle = 'rgba(255,255,255,.07)'; rr(mx, y + 37, bw2, 22, 11); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1; rr(mx, y + 37, bw2, 22, 11); ctx.stroke();
+    ctx.fillStyle = 'rgba(20,16,42,.8)'; rr(mx, y + 37, bw2, 22, 11); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; rr(mx, y + 37, bw2, 22, 11); ctx.stroke();
     modIcon(m, mx + (full ? 12 : 13), y + 48, 8);
     if (full) { ctx.fillStyle = '#e6e1f5'; fitFont(names[i], nwid, 11, 800, FB); ctx.textAlign = 'left'; ctx.fillText(names[i], mx + 24, y + 48.5); }
     mx += bw2 + 6;
   });
-  ctx.fillStyle = '#d6d0ee'; ctx.font = `800 13px ${FB}`;
+  ctx.fillStyle = '#ffffff'; ctx.font = `800 13px ${FB}`;
   const info = !open ? tr('chalLocked', CHAL_UNLOCK) : d && d.me ? tr('chalBest', d.me.value, d.me.rank, d.total) : tr('chalInfo');
   ctx.textAlign = 'left'; fitFont(info, W - 64, 14, 800, FB); ctx.fillText(info, 32, y + 77);
   if (open) {
@@ -14370,49 +14368,34 @@ function drawWeekQuests(Y) {
   ids.forEach((id, i) => {
     const y = Y + i * 112, done = !!q.c[id], n = Math.min(QUESTS[id].n, q.p[id] || 0), goal = QUESTS[id].n;
     UI.push({ x: 16, y, w: W - 32, h: 100, cb: () => openDetail('quest', id) });
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(16, y + 4, W - 32, 100, 18); ctx.fill();
-    ctx.fillStyle = done ? '#1f3a35' : '#1d1938'; rr(16, y, W - 32, 100, 18); ctx.fill();
-    ctx.strokeStyle = done ? 'rgba(92,225,198,.7)' : '#3b3563'; ctx.lineWidth = 1.5; rr(16, y, W - 32, 100, 18); ctx.stroke();
-    questIcon(id, 48, y + 40, 22, done);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; fitFont(tr('q.' + id + '.t'), W - 170, 16, 900, FD); ctx.fillText(tr('q.' + id + '.t'), 80, y + 26);
-    ctx.fillStyle = '#c9c2e6'; fitFont(tr('q.' + id + '.d', goal), W - 170, 13, 800, FB); ctx.fillText(tr('q.' + id + '.d', goal), 80, y + 48);
+    const qc = QUEST_COL[id] || '#ffc857';
+    shopCard(16, y, W - 32, 100, 18, done ? '#1f6a5c' : hexA(qc, .42), done ? '#5ce1c6' : qc, 2);
+    if (!RM && !done) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(52, y + 50, 46, hexRgb(qc), .25 + .06 * Math.sin(T * 2 + i)); ctx.restore(); }
+    ctx.fillStyle = '#15102a'; circ(52, y + 50, 28); questIcon(id, 52, y + 50, 27, true);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; fitFont(tr('q.' + id + '.t'), W - 180, 18, 900, FD); ctx.fillText(tr('q.' + id + '.t'), 92, y + 25);
+    ctx.fillStyle = '#e6e0f6'; fitFont(tr('q.' + id + '.d', goal), W - 180, 14, 800, FB); ctx.fillText(tr('q.' + id + '.d', goal), 92, y + 48);
     // progress bar
-    const bx = 80, bw = W - 216, by = y + 70; // ends before the count
-    ctx.fillStyle = '#15122a'; rr(bx, by, bw, 12, 6); ctx.fill();
-    ctx.strokeStyle = '#3b3563'; ctx.lineWidth = 1; rr(bx, by, bw, 12, 6); ctx.stroke();
-    if (n > 0) {
-      const fw = Math.max(12, bw * n / goal), pg = ctx.createLinearGradient(bx, 0, bx + fw, 0);
-      pg.addColorStop(0, done ? '#2fb39a' : '#ff8f3d'); pg.addColorStop(1, done ? '#7ff0d6' : '#ffd166');
-      ctx.fillStyle = pg; rr(bx, by, fw, 12, 6); ctx.fill();
-      ctx.save(); rr(bx, by, fw, 12, 6); ctx.clip();
-      ctx.fillStyle = 'rgba(255,255,255,.18)'; const off = RM ? 0 : (T * 14) % 14;
-      for (let sx = bx - 14 + off; sx < bx + fw; sx += 14) { ctx.beginPath(); ctx.moveTo(sx, by + 12); ctx.lineTo(sx + 6, by + 12); ctx.lineTo(sx + 12, by); ctx.lineTo(sx + 6, by); ctx.closePath(); ctx.fill(); }
-      ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(bx, by + 2, fw, 2.5);
-      ctx.restore();
-    }
-    ctx.textAlign = 'right'; ctx.fillStyle = done ? '#5ce1c6' : '#f4efe6'; ctx.font = `900 13px ${FD}`;
-    ctx.fillText(done ? '✓' : `${n}/${goal}`, W - 70, by + 7);
+    const bx = 94, bw = W - 184, by = y + 68, cnt = `${n} / ${goal}`;
+    glossBar(bx, by, bw, 16, n / goal, done ? '#2fb39a' : qc);
+    ctx.textAlign = 'center'; ctx.font = `900 12px ${FD}`; ctx.lineJoin = 'round'; ctx.strokeStyle = '#15102a'; ctx.lineWidth = 3.5; ctx.strokeText(cnt, bx + bw / 2, by + 9); ctx.fillStyle = '#fff'; ctx.fillText(cnt, bx + bw / 2, by + 9);
     // the gift
-    ctx.fillStyle = done ? 'rgba(92,225,198,.12)' : 'rgba(255,200,87,.1)'; circ(W - 44, y + 50, 19);
-    ctx.strokeStyle = done ? 'rgba(92,225,198,.5)' : 'rgba(255,200,87,.4)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(W - 44, y + 50, 19, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-    ctx.globalAlpha = done ? .45 : 1; rewardIcon(QUEST_GIFT[id], W - 44, y + 50); ctx.globalAlpha = 1;
-    infoDot(W - 44, y + 86);
-    if (done) { ctx.fillStyle = '#5ce1c6'; circ(W - 30, y + 36, 8); ctx.strokeStyle = '#15122a'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(W - 34, y + 36); ctx.lineTo(W - 31, y + 39); ctx.lineTo(W - 26, y + 33); ctx.stroke(); }
+    ctx.fillStyle = '#15102a'; circ(W - 48, y + 44, 23); ctx.fillStyle = done ? 'rgba(92,225,198,.2)' : 'rgba(255,200,87,.22)'; circ(W - 48, y + 44, 22);
+    ctx.strokeStyle = done ? '#5ce1c6' : '#ffc857'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W - 48, y + 44, 22, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = done ? .45 : 1; rewardIcon(QUEST_GIFT[id], W - 48, y + 44); ctx.globalAlpha = 1;
+    infoDot(W - 48, y + 83, '#e0daf3');
+    if (done) shopOwned(W - 32, y + 28);
   });
   // all three: a free Second wind
   const y = Y + 3 * 112, all = ids.every(id => q.c[id]);
-  const bgq = ctx.createLinearGradient(16, 0, W - 16, 0);
-  bgq.addColorStop(0, all ? '#1f4a42' : '#1f2f48'); bgq.addColorStop(1, all ? '#1f3a35' : '#231e44');
-  ctx.fillStyle = bgq; rr(16, y, W - 32, 64, 18); ctx.fill();
-  ctx.strokeStyle = all ? 'rgba(92,225,198,.8)' : 'rgba(92,225,198,.35)'; ctx.lineWidth = 1.5; rr(16, y, W - 32, 64, 18); ctx.stroke();
+  shopCard(16, y, W - 32, 64, 18, all ? '#23806f' : '#23566a', all ? '#7ff0d6' : '#5ce1c6', all ? 3 : 2);
   // three pips: one per quest done, then the prize
-  ids.forEach((qid, i) => { const px = W - 86 + i * 16; ctx.fillStyle = q.c[qid] ? '#5ce1c6' : '#2a2548'; circ(px, y + 32, 5); if (!q.c[qid]) { ctx.strokeStyle = 'rgba(92,225,198,.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px, y + 32, 5, 0, TAU); ctx.stroke(); } });
+  ids.forEach((qid, i) => { const px = W - 86 + i * 16; ctx.fillStyle = q.c[qid] ? '#5ce1c6' : '#2a2548'; circ(px, y + 32, 6); if (!q.c[qid]) { ctx.strokeStyle = '#5ce1c6'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, y + 32, 6, 0, TAU); ctx.stroke(); } });
   if (!RM) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(48, y + 32, 34, '92,225,198', all ? .45 : .25 + .08 * Math.sin(T * 3)); ctx.restore(); }
   windIcon(48, y + 32, 15);
-  ctx.textAlign = 'left'; ctx.fillStyle = all ? '#5ce1c6' : '#f4efe6'; fitFont(tr('questBonus'), W - 172, 15, 900, FD); ctx.fillText(tr('questBonus'), 76, y + 33);
+  ctx.textAlign = 'left'; ctx.fillStyle = all ? '#7ff0d6' : '#ffffff'; fitFont(tr('questBonus'), W - 178, 15, 900, FD); ctx.fillText(tr('questBonus'), 76, y + 33);
   // until the next week (Monday 00:00 UTC)
   const now = Date.now(), d = new Date(now), next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (8 - (d.getUTCDay() || 7))) - now;
-  ctx.textAlign = 'center'; ctx.fillStyle = '#8f88b5'; ctx.font = `800 13px ${FB}`;
+  ctx.textAlign = 'center'; ctx.fillStyle = '#c9c2e6'; ctx.font = `800 14px ${FB}`;
   ctx.fillText(tr('weekLeft', Math.floor(next / 86400000), Math.floor(next % 86400000 / 3600000)), W / 2, y + 92);
 }
 // album medals: bronze, silver, gold discs on a ribbon; not yet won ones are dim outlines
@@ -14668,16 +14651,23 @@ function flameIcon(x, y, s) {
   ctx.quadraticCurveTo(x + s * .05, y - s * .6, x, y - s); ctx.fill();
   ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.ellipse(x, y + s * .35, s * .28, s * .4, 0, 0, TAU); ctx.fill();
 }
+// a room's picture behind a card, darker towards the text
+function dayRoom(c, x, y, w, h, r) {
+  ctx.save(); rr(x, y, w, h, r); ctx.clip(); drawRoomPart(c, x, 300, w, h, x, y, w, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(12,9,26,.5)'); g.addColorStop(.6, 'rgba(12,9,26,.68)'); g.addColorStop(1, 'rgba(12,9,26,.86)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
+}
 function drawDaily() {
-  ctx.fillStyle = '#110e22'; ctx.fillRect(0, 0, W, H);
+  // a sunrise wall: warm at the top, a faint stripe, slow rays behind the title
+  const wg = ctx.createLinearGradient(0, 0, 0, H); wg.addColorStop(0, '#5a2c44'); wg.addColorStop(.4, '#251a42'); wg.addColorStop(1, '#110e22'); ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, 30); ctx.rotate(RM ? 0 : T * .04); ctx.fillStyle = 'rgba(255,200,87,.05)'; for (let q = 0; q < 12; q++) { ctx.rotate(TAU / 12); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-40, -420); ctx.lineTo(40, -420); ctx.fill(); } ctx.restore();
   const g = ctx.createRadialGradient(W / 2, 60, 10, W / 2, 60, 320);
-  g.addColorStop(0, 'rgba(255,200,87,.16)'); g.addColorStop(1, 'rgba(255,200,87,0)');
+  g.addColorStop(0, 'rgba(255,200,87,.3)'); g.addColorStop(1, 'rgba(255,200,87,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 400);
   iconBtn(12, 13, 'back', () => setScreen('map'));
   iconBtn(W - 46, 13, DAILY.notify ? 'bell' : 'bellOff', () => setNotify(!DAILY.notify));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.save(); ctx.shadowColor = '#ffc857'; ctx.shadowBlur = RM ? 8 : 12 + 5 * Math.sin(T * 2);
-  ctx.fillStyle = '#ffc857'; fitFont(tr('daily'), W - 120, 30); ctx.fillText(tr('daily'), W / 2, 32); ctx.restore();
+  fitFont(tr('daily'), W - 130, 31); ctx.lineJoin = 'round'; ctx.strokeStyle = '#4a2408'; ctx.lineWidth = 7; ctx.strokeText(tr('daily'), W / 2, 34);
+  const hg = ctx.createLinearGradient(0, 17, 0, 45); hg.addColorStop(0, '#fff0b8'); hg.addColorStop(1, '#ffab3c'); ctx.fillStyle = hg; ctx.fillText(tr('daily'), W / 2, 31);
   [tr('dayTab'), tr('weekTab')].forEach((label, i) => uiBtn(16 + i * (W - 32) / 2 + (i ? 4 : 0), 60, (W - 32) / 2 - 4, 38, label, () => { DAILY.tab = i; }, DAILY.tab === i));
   // the week's quests have their own tab
   const qs = questState(), questsLeft = weekQuests(qs.wk).filter(id => !qs.c[id]).length;
@@ -14688,23 +14678,17 @@ function drawDaily() {
     const note = DAILY.msg; if (note) { ctx.textAlign = 'center'; ctx.fillStyle = '#5ce1c6'; ctx.font = `800 13px ${FB}`; wrap(note, W / 2, 742, W - 60, 18); }
     return;
   }
-  const card = (y, h, edge) => {
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(16, y + 4, W - 32, h, 18); ctx.fill();
-    const cg = ctx.createLinearGradient(0, y, 0, y + h);
-    cg.addColorStop(0, '#231e44'); cg.addColorStop(1, '#1a1633');
-    ctx.fillStyle = cg; rr(16, y, W - 32, h, 18); ctx.fill();
-    ctx.strokeStyle = edge || '#3b3563'; ctx.lineWidth = 1.5; rr(16, y, W - 32, h, 18); ctx.stroke();
-  };
-  const heading = (text, y) => { ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; fitFont(text, W - 190, 17); ctx.fillText(text, 32, y); };
+  const card = (y, h, top, edge) => shopCard(16, y, W - 32, h, 18, top, edge, 2);
+  const heading = (text, y, col) => shopTag(text, y, col, W - 143, false);
 
   // ---- login bonus: seven days with a streak track ----
   const Y1 = 108;
-  card(Y1, 206);
-  heading(tr('dailyBonus'), Y1 + 24);
+  card(Y1, 206, '#6b3f7a', '#ffb347');
+  heading(tr('dailyBonus'), Y1 + 24, '#ffc857');
   const stxt = tr('streak', DAILY.run || DAILY.streak);
   ctx.font = `900 13px ${FB}`; const sw = ctx.measureText(stxt).width + 40;
-  ctx.fillStyle = 'rgba(255,143,61,.16)'; rr(W - 32 - sw, Y1 + 11, sw, 26, 13); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,143,61,.6)'; ctx.lineWidth = 1.5; rr(W - 32 - sw, Y1 + 11, sw, 26, 13); ctx.stroke();
+  ctx.fillStyle = 'rgba(20,10,28,.72)'; rr(W - 32 - sw, Y1 + 11, sw, 26, 13); ctx.fill();
+  ctx.strokeStyle = '#ff8f3d'; ctx.lineWidth = 1.5; rr(W - 32 - sw, Y1 + 11, sw, 26, 13); ctx.stroke();
   flameIcon(W - 32 - sw + 15, Y1 + 23, 8);
   ctx.textAlign = 'left'; ctx.fillStyle = '#ffb070'; ctx.fillText(stxt, W - 32 - sw + 27, Y1 + 25);
   const tw = 54, gap = 5, x0 = (W - (tw * 7 + gap * 6)) / 2, ty = Y1 + 50, th = 96;
@@ -14712,20 +14696,19 @@ function drawDaily() {
     const x = x0 + i * (tw + gap), got = i < DAILY.streak, cur = i === DAILY.streak - 1, next = i === DAILY.streak, big = i === 6;
     ctx.save();
     if (cur && !RM) { ctx.shadowColor = '#ffc857'; ctx.shadowBlur = 14 + 6 * Math.sin(T * 4); }
-    const tg = ctx.createLinearGradient(0, ty, 0, ty + th);
-    if (big) { tg.addColorStop(0, got ? '#6b4a14' : '#4a3512'); tg.addColorStop(1, '#2a1d0a'); }
-    else if (got) { tg.addColorStop(0, '#3a3066'); tg.addColorStop(1, '#282050'); }
-    else { tg.addColorStop(0, '#1d1938'); tg.addColorStop(1, '#15122a'); }
-    ctx.fillStyle = tg; rr(x, ty, tw, th, 12); ctx.fill();
+    // the tile: the colour of its prize, brighter for today, calm once taken
+    const tc = big ? '#ffc857' : rw.heart ? '#ff5d7a' : '#c58bff';
+    ctx.fillStyle = '#0a0817'; rr(x, ty + 4, tw, th, 13); ctx.fill(); ctx.fillStyle = '#1b1636'; rr(x, ty, tw, th, 13); ctx.fill();
     ctx.restore();
-    ctx.strokeStyle = cur ? '#ffc857' : big ? 'rgba(255,200,87,.7)' : got ? 'rgba(255,200,87,.35)' : '#3b3563';
-    ctx.lineWidth = cur ? 2.5 : 1.5;
-    if (next && !big) ctx.setLineDash([4, 4]);
-    rr(x, ty, tw, th, 12); ctx.stroke(); ctx.setLineDash([]);
-    ctx.textAlign = 'center'; ctx.fillStyle = got || big ? '#ffc857' : '#c0b9de'; ctx.font = `900 13px ${FD}`;
+    const tg = ctx.createLinearGradient(0, ty, 0, ty + th); tg.addColorStop(0, hexA(tc, cur ? .8 : got ? .3 : .55)); tg.addColorStop(1, hexA(tc, cur ? .3 : .08)); ctx.fillStyle = tg; rr(x, ty, tw, th, 13); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(x + 4, ty + 3, tw - 8, 20, 9); ctx.fill();
+    ctx.strokeStyle = cur ? '#ffe08a' : hexA(tc, got ? .45 : .85); ctx.lineWidth = cur ? 3 : 1.8;
+    if (next && !RM) { ctx.strokeStyle = hexA('#ffe08a', .55 + .4 * Math.sin(T * 4)); ctx.setLineDash([5, 4]); ctx.lineDashOffset = -T * 10; }
+    rr(x, ty, tw, th, 13); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = `900 14px ${FD}`;
     ctx.fillText(tr('dayShort', i + 1), x + tw / 2, ty + 15);
     // the reward, drawn big
-    ctx.save(); ctx.globalAlpha = got && !cur ? .55 : 1;
+    ctx.save(); ctx.globalAlpha = got && !cur ? .6 : 1;
     const cx = x + tw / 2, cy = ty + 50, n = rw.heart || rw.meter || 1;
     if (rw.wind) {
       if (!RM) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, cy, 30, '92,225,198', .35 + .1 * Math.sin(T * 3)); ctx.restore(); }
@@ -14735,7 +14718,7 @@ function drawDaily() {
       if (!RM) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, cy, 30, '255,200,87', .35 + .1 * Math.sin(T * 3)); ctx.restore(); }
       ctx.save(); ctx.translate(cx, cy + 20); drawHat('party', 24); ctx.restore();
       star(cx + 16, cy - 8, 4.5, '#fff3c4'); star(cx - 17, cy + 2, 3.5, '#fff3c4');
-    } else if (rw.heart) heart(cx, cy + 2, 15, '#ff5d7a');
+    } else if (rw.heart) { heart(cx, cy + 4, 17, '#5a1026'); heart(cx, cy + 2, 16, '#ff5d7a'); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(cx - 6, cy - 3, 4, 2.4, -.6, 0, TAU); ctx.fill(); }
     else {
       ctx.fillStyle = '#15122a'; rr(cx - 20, cy - 9, 40, 18, 9); ctx.fill();
       ctx.fillStyle = '#ff8fb1'; rr(cx - 20, cy - 9, 21, 18, 9); ctx.fill();
@@ -14754,22 +14737,23 @@ function drawDaily() {
   });
   // streak track
   const ly = ty + th + 18, lx0 = x0 + tw / 2, lx1 = x0 + 6 * (tw + gap) + tw / 2;
-  ctx.strokeStyle = '#2a2548'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#15102a'; ctx.lineWidth = 9; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(lx0, ly); ctx.lineTo(lx1, ly); ctx.stroke();
   const done7 = Math.min(7, DAILY.streak);
   if (done7 > 0) {
     const tg = ctx.createLinearGradient(lx0, 0, lx1, 0);
     tg.addColorStop(0, '#ff8f3d'); tg.addColorStop(1, '#ffc857');
-    ctx.strokeStyle = tg; ctx.beginPath(); ctx.moveTo(lx0, ly); ctx.lineTo(lx0 + (lx1 - lx0) * (done7 - 1) / 6, ly); ctx.stroke();
+    ctx.lineWidth = 6; ctx.strokeStyle = tg; ctx.beginPath(); ctx.moveTo(lx0, ly); ctx.lineTo(lx0 + (lx1 - lx0) * (done7 - 1) / 6, ly); ctx.stroke();
   }
   for (let i = 0; i < 7; i++) {
     const x = x0 + i * (tw + gap) + tw / 2;
-    ctx.fillStyle = i < done7 ? '#ffc857' : '#3b3563'; circ(x, ly, i === done7 - 1 ? 6 : 4);
+    if (i === done7 - 1) { flameIcon(x, ly - 2, 11); continue; }
+    ctx.fillStyle = i < done7 ? '#ffe08a' : '#6a60a0'; circ(x, ly, 3.5);
   }
   // the long streak: every 30 days in a row brings the party hat (or a free Second wind)
   const run = DAILY.run || DAILY.streak, left = 30 - run % 30, hat = !owns('hat_party');
   const goal = tr(hat ? 'streak30Hat' : 'streak30Wind', left);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d6d0ee'; fitFont(goal, W - 84, 13, 800, FB);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f0eafc'; fitFont(goal, W - 84, 14, 800, FB);
   const gw = ctx.measureText(goal).width;
   ctx.fillText(goal, W / 2 + 10, ly + 24);
   if (hat) { ctx.save(); ctx.translate(W / 2 - gw / 2 - 4, ly + 30); drawHat('party', 9); ctx.restore(); }
@@ -14778,20 +14762,20 @@ function drawDaily() {
   // ---- challenge of the day ----
   const ch = todayChallenge(), done = challengeDone(), c = LEVELS[ch.li].ch, room = CHAPTERS[c];
   const Y2 = Y1 + 224;
-  card(Y2, 196, done ? 'rgba(92,225,198,.6)' : hexA(room.col, .45));
-  heading(tr('challenge'), Y2 + 24);
+  card(Y2, 196, room.hud, done ? '#5ce1c6' : room.col); dayRoom(c, 18, Y2 + 2, W - 36, 192, 16);
+  heading(tr('challenge'), Y2 + 24, room.col);
   // a little window onto the room
   const rx = 32, ry = Y2 + 44, rs = 76;
   ctx.save(); rr(rx, ry, rs, rs, 16); ctx.clip();
   drawRoomPart(c, 150, 300, 150, 150, rx, ry, rs, rs);
-  ctx.fillStyle = 'rgba(12,10,26,.45)'; ctx.fillRect(rx, ry, rs, rs);
+  ctx.fillStyle = 'rgba(12,10,26,.35)'; ctx.fillRect(rx, ry, rs, rs); ctx.globalCompositeOperation = 'lighter'; glowAt(rx + rs / 2, ry + rs / 2, 46, hexRgb(room.col), .4);
   ctx.restore();
-  ctx.strokeStyle = room.col; ctx.lineWidth = 2; rr(rx, ry, rs, rs, 16); ctx.stroke();
+  ctx.strokeStyle = room.col; ctx.lineWidth = 3; rr(rx, ry, rs, rs, 16); ctx.stroke();
   chIcon(c, rx + rs / 2, ry + rs / 2, 34, room.col);
   const tx = rx + rs + 16, twid = W - 32 - tx - 12;
   ctx.textAlign = 'left'; ctx.fillStyle = room.col;
-  fitFont(tr('levelRoom', ch.li + 1, room.name), twid, 17); ctx.fillText(tr('levelRoom', ch.li + 1, room.name), tx, ry + 12);
-  ctx.fillStyle = '#c9c2e6'; ctx.font = `800 14px ${FB}`;
+  fitFont(tr('levelRoom', ch.li + 1, room.name), twid, 19); ctx.fillText(tr('levelRoom', ch.li + 1, room.name), tx, ry + 12);
+  ctx.fillStyle = '#ffffff'; ctx.font = `800 14px ${FB}`; if (splitLines(tr('ch.' + ch.type, ch.n), twid).length > 1) ctx.font = `800 15px ${FB}`;
   splitLines(tr('ch.' + ch.type, ch.n), twid).slice(0, 3).forEach((ln, i) => ctx.fillText(ln, tx, ry + 38 + i * 19));
   // reward pill and the play button
   const by = Y2 + 138;
@@ -14815,25 +14799,26 @@ function drawDaily() {
   ctx.fillStyle = '#f4efe6'; fitFont(rval, rw - 64, 14, 900, FD); ctx.fillText(rval, 80, rlab ? by + 27 : by + 21);
   const bx = 32 + rw + 12, bw = W - 32 - bx;
   if (done) {
-    ctx.fillStyle = 'rgba(92,225,198,.14)'; rr(bx, by, bw, 40, 20); ctx.fill();
+    ctx.fillStyle = 'rgba(14,52,46,.9)'; rr(bx, by, bw, 40, 20); ctx.fill();
     ctx.strokeStyle = '#5ce1c6'; ctx.lineWidth = 1.5; rr(bx, by, bw, 40, 20); ctx.stroke();
     ctx.textAlign = 'center'; ctx.fillStyle = '#5ce1c6'; fitFont(tr('chDone'), bw - 20, 16); ctx.fillText(tr('chDone'), bx + bw / 2, by + 21);
   } else uiBtn(bx, by - 2, bw, 44, tr('play'), startChallenge, true);
 
   // ---- invite a friend (shorter while the news card sits under it) ----
   const news = newsOn(), Y3 = Y2 + 212, H3 = news ? 158 : 196;
-  card(Y3, H3);
-  heading(tr('invite'), Y3 + 24);
+  card(Y3, H3, '#23665e', '#5ce1c6');
+  ctx.save(); rr(16, Y3, W - 32, H3, 18); ctx.clip(); ctx.translate(82, Y3 + (news ? 92 : 98)); ctx.rotate(RM ? 0 : T * .1); ctx.fillStyle = 'rgba(127,240,214,.09)'; for (let q = 0; q < 10; q++) { ctx.rotate(TAU / 10); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-16, -120); ctx.lineTo(16, -120); ctx.fill(); } ctx.restore();
+  heading(tr('invite'), Y3 + 24, '#5ce1c6');
   const itxt = tr('invited', DAILY.invited);
   ctx.font = `900 13px ${FB}`; const iw = ctx.measureText(itxt).width + 24;
-  ctx.fillStyle = 'rgba(92,225,198,.14)'; rr(W - 32 - iw, Y3 + 11, iw, 26, 13); ctx.fill();
+  ctx.fillStyle = 'rgba(8,22,24,.7)'; rr(W - 32 - iw, Y3 + 11, iw, 26, 13); ctx.fill();
   ctx.textAlign = 'center'; ctx.fillStyle = '#5ce1c6'; ctx.fillText(itxt, W - 32 - iw / 2, Y3 + 25);
   // two friends with a heart between them
   const hx = 72, hy = Y3 + (news ? 88 : 92), bob = RM ? 0 : Math.sin(T * 3) * 3;
-  drawHero(HEROES.find(h => h.id === 'mochi'), hx - 18, hy + 6, 22, null, { mood: 'happy' });
-  drawHero(HEROES.find(h => h.id === 'bandit'), hx + 30, hy + 10, 21, null, { mood: 'happy' });
-  heart(hx + 6, hy - 34 + bob, 9, '#ff5d7a');
-  ctx.textAlign = 'left'; ctx.fillStyle = '#c9c2e6'; ctx.font = `800 ${news ? 12 : 13}px ${FB}`;
+  drawHero(HEROES.find(h => h.id === 'mochi'), hx - 18, hy + 6, 25, null, { mood: 'happy' });
+  drawHero(HEROES.find(h => h.id === 'bandit'), hx + 30, hy + 10, 24, null, { mood: 'happy' });
+  heart(hx + 6, hy - 33 + bob, 10, '#ff5d7a');
+  ctx.textAlign = 'left'; ctx.fillStyle = '#f0eafc'; ctx.font = `800 ${news ? 12 : 13.5}px ${FB}`;
   splitLines(tr('inviteDesc'), W - 32 - 148 - 4).slice(0, 4).forEach((ln, i) => ctx.fillText(ln, 148, Y3 + (news ? 50 + i * 15 : 56 + i * 18)));
   if (news) colorBtn(140, Y3 + 106, W - 32 - 12 - 140, 40, tr('inviteBtn'), inviteFriend, '#7ff0d6', '#2fb39a', '#0d2b27');
   else colorBtn(32, Y3 + 138, W - 64, 44, tr('inviteBtn'), inviteFriend, '#7ff0d6', '#2fb39a', '#0d2b27');
@@ -14842,18 +14827,18 @@ function drawDaily() {
   let noteY = Y3 + 226;
   if (news) {
     const Y4 = Y3 + H3 + 10, H4 = 58, bw = 112, opened = !!lsGet('pawsling-news');
-    card(Y4, H4, 'rgba(111,195,255,.55)');
+    card(Y4, H4, '#2b5b86', '#6ec3ff');
     UI.push({ x: 16, y: Y4, w: W - 32, h: H4, cb: openNews });
-    heart(48, Y4 + H4 / 2 + 1, 12, '#ff5d7a');
+    heart(46, Y4 + H4 / 2 + 3, 16, '#5a1026'); heart(46, Y4 + H4 / 2 + 1, 15, '#ff5d7a');
     const tx4 = 72, tw4 = W - 32 - 12 - bw - 12 - tx4;
     ctx.textAlign = 'left'; ctx.fillStyle = '#f4efe6'; fitFont(tr('newsTitle'), tw4, 15); ctx.fillText(tr('newsTitle'), tx4, Y4 + 21);
     const sub = DAILY.newsMsg || tr('newsDesc');
-    ctx.fillStyle = DAILY.newsMsg ? '#ff9aae' : '#8fc9f0'; fitFont(sub, tw4, 12, 800, FB); ctx.fillText(sub, tx4, Y4 + 40);
+    ctx.fillStyle = DAILY.newsMsg ? '#ff9aae' : '#cfe8fb'; fitFont(sub, tw4, 12, 800, FB); ctx.fillText(sub, tx4, Y4 + 40);
     colorBtn(W - 32 - 12 - bw, Y4 + 10, bw, 38, DAILY.newsBusy ? '…' : tr(opened ? 'newsCheck' : 'newsOpen'), opened ? checkNews : openNews, '#8fd3ff', '#3c97d8', '#0b2236');
     noteY = Y4 + H4 + 14;
   }
   const note = DAILY.msg || (serverOn() ? '' : tr('dailyTgOnly'));
-  if (note) { ctx.textAlign = 'center'; ctx.fillStyle = DAILY.msg ? '#5ce1c6' : '#8f88b5'; ctx.font = `800 ${news ? 12 : 13}px ${FB}`; wrap(note, W / 2, noteY, W - 60, news ? 14 : 18); }
+  if (note) { ctx.textAlign = 'center'; ctx.fillStyle = DAILY.msg ? '#5ce1c6' : '#b0a8d2'; ctx.font = `800 ${news ? 12 : 13}px ${FB}`; wrap(note, W / 2, noteY, W - 60, news ? 14 : 18); }
 }
 
 // ---------- heroes: XP, levels, perks ----------
