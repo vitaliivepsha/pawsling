@@ -4560,9 +4560,11 @@ function roomRink(b, ch) {
   // sides, ice a shade off white (so robots, numbers and text stay readable) with skate curves, reflections of the
   // arena lights, the red centre line, blue lines, face-off circles with hash marks, a snowflake at centre ice and a
   // net with its crease at the top
-  const R = seeded(2412), mid = (TOP + BOT) / 2;
+  const R = seeded(2412), mid = (TOP + BOT) / 2, C = (x, y, r, f) => { b.fillStyle = f; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); }, E = (x, y, rx, ry, f, a = 0) => { b.fillStyle = f; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, TAU); b.fill(); };
+  const paw = (x, y, k, f, q = 0) => { b.save(); b.translate(x, y); b.rotate(q); b.scale(k, k); E(0, 1.6, 4.6, 3.8, f); for (const [dx, dy] of [[-5, -2.6], [-1.8, -5.3], [1.8, -5.3], [5, -2.6]]) C(dx, dy, 1.7, f); b.restore(); };
+  const ears = (x, y, w, h, f) => { b.fillStyle = f; for (const m of [-1, 1]) { b.beginPath(); b.moveTo(x + m * w, y); b.lineTo(x + m * w * .92, y - h); b.lineTo(x + m * w * .22, y); b.closePath(); b.fill(); } };
   const g = b.createLinearGradient(0, TOP, 0, BOT);
-  g.addColorStop(0, '#d4ecf8'); g.addColorStop(.5, '#c2e0f0'); g.addColorStop(1, '#a6cde3');
+  g.addColorStop(0, '#c3e1f1'); g.addColorStop(.5, '#aed3e8'); g.addColorStop(1, '#8dbcd8');
   b.fillStyle = g; b.fillRect(0, TOP, W, BOT - TOP);
   for (let k = 0; k < 14; k++) { const x = R() * W, y = TOP + R() * (BOT - TOP), rx = 40 + R() * 90; b.fillStyle = `rgba(255,255,255,${.08 + R() * .1})`; b.beginPath(); b.ellipse(x, y, rx, rx * .35, R() * .6 - .3, 0, TAU); b.fill(); }
   // light reflections in the ice under each arena light
@@ -4570,26 +4572,29 @@ function roomRink(b, ch) {
   // skate curves
   b.strokeStyle = 'rgba(90,130,165,.2)'; b.lineWidth = 1;
   for (let k = 0; k < 46; k++) { const x = R() * W, y = TOP + 40 + R() * (BOT - TOP - 40), r0 = 30 + R() * 120, a0 = R() * TAU; b.beginPath(); b.arc(x, y, r0, a0, a0 + .3 + R() * .7); b.stroke(); }
+  // cracks deep in the ice, frost, spray where somebody stopped short, a heart and a figure of eight cut by skates
+  for (const [x0, y0, q0] of [[24, 250, .3], [424, 430, 2.9], [60, 640, -.5], [400, 170, 2.2]]) { let x = x0, y = y0, q = q0; for (const [w, c] of [[2.6, 'rgba(255,255,255,.4)'], [.9, 'rgba(60,110,150,.35)']]) { b.lineWidth = w; b.strokeStyle = c; b.lineCap = 'round'; b.beginPath(); b.moveTo(x0, y0); x = x0; y = y0; q = q0; for (let k = 0; k < 5; k++) { q += Math.sin(k * 2.3 + x0) * .5; x += Math.cos(q) * 15; y += Math.sin(q) * 15; b.lineTo(x, y); } b.stroke(); } }
+  for (let k = 0; k < 420; k++) { b.fillStyle = `rgba(255,255,255,${.14 + R() * .3})`; const z = 1 + R() * 1.6; b.fillRect(R() * W, TOP + 40 + R() * (BOT - TOP - 40), z, z); }
+  for (const [x, y, q] of [[96, 560, .5], [352, 520, 2.4]]) for (let k = 0; k < 24; k++) { const u = q + (R() - .5) * 1.1, l = 8 + R() * 30; C(x + Math.cos(u) * l, y + Math.sin(u) * l, .8 + R() * 1.6, 'rgba(255,255,255,.65)'); }
+  for (const [w, c, d] of [[3, 'rgba(255,255,255,.55)', 1], [1.3, 'rgba(60,115,160,.42)', 0]]) { b.strokeStyle = c; b.lineWidth = w; b.beginPath(); b.moveTo(366 + d, 606 + d); b.bezierCurveTo(330 + d, 580 + d, 344 + d, 552 + d, 366 + d, 570 + d); b.bezierCurveTo(388 + d, 552 + d, 402 + d, 580 + d, 366 + d, 606 + d); b.stroke(); b.beginPath(); b.ellipse(78 + d, 470 + d, 22, 13, .5, 0, TAU); b.ellipse(112 + d, 491 + d, 22, 13, .5, Math.PI, Math.PI + TAU); b.stroke(); }
   // markings
-  b.fillStyle = 'rgba(214,51,58,.75)'; b.fillRect(0, mid - 4, W, 8);
+  b.fillStyle = 'rgba(214,51,58,.7)'; b.fillRect(0, mid - 4, W, 8);
   b.fillStyle = 'rgba(255,255,255,.6)'; for (let x = 6; x < W; x += 24) b.fillRect(x, mid - 1, 10, 2);
   b.fillStyle = 'rgba(46,96,200,.6)'; b.fillRect(0, mid - 132, W, 10); b.fillRect(0, mid + 122, W, 10);
   b.strokeStyle = 'rgba(214,51,58,.6)'; b.lineWidth = 3;
-  for (const [x, y, r] of [[W / 2, mid, 60], [110, mid - 190, 44], [W - 110, mid - 190, 44]]) {
+  for (const [x, y, r] of [[110, mid - 190, 44], [W - 110, mid - 190, 44]]) {
     b.beginPath(); b.arc(x, y, r, 0, TAU); b.stroke();
-    if (r < 60) { b.fillStyle = 'rgba(214,51,58,.75)'; b.beginPath(); b.arc(x, y, 5, 0, TAU); b.fill(); for (const sd of [-1, 1]) { b.fillRect(x + sd * r - 1, y - 12, 2, 7); b.fillRect(x + sd * r - 1, y + 5, 2, 7); } }
+    paw(x, y - 22, 1.1, 'rgba(214,51,58,.4)'); { b.fillStyle = 'rgba(214,51,58,.75)'; b.beginPath(); b.arc(x, y, 5, 0, TAU); b.fill(); for (const sd of [-1, 1]) { b.fillRect(x + sd * r - 1, y - 12, 2, 7); b.fillRect(x + sd * r - 1, y + 5, 2, 7); } }
   }
-  b.fillStyle = 'rgba(46,96,200,.7)'; b.beginPath(); b.arc(W / 2, mid, 5, 0, TAU); b.fill();
-  // a snowflake at centre ice
-  b.save(); b.translate(W / 2, mid); b.strokeStyle = 'rgba(46,96,200,.22)'; b.lineWidth = 4; b.lineCap = 'round';
-  for (let k = 0; k < 6; k++) { b.rotate(Math.PI / 3); b.beginPath(); b.moveTo(0, 0); b.lineTo(0, -42); b.moveTo(0, -26); b.lineTo(-10, -36); b.moveTo(0, -26); b.lineTo(10, -36); b.stroke(); }
-  b.restore();
-  // the crowd behind the glass and the boards along the top
-  const sg = b.createLinearGradient(0, TOP, 0, TOP + 12); sg.addColorStop(0, '#0a1620'); sg.addColorStop(1, '#14283a');
-  b.fillStyle = sg; b.fillRect(0, TOP, W, 12);
-  for (let x = 4; x < W; x += 7) { b.fillStyle = ['#e5484d', '#7fd6ff', '#ffd166', '#f4efe6', '#3a7bd5'][Math.floor(R() * 5)]; b.globalAlpha = .55 + R() * .4; b.beginPath(); b.arc(x, TOP + 5 + R() * 3, 2.3, 0, TAU); b.fill(); }
-  b.globalAlpha = 1;
-  b.fillStyle = 'rgba(255,255,255,.35)'; b.fillRect(0, TOP + 12, W, 2);
+  // centre ice: the team's emblem frozen under the ice, a cat in a woolly hat and a scarf over crossed sticks, snowflakes round it; muted so the play stands out
+  b.save(); b.translate(W / 2, mid); C(0, 0, 100, '#aed3e8'); C(0, 0, 100, 'rgba(120,175,212,.4)'); b.lineCap = 'round'; b.lineJoin = 'round'; b.strokeStyle = 'rgba(214,51,58,.55)'; b.lineWidth = 3; b.beginPath(); b.arc(0, 0, 100, 0, TAU); b.stroke(); b.strokeStyle = 'rgba(46,96,200,.3)'; b.lineWidth = 2; b.beginPath(); b.arc(0, 0, 91, 0, TAU); b.stroke();
+  const nv = 'rgba(38,84,150,.36)', ink = 'rgba(18,48,92,.62)'; for (const m of [-1, 1]) { b.strokeStyle = 'rgba(38,84,150,.27)'; b.lineWidth = 7; b.beginPath(); b.moveTo(m * 60, -56); b.lineTo(-m * 48, 58); b.lineTo(-m * 70, 56); b.stroke(); } for (const [x, y, k] of [[0, -82, .75], [-78, -6, .75], [78, -6, .75], [0, 80, .55]]) if (y < 70) { b.save(); b.translate(x, y); b.scale(k, k); b.strokeStyle = nv; b.lineWidth = 2.4; for (let q = 0; q < 6; q++) { b.rotate(Math.PI / 3); b.beginPath(); b.moveTo(0, 0); b.lineTo(0, -13); b.moveTo(-4, -11.5); b.lineTo(0, -7.5); b.lineTo(4, -11.5); b.stroke(); } b.restore(); }
+  C(0, 2, 45, '#a3cbe3'); b.fillStyle = nv; b.beginPath(); b.moveTo(-42, 6); b.lineTo(-41, -42); b.lineTo(-22, -28); b.quadraticCurveTo(0, -34, 22, -28); b.lineTo(41, -42); b.lineTo(42, 6); b.quadraticCurveTo(38, 38, 0, 40); b.quadraticCurveTo(-38, 38, -42, 6); b.closePath(); b.fill(); b.fillStyle = 'rgba(214,51,58,.42)'; b.beginPath(); b.moveTo(-25, -22); b.quadraticCurveTo(-22, -56, 0, -56); b.quadraticCurveTo(22, -56, 25, -22); b.closePath(); b.fill(); C(0, -58, 7, 'rgba(250,253,255,.75)'); b.fillStyle = 'rgba(250,253,255,.6)'; rr(-28, -26, 56, 9, 4, b); b.fill(); b.fillStyle = 'rgba(214,51,58,.45)'; rr(-32, 34, 64, 12, 6, b); b.fill(); rr(12, 40, 13, 27, 4, b); b.fill(); b.fillStyle = 'rgba(250,253,255,.6)'; b.fillRect(12, 57, 13, 4);
+  for (const m of [-1, 1]) { E(m * 16, 0, 4.2, 6, ink); b.strokeStyle = ink; b.lineWidth = 2.1; for (const d of [-1, 1]) { b.beginPath(); b.moveTo(m * 23, 14 + d * 2.6); b.lineTo(m * 38, 12 + d * 6); b.stroke(); } b.beginPath(); b.arc(m * 4.2, 16, 4.2, .3, Math.PI - .3); b.stroke(); } E(0, 12, 4, 2.8, ink); b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `900 18px ${FD}`; b.fillStyle = 'rgba(38,84,150,.45)'; b.fillText('24', 0, 77); b.restore();
+  // the crowd behind the glass: cats in hats and scarves; boards with adverts under them
+  b.fillStyle = '#18324a'; b.fillRect(0, TOP, W, 27); const fur = ['#e9a254', '#9aa3ad', '#f0e2c8', '#6e6480', '#c98a5c'], hats = ['#e5484d', '#3a7bd5', '#ffd166', '#f4efe6', '#2fa88f']; for (let row = 0; row < 2; row++) for (let x = 8 + row * 7; x < W; x += 14) { const y = TOP + 8 + row * 11, c = fur[R() * 5 | 0], t = hats[R() * 5 | 0]; b.fillStyle = t; b.fillRect(x - 5, y + 4, 10, 6); ears(x, y - 1.5, 5, 4.6, c); C(x, y, 5, c); if (R() < .45) { b.fillStyle = t; b.beginPath(); b.arc(x, y - 1.4, 4.2, Math.PI, 0); b.fill(); C(x, y - 6, 1.4, '#fff'); } b.fillStyle = '#1c1410'; b.fillRect(x - 2.4, y - .4, 1.2, 1.6); b.fillRect(x + 1.2, y - .4, 1.2, 1.6); }
+  b.fillStyle = 'rgba(210,240,255,.16)'; b.fillRect(0, TOP, W, 27); b.fillStyle = 'rgba(255,255,255,.28)'; for (let x = 0; x < W; x += 56) { b.fillRect(x, TOP, 1.6, 27); b.beginPath(); b.moveTo(x + 14, TOP); b.lineTo(x + 24, TOP); b.lineTo(x + 12, TOP + 27); b.lineTo(x + 2, TOP + 27); b.closePath(); b.globalAlpha = .4; b.fill(); b.globalAlpha = 1; }
+  b.fillStyle = '#eef6fb'; b.fillRect(0, TOP + 26, W, 13); b.fillStyle = '#1d3557'; b.fillRect(0, TOP + 25, W, 2.4); b.fillStyle = '#ffd166'; b.fillRect(0, TOP + 36.5, W, 2.5); for (const x of [36, 92, 148, 302, 358, 414]) { b.fillStyle = x % 3 ? '#3a7bd5' : '#e5484d'; rr(x - 23, TOP + 28, 46, 7.6, 2, b); b.fill(); for (const u of [-13, 0, 13]) paw(x + u, TOP + 32.4, .55, '#f7fbff'); }
   // the goal crease and the net
   b.fillStyle = 'rgba(80,150,235,.35)'; b.beginPath(); b.arc(W / 2, TOP + 40, 48, 0, Math.PI); b.fill();
   b.strokeStyle = 'rgba(214,51,58,.75)'; b.lineWidth = 3; b.beginPath(); b.arc(W / 2, TOP + 40, 48, 0, Math.PI); b.stroke();
@@ -4606,6 +4611,14 @@ function roomRink(b, ch) {
     for (let y = TOP + 60, k = 0; y < BOT - 40; y += 110, k++) { b.fillStyle = ['#e5484d', '#3a7bd5', '#2fbf71', '#ff9f43'][k % 4]; b.fillRect(x0 + 3, y, 6, 52); b.fillStyle = 'rgba(255,255,255,.7)'; b.fillRect(x0 + 5, y + 8, 2, 12); b.fillRect(x0 + 5, y + 28, 2, 16); }
   }
   windowLight(b, ch, .04);
+  // cat ears on the goal
+  for (const m of [-1, 1]) { b.fillStyle = '#d6333a'; b.beginPath(); b.moveTo(W / 2 + m * 36, TOP + 14); b.lineTo(W / 2 + m * 33, TOP + 1); b.lineTo(W / 2 + m * 16, TOP + 13); b.closePath(); b.fill(); }
+  // bottom corners: a stand with sticks and a scarf, a bench with a cocoa flask and mittens
+  b.save(); b.translate(36, BOT - 40); E(2, 32, 24, 6, 'rgba(30,70,105,.4)'); for (const [u, q, c] of [[-7, -.12, '#e5484d'], [2, .02, '#3a7bd5'], [11, .15, '#e0a63a']]) { b.save(); b.translate(u, 28); b.rotate(q); b.strokeStyle = '#c99a5e'; b.lineWidth = 4.4; b.lineCap = 'round'; b.beginPath(); b.moveTo(0, 0); b.lineTo(0, -62); b.lineTo(12, -68); b.stroke(); b.strokeStyle = '#26364a'; b.beginPath(); b.moveTo(3, -63.5); b.lineTo(12, -68); b.stroke(); b.strokeStyle = c; b.beginPath(); b.moveTo(0, -20); b.lineTo(0, -34); b.stroke(); b.restore(); } b.fillStyle = '#2f5f9a'; rr(-16, 4, 36, 28, 4, b); b.fill(); b.fillStyle = 'rgba(255,255,255,.25)'; b.fillRect(-13, 5.5, 30, 1.5); ears(2, 5, 15, 8, '#2f5f9a'); paw(2, 18, 1.5, '#eef6fb'); b.restore();
+  b.save(); b.translate(W - 44, BOT - 26); E(0, 17, 34, 5, 'rgba(30,70,105,.4)'); b.fillStyle = '#6a4a30'; b.fillRect(-26, 2, 5, 15); b.fillRect(20, 2, 5, 15); b.fillStyle = '#b57d48'; rr(-31, -4, 62, 8, 2, b); b.fill(); b.fillStyle = 'rgba(255,240,215,.35)'; b.fillRect(-29, -3, 58, 1.4); b.fillStyle = '#2fa88f'; rr(-24, -28, 13, 24, 3, b); b.fill(); b.fillStyle = '#e8eef2'; rr(-23, -34, 11, 8, 2, b); b.fill(); paw(-17.5, -15, .8, '#eafaf5'); for (const [x, q] of [[3, -.2], [17, .25]]) { b.save(); b.translate(x, -10); b.rotate(q); b.fillStyle = '#e5484d'; rr(-6, -10, 12, 14, 5, b); b.fill(); E(6, -2, 3, 4.4, '#e5484d', -.4); b.fillStyle = '#fbfdff'; rr(-7, 2, 14, 5, 2, b); b.fill(); paw(0, -4, .7, '#ffe0dc'); b.restore(); } b.restore();
+  // on the ice: a goalkeeper's mask with cat ears, a pair of skates
+  b.save(); b.translate(134, BOT - 38); E(2, 21, 23, 6, 'rgba(30,70,105,.4)'); ears(0, -13, 19, 17, '#e4eaf0'); b.fillStyle = '#f7fafc'; b.beginPath(); b.moveTo(-20, -8); b.quadraticCurveTo(-18, -24, 0, -24); b.quadraticCurveTo(18, -24, 20, -8); b.quadraticCurveTo(20, 14, 0, 22); b.quadraticCurveTo(-20, 14, -20, -8); b.closePath(); b.fill(); b.fillStyle = 'rgba(80,120,155,.2)'; b.beginPath(); b.moveTo(6, -23); b.quadraticCurveTo(19, -22, 20, -8); b.quadraticCurveTo(20, 14, 0, 22); b.quadraticCurveTo(14, 6, 6, -23); b.fill(); for (const m of [-1, 1]) { E(m * 8, -5, 6, 5, '#223449', m * .2); b.strokeStyle = '#e5484d'; b.lineWidth = 2.4; b.beginPath(); b.moveTo(m * 5, -20); b.lineTo(m * 9, -13); b.stroke(); for (const d of [-1, 1]) { b.strokeStyle = '#8fa4b5'; b.lineWidth = 1.4; b.beginPath(); b.moveTo(m * 8, 7 + d * 2); b.lineTo(m * 17, 6 + d * 4); b.stroke(); } } b.strokeStyle = '#aebdca'; b.lineWidth = 1.5; for (const u of [-8, 8]) { b.beginPath(); b.moveTo(u, -10); b.lineTo(u, 0); b.stroke(); } E(0, 5, 2.8, 2, '#e58a98'); for (const u of [-5, 0, 5]) C(u, 13, 1.3, '#223449'); b.restore();
+  b.save(); b.translate(292, BOT - 34); for (const [x, y, c, q] of [[-12, -3, '#7a5ae0', -.1], [12, 4, '#8f70ee', .06]]) { b.save(); b.translate(x, y); b.rotate(q); E(2, 17, 18, 4, 'rgba(30,70,105,.38)'); b.strokeStyle = '#dfe9f0'; b.lineWidth = 2.8; b.lineCap = 'round'; b.beginPath(); b.moveTo(-13, 15); b.lineTo(13, 15); b.quadraticCurveTo(18, 15, 18, 11); b.moveTo(-8, 8); b.lineTo(-8, 15); b.moveTo(8, 8); b.lineTo(8, 15); b.stroke(); b.fillStyle = c; b.beginPath(); b.moveTo(-12, -19); b.lineTo(2, -19); b.lineTo(4, -5); b.quadraticCurveTo(17, -3, 16, 8); b.lineTo(-13, 8); b.closePath(); b.fill(); b.fillStyle = '#fbfdff'; rr(-14, -23, 18, 7, 3, b); b.fill(); b.strokeStyle = '#fbfdff'; b.lineWidth = 1.4; for (const u of [-13, -8, -3]) { b.beginPath(); b.moveTo(-2, u); b.lineTo(4, u + 2.4); b.stroke(); } paw(-6, 0, .75, '#f0eaff'); b.restore(); } b.restore();
   vignette(b, '6,14,22', .32);
   hudBars(b, ch, c => { for (let x = 6; x < W; x += 20) { c.fillStyle = (x / 20 | 0) % 2 ? 'rgba(127,214,255,.6)' : 'rgba(229,72,77,.5)'; c.fillRect(x, 1, 10, 6); } });
 }
