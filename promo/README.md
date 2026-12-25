@@ -34,14 +34,14 @@ Everything needed to list the game in Telegram's app catalog and in other catalo
 
 **Description (EN):**
 Pull back, aim and launch your heroes like a slingshot. Bounce off walls, pierce through robots, cross your yarn to tie exploding knots and beat 32 wild robot bosses across 168 levels, from the kitchen to the festive hall.
-- 7 heroes with superpowers that level up
+- 9 heroes with superpowers that level up
 - Night Shift: endless waves and a weekly tournament with prizes
 - Daily bonus, daily challenges and story comics
 - 5 languages: English, Ukrainian, Polish, German, Spanish
 
 **Опис (UK):**
 Тягни, цілься й запускай героїв, як з рогатки. Відбивайся від стін, прошивай роботів наскрізь, перетинай нитки, щоб в'язати вибухові вузли, і перемагай 32 шалених босів у 168 рівнях, від кухні до святкової вітальні.
-- 7 героїв із суперсилами, які прокачуються
+- 9 героїв із суперсилами, які прокачуються
 - «Нічна зміна»: нескінченні хвилі й турнір тижня з призами
 - Щоденний бонус, завдання дня й комікси
 - 5 мов: українська, англійська, польська, німецька, іспанська
