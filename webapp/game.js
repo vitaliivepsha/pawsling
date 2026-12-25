@@ -11981,6 +11981,34 @@ function drawTrails() {
   ctx.globalAlpha = 1;
 }
 
+// A newcomer's very first turn: until the first shot, a hand shows the pull-back-and-let-go over and over, with the
+// real aiming line. Gone for good once level 1 is beaten.
+function pullDemo() {
+  if (G.li !== 0 || PROG.unlocked > 1 || G.turn > 1 || G.state !== 'aim' || drag || G.menu) return null;
+  if (G.demoT == null) G.demoT = T + 1.5; // the hero's own tag shows first
+  const t = T - G.demoT; if (t < 0) return null;
+  const c = RM ? 1.5 : t % 3, h = G.heroes[G.cur], e = G.enemies.filter(q => q.alive).sort((a, b) => b.x - a.x)[0]; if (!e) return null;
+  const k = Math.min(1, Math.max(0, (c - .4) / 1)), pull = c > 2 ? 0 : 66 * (1 - Math.pow(1 - k, 3));
+  const d = dist(e.x, e.y, h.x, h.y) || 1, at = c > 2 ? 66 : pull;
+  return { h, pull, a: Math.min(1, c / .3, Math.max(0, (2.35 - c) / .3)), up: c > 2 ? 1 : 0, dx: (e.x - h.x) / d, dy: (e.y - h.y) / d, x: h.x - (e.x - h.x) / d * at, y: h.y - (e.y - h.y) / d * at };
+}
+function drawPullAim() {
+  const m = pullDemo(); if (!m || m.pull < 18) return;
+  drag = { sx: m.h.x, sy: m.h.y, x: m.x, y: m.y }; try { drawAim(); } finally { drag = null; }
+}
+function drawPullHand() {
+  const m = pullDemo(); if (!m || m.a <= 0) return;
+  ctx.save(); ctx.globalAlpha = m.a; ctx.translate(m.x, m.y);
+  if (!m.up) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 13 + (RM ? 0 : Math.sin(T * 6) * 2), 0, TAU); ctx.stroke(); }
+  // a white glove: a pointing finger, curled ones beside it, a thumb and a cuff
+  ctx.rotate(-.35); ctx.scale(1.15, 1.15); ctx.translate(0, m.up * -5); ctx.lineJoin = 'round';
+  const parts = [[-5.5, -2, 11, 28, 5.5], [4, 15, 9, 16, 4.5], [11, 17, 9, 15, 4.5], [-13, 20, 10, 15, 5], [-7, 19, 26, 22, 8]];
+  ctx.fillStyle = '#17122b'; for (const [x, y, w, h, r] of parts) { rr(x - 2.5, y - 2.5, w + 5, h + 5, r + 2.5); ctx.fill(); } rr(-7.5, 38, 27, 13, 5); ctx.fill();
+  ctx.fillStyle = '#ffffff'; for (const [x, y, w, h, r] of parts) { rr(x, y, w, h, r); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(23,18,43,.35)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; for (const x of [5, 12]) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 27); ctx.stroke(); }
+  ctx.fillStyle = '#ffb52e'; rr(-5, 40.5, 22, 8, 3); ctx.fill();
+  ctx.restore();
+}
 function drawAim() {
   if (!drag || G.state !== 'aim') return;
   const h = G.heroes[G.cur];
@@ -12588,12 +12616,13 @@ function drawHowto() {
   // what it is about, on a dark pill between the robots
   fitFont(tr('tagline'), 270, 15, 800, FB); const gw = Math.min(270, ctx.measureText(tr('tagline')).width) + 26;
   ctx.fillStyle = 'rgba(20,10,34,.78)'; rr(W / 2 - gw / 2, 96, gw, 25, 12.5); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillText(tr('tagline'), W / 2, 109);
-  const cast = HEROES.filter(h => h.id !== 'spark'), step = (W - 20) / cast.length, hr = Math.min(27, step * .5);
+  const cast = HEROES, step = (W - 16) / cast.length, hr = Math.min(27, step * .53);
+  let ns = 12.5; for (const h of cast) { fitFont(h.name, step - 1, 12.5, 900, FB); ns = Math.min(ns, parseFloat(ctx.font.match(/([\d.]+)px/)[1])); } // one size for all the names
   cast.forEach((h, i) => {
-    const x = 10 + step * (i + .5), dy = 10 * Math.sin((i + .5) / cast.length * Math.PI), hop = Math.abs(Math.sin(t * 2.4 + i * .8)) * 5;
+    const x = 8 + step * (i + .5), dy = 10 * Math.sin((i + .5) / cast.length * Math.PI), hop = Math.abs(Math.sin(t * 2.4 + i * .8)) * 5;
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, 194 + dy, hr * .85, 4.5, 0, 0, TAU); ctx.fill();
     drawHero(h, x, 170 + dy - hop, hr * .92, null, { look: [0, .4], mood: frac(t * .15 + i * .37) < .35 ? 'happy' : undefined });
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitFont(h.name, step - 5, 12.5); ctx.strokeStyle = '#1c1030'; ctx.lineWidth = 4; ctx.strokeText(h.name, x, 208 + dy); ctx.fillStyle = '#ffffff'; ctx.fillText(h.name, x, 208 + dy);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${ns}px ${FB}`; ctx.strokeStyle = '#1c1030'; ctx.lineWidth = 3; ctx.strokeText(h.name, x, 208 + dy); ctx.fillStyle = '#ffffff'; ctx.fillText(h.name, x, 208 + dy);
   });
   FEATURE_COLS.forEach((col, i) => { if (TITLE_BG.mid[i] == null) return; ctx.save(); ctx.translate(42, TITLE_BG.mid[i]); ctx.scale(1.22, 1.22); featureIcon(i, 0, 0, col); ctx.restore(); });
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, 728, 190, '255,190,80', .2 + .08 * Math.sin(t * 3)); ctx.restore();
@@ -18225,7 +18254,7 @@ function drawGameScene() {
   drawFx();
   drawRoomOver(c);
   if (G.lvl.event) drawEventFx(G.lvl.event.id);
-  drawAim();
+  drawAim(); drawPullAim();
   drawTypeTag();
   ctx.restore();
   drawTexts();
@@ -18239,7 +18268,7 @@ function drawGameScene() {
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     } else { ctx.globalAlpha = a * .5; ctx.fillStyle = f.col; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   }
-  drawHUD();
+  drawHUD(); drawPullHand();
   drawBanner();
   drawBossIntro();
   if (G.state === 'foe') drawFoeCard();
