@@ -16373,8 +16373,11 @@ const circPath = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); };
 function scArm(id, x0, y0, x1, y1, w) {
   const h = HEROES.find(d => d.id === id), mx = (x0 + x1) / 2 + (y1 - y0) * .18, my = (y0 + y1) / 2 - (x1 - x0) * .18; ctx.lineCap = 'round';
   for (const [k, c] of [[1, h.yarn], [.78, h.fur]]) { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1); ctx.stroke(); }
-  ctx.fillStyle = h.yarn; circ(x1, y1, w * .68); ctx.fillStyle = id === 'mochi' ? '#ffe3c2' : id === 'pixel' ? '#4b4568' : h.dark; circ(x1, y1, w * .56);
-  ctx.fillStyle = '#ff9db4'; circ(x1, y1 + w * .1, w * .2); for (const a of [-.7, 0, .7]) circ(x1 + Math.sin(a) * w * .34, y1 - Math.cos(a) * w * .3, w * .1);
+  // the back of the paw, like the paws on the ground: a rounded mitt along the arm with two toe lines at its tip
+  const dark = id === 'pixel' || h.kind !== 'cat'; ctx.save(); ctx.translate(x1, y1); ctx.rotate(Math.atan2(y1 - my, x1 - mx));
+  for (const [k, c] of [[0, h.yarn], [w * .1, id === 'mochi' ? '#ffe3c2' : id === 'pixel' ? '#4b4568' : dark ? h.dark : '#ffffff']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, w * .74 - k, w * .62 - k, 0, 0, TAU); ctx.fill(); }
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,.4)' : 'rgba(58,36,64,.6)'; ctx.lineWidth = Math.max(1.4, w * .08); for (const a of [-1, 1]) { ctx.beginPath(); ctx.moveTo(w * .18, a * w * .17); ctx.lineTo(w * .5, a * w * .17); ctx.stroke(); }
+  ctx.restore();
 }
 function scBoss(kind, x, y, r, t, hot) { ctx.save(); ctx.translate(x, y); drawBoss({ type: 'boss', kind, r, weak: NaN, weakT: 0, fade: 0, foam: false, ph: 0, timer: hot ? 1 : 3, maxTimer: 3, flash: 0 }, r, t); ctx.restore(); }
 function scFoe(type, x, y, r, t, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ENEMY_DRAW[type](foeStub(type, r), r, t); ctx.restore(); }
