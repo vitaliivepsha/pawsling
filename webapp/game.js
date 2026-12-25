@@ -16234,14 +16234,10 @@ const STORY = {
   16: [{ bg: 16, sc: 'blizzard', ty: 58, sx: 203, who: 'boss', kind: 16 }, { bg: 16, sc: 'downcoat', sx: 206, who: 'rex' }],
   17: [{ bg: 17, sc: 'seabed', ty: 44, sx: 203, who: 'boss', kind: 17 }, { bg: 17, sc: 'divers', sx: 152, who: 'mochi' }],
   18: [{ bg: 18, sc: 'blackout', sx: 203, who: 'boss', kind: 18 }, { bg: 18, sc: 'nightsight', sx: 128, who: 'pixel' }],
-  19: [{ bg: 19, actors: [BOSS_AT(19)], who: 'boss', kind: 19 },
-      { bg: 19, actors: [{ h: 'bandit', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'rex', x: 290, y: 262, r: 58 }], who: 'bandit' }],
-  20: [{ bg: 20, actors: [BOSS_AT(20)], who: 'boss', kind: 20 },
-      { bg: 20, actors: [{ h: 'homa', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'spark', x: 290, y: 262, r: 58 }], who: 'homa' }],
-  21: [{ bg: 21, actors: [BOSS_AT(24)], who: 'boss', kind: 24 },
-      { bg: 21, actors: [{ h: 'bandit', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'nugget', x: 290, y: 262, r: 58 }], who: 'bandit' }],
-  22: [{ bg: 22, actors: [BOSS_AT(26)], who: 'boss', kind: 26 },
-      { bg: 22, actors: [{ h: 'mochi', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'pixel', x: 290, y: 262, r: 58 }], who: 'mochi' }],
+  19: [{ bg: 19, sc: 'laststop', ty: 60, sx: 203, who: 'boss', kind: 19 }, { bg: 19, sc: 'handcar', sx: 148, who: 'bandit' }],
+  20: [{ bg: 20, sc: 'dizzy', ty: 60, sx: 203, who: 'boss', kind: 20 }, { bg: 20, sc: 'hamsterwheel', sx: 196, who: 'homa' }],
+  21: [{ bg: 21, sc: 'crusher', ty: 70, sx: 203, who: 'boss', kind: 24 }, { bg: 21, sc: 'treasure', sx: 164, who: 'bandit' }],
+  22: [{ bg: 22, sc: 'kickoff', ty: 90, sx: 203, who: 'boss', kind: 26 }, { bg: 22, sc: 'touchdown', sx: 196, who: 'mochi' }],
   23: [{ bg: 23, actors: [BOSS_AT(28)], who: 'boss', kind: 28 },
       { bg: 23, actors: [{ h: 'bandit', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'homa', x: 290, y: 268, r: 52 }], who: 'bandit' }],
   24: [{ bg: 24, actors: [BOSS_AT(30)], who: 'boss', kind: 30 },
@@ -17260,6 +17256,128 @@ const STORY_SCENES = {
     scShadow(128, 364, 84); scShadow(310, 372, 56); scHero('pixel', 128, 270 + Math.sin(t * 2) * 2, 86, { look: [.8, -.6] }); scHero('nugget', 310, 314, 56, { mood: 'happy', rot: .05 });
     // Pixel's own eyes glow
     for (const m of [-1, 1]) scGlow(128 + m * 32, 264, 34, '255,220,60', .45);
+  },
+  // ---- the subway ----
+  subway(key) {
+    scStill(key, () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 392, '#4a4458', '#6a6074'); ctx.fillRect(0, 0, 406, 392);
+      // tiles, a red band, the tunnel's mouth
+      ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 2; ctx.beginPath(); for (let y = 0; y < 280; y += 20) { ctx.moveTo(0, y); ctx.lineTo(406, y); for (let x = (y / 20 & 1) * 20; x < 406; x += 40) { ctx.moveTo(x, y); ctx.lineTo(x, y + 20); } } ctx.stroke(); ctx.fillStyle = '#d9474c'; ctx.fillRect(0, 84, 406, 16);
+      ctx.fillStyle = SCINK; ctx.beginPath(); ctx.moveTo(56, 290); ctx.lineTo(56, 150); ctx.bezierCurveTo(56, -16, 350, -16, 350, 150); ctx.lineTo(350, 290); ctx.fill(); ctx.fillStyle = '#9a90a8'; ctx.beginPath(); ctx.moveTo(61, 290); ctx.lineTo(61, 150); ctx.bezierCurveTo(61, -9, 345, -9, 345, 150); ctx.lineTo(345, 290); ctx.fill(); ctx.fillStyle = scGrad(0, 30, 0, 290, '#0a0814', '#241a2c'); ctx.beginPath(); ctx.moveTo(80, 290); ctx.lineTo(80, 152); ctx.bezierCurveTo(80, 14, 326, 14, 326, 152); ctx.lineTo(326, 290); ctx.fill();
+      // signs
+      for (const [x, y] of [[30, 48], [376, 48]]) { ctx.fillStyle = SCINK; circ(x, y, 21); ctx.fillStyle = '#ffffff'; circ(x, y, 18); ctx.fillStyle = '#d9474c'; circ(x, y, 14); ctx.fillStyle = '#ffffff'; for (const [a, b, r] of [[0, 4, 5], [-7, -2, 2.6], [-2.6, -6, 2.6], [2.6, -6, 2.6], [7, -2, 2.6]]) circ(x + a, y + b, r); }
+      // the track runs at the viewer
+      ctx.fillStyle = scGrad(0, 270, 0, 392, '#2a2432', '#3f374a'); ctx.fillRect(0, 280, 406, 112); for (let k = 0; k < 6; k++) { const q = k / 5, y = 284 + q * q * 100, w = 74 + q * q * 120; scBox(203 - w, y, w * 2, 7 + q * 9, 2, '#7a5236', SCINK, 2.5); } ctx.lineCap = 'round'; for (const m of [-1, 1]) for (const [w, c] of [[11, SCINK], [6, '#c9d1de']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(203 + m * 52, 280); ctx.lineTo(203 + m * 146, 400); ctx.stroke(); }
+      for (const m of [-1, 1]) { ctx.fillStyle = SCINK; ctx.beginPath(); ctx.moveTo(203 + m * 118, 278); ctx.lineTo(203 + m * 210, 278); ctx.lineTo(203 + m * 210, 400); ctx.lineTo(203 + m * 184, 400); ctx.fill(); ctx.fillStyle = '#b0a6b8'; ctx.beginPath(); ctx.moveTo(203 + m * 124, 282); ctx.lineTo(203 + m * 210, 282); ctx.lineTo(203 + m * 210, 400); ctx.lineTo(203 + m * 188, 400); ctx.fill(); ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(203 + m * 131, 284); ctx.lineTo(203 + m * 194, 400); ctx.stroke(); }
+    });
+  },
+  // the train comes out of the dark, straight at the platform
+  laststop(t) {
+    STORY_SCENES.subway('laststop'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = scGrad(0, 200, 0, 400, 'rgba(255,240,180,.75)', 'rgba(255,240,180,.05)'); ctx.beginPath(); ctx.moveTo(180, 208); ctx.lineTo(226, 208); ctx.lineTo(350, 400); ctx.lineTo(56, 400); ctx.fill(); ctx.restore();
+    const j = Math.sin(t * 24) * 1.5; scGlow(203, 170, 190, '255,90,95', .45); scBoss(19, 203, 172 + j, 104, t);
+    ctx.lineCap = 'round'; for (let k = 0; k < 10; k++) { const m = k & 1 ? 1 : -1, q = frac(t * 1.6 + k * .23); ctx.globalAlpha = 1 - q; ctx.strokeStyle = k % 3 ? '#ffe066' : '#ffffff'; ctx.lineWidth = 3; const x = 203 + m * (74 + q * 60), y = 282 - Math.sin(q * 2.6) * 24; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + m * 9, y - 5); ctx.stroke(); } ctx.globalAlpha = 1;
+    scHero('mochi', 48, 336, 46, { mood: 'hurt', rot: -.14 }); scHero('rex', 358, 336, 46, { look: [-.9, -.8], brow: 'worry', rot: .1 });
+  },
+  // the raccoons' own train: a handcar with a lantern
+  handcar(t) {
+    scStill('handcar', () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 392, '#0c0a18', '#2a2236'); ctx.fillRect(0, 0, 406, 392); for (let k = 0; k < 5; k++) { ctx.strokeStyle = `rgba(150,135,175,${.12 + k * .05})`; ctx.lineWidth = 6 + k * 3; ctx.beginPath(); ctx.arc(203, 250, 74 + k * 52, Math.PI, 0); ctx.stroke(); }
+      ctx.fillStyle = '#d9474c'; for (const x of [22, 384]) circ(x, 160, 6); ctx.fillStyle = scGrad(0, 320, 0, 392, '#3a3244', '#231d2c'); ctx.fillRect(0, 334, 406, 60); for (let x = -10; x < 406; x += 44) scBox(x, 356, 28, 13, 2, '#7a5236', SCINK, 2.5); scBox(-10, 344, 426, 10, 3, '#c9d1de');
+    });
+    // eyes of those who live here
+    [[44, 90, '#7dffb0'], [356, 76, '#ffd23f'], [330, 226, '#7dffb0']].forEach(([x, y, c], k) => { if (!RM && frac(t * .26 + k * .3) < .06) return; ctx.fillStyle = c; for (const m of [-1, 1]) circ(x + m * 9, y, 5.5); ctx.fillStyle = SCINK; for (const m of [-1, 1]) circ(x + m * 9, y, 2.2); });
+    const j = RM ? 0 : Math.abs(Math.sin(t * 9)) * 2.5; scGlow(78, 210, 200, '255,215,120', .75); scGlow(200, 210, 230, '255,190,110', .4);
+    ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 4; for (let k = 0; k < 6; k++) { const q = frac(t * 1.4 + k * .21), x = 430 - 60 + q * 120 - k % 2 * 60; ctx.beginPath(); ctx.moveTo(x, 120 + k * 36); ctx.lineTo(x + 50, 120 + k * 36); ctx.stroke(); }
+    // the crew
+    scHero('bandit', 148, 218 - j, 78, { look: [-.8, 0], rot: -.04 }); scHero('nugget', 340, 246 - j, 44, { mood: 'happy', rot: .06 }); scHero('rex', 266, 236 - j, 54, { mood: 'happy', rot: .04 });
+    // the car: a board, wheels, a lantern on a pole in front
+    scBox(46, 288 - j, 322, 24, 6, scGrad(0, 288, 0, 312, '#e8772e', '#a84a1c')); for (const x of [104, 312]) { ctx.save(); ctx.translate(x, 326); ctx.rotate(t * 6); ctx.fillStyle = SCINK; circ(0, 0, 25); ctx.fillStyle = '#9aa5c4'; circ(0, 0, 20); ctx.fillStyle = SCINK; for (let k = 0; k < 3; k++) { ctx.save(); ctx.rotate(k * Math.PI / 3); ctx.fillRect(-18, -2.5, 36, 5); ctx.restore(); } circ(0, 0, 6); ctx.restore(); }
+    scBox(52, 178 - j, 8, 114, 3, '#a5692f'); ctx.save(); ctx.translate(56, 180 - j); ctx.rotate(Math.sin(t * 4) * .14); ctx.strokeStyle = SCINK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-16, 6, 9, Math.PI, 0); ctx.stroke(); scBox(-29, 6, 26, 32, 6, '#ffe9a0'); scBox(-32, 2, 32, 8, 3, '#8a5a34'); scBox(-32, 36, 32, 8, 3, '#8a5a34'); ctx.restore(); scGlow(40, 202, 60, '255,245,190', .9);
+  },
+  // ---- the funfair ----
+  funfair(key) {
+    scStill(key, () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 300, '#1c1040', '#6a2f8a', '#d9609a'); ctx.fillRect(0, 0, 406, 392); ctx.fillStyle = '#ffffff'; const R2 = seeded(23); for (let k = 0; k < 40; k++) circ(R2() * 406, R2() * 150, .8 + R2()); ctx.fillStyle = '#fff3c4'; circ(52, 46, 19);
+      // a roller coaster, tents
+      ctx.strokeStyle = 'rgba(20,8,44,.75)'; ctx.lineWidth = 3; for (let x = 0; x < 410; x += 16) { const y = 176 - Math.sin(x * .026 + .4) * 52; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, 300); ctx.moveTo(x, y + 18); ctx.lineTo(x + 16, y + 52); ctx.stroke(); } for (const [w, c] of [[11, SCINK], [5, '#5ce1c6']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let x = -4; x < 412; x += 6) ctx.lineTo(x, 176 - Math.sin(x * .026 + .4) * 52); ctx.stroke(); }
+      for (const [x, w, a, b] of [[48, 104, '#ff5a8a', '#fff3e0'], [362, 98, '#8c6bff', '#fff3e0']]) { ctx.save(); ctx.beginPath(); ctx.moveTo(x, 208); ctx.lineTo(x + w / 2, 252); ctx.lineTo(x + w / 2 - 6, 304); ctx.lineTo(x - w / 2 + 6, 304); ctx.lineTo(x - w / 2, 252); ctx.closePath(); ctx.fillStyle = a; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = b; for (let k = -2; k < 3; k += 2) { ctx.beginPath(); ctx.moveTo(x, 206); ctx.lineTo(x + (k + .5) * w * .2 + 5, 310); ctx.lineTo(x + (k - .5) * w * .2 - 5, 310); ctx.fill(); } ctx.restore(); ctx.strokeStyle = SCINK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(x, 208); ctx.lineTo(x, 186); ctx.lineTo(x + 18, 193); ctx.lineTo(x, 200); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      scFloor(302, '#7a4a8a', '#6b3f7a', 4);
+    });
+  },
+  lamps(t) { for (let k = 0; k < 15; k++) { const x = k * 29, y = 10 + Math.sin(k / 14 * Math.PI) * 18 + (k % 7 === 0 ? -4 : 0), on = RM || (k + Math.floor(t * 3)) % 3; ctx.fillStyle = SCINK; circ(x, y, 6.5); ctx.fillStyle = on ? ['#ffd23f', '#ff6f94', '#5ce1c6'][k % 3] : '#5a4a6a'; circ(x, y, 4.6); } },
+  // nobody walks away from this wheel straight
+  dizzy(t) {
+    const sc = STORY_SCENES; sc.funfair('dizzy'); for (const [x, y, c, k] of [[88, 92, '#ffd23f', 0], [330, 74, '#5ce1c6', .5]]) { const q = RM ? .5 : frac(t * .4 + k); ctx.globalAlpha = 1 - q * q; ctx.fillStyle = c; for (let a = 0; a < 14; a++) circ(x + Math.cos(a / 14 * TAU) * q * 44, y + Math.sin(a / 14 * TAU) * q * 44 + q * q * 12, 3.4 - q); } ctx.globalAlpha = 1;
+    sc.lamps(t); scGlow(203, 170, 210, '199,125,255', .55); scShadow(203, 304, 110); scBoss(20, 203, 172, 106, t);
+    const w = Math.sin(t * 2.2) * .16; [['mochi', 62, 334, 46, 1], ['pixel', 344, 334, 46, -1]].forEach(([id, x, y, r, m]) => { scShadow(x, y + r, r); scHero(id, x, y, r, { rot: w * m, lids: [.3, .55], look: [Math.sin(t * 3) * .8, Math.cos(t * 3) * .8] }); for (let k = 0; k < 4; k++) { const a = t * 2.6 * m + k / 4 * TAU; star(x + Math.cos(a) * r * .9, y - r * 1.5 + Math.sin(a) * 8, 8, k & 1 ? '#ffd23f' : '#ff9fc0'); } });
+  },
+  // at last a wheel made for a hamster
+  hamsterwheel(t) {
+    const sc = STORY_SCENES; sc.funfair('hamsterwheel'); sc.lamps(t); scGlow(190, 196, 220, '255,209,102', .55);
+    const cx = 190, cy = 196, R = 128; for (const [w, c] of [[17, SCINK], [10, '#e8a03e']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 84, 372); ctx.moveTo(cx, cy); ctx.lineTo(cx + 84, 372); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,245,220,.22)'; circ(cx, cy, R); ctx.save(); ctx.translate(cx, cy); ctx.rotate(-t * 3.4); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 5; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 30, Math.sin(a) * 30); ctx.lineTo(Math.cos(a) * (R - 6), Math.sin(a) * (R - 6)); ctx.stroke(); } ctx.restore();
+    ctx.strokeStyle = SCINK; ctx.lineWidth = 22; circPath(cx, cy, R); ctx.stroke(); ctx.strokeStyle = '#ff5a8a'; ctx.lineWidth = 14; ctx.stroke(); for (let k = 0; k < 20; k++) { const a = k / 20 * TAU - (RM ? 0 : t * 3.4); ctx.fillStyle = k & 1 ? '#fff3c4' : '#ffd23f'; circ(cx + Math.cos(a) * R, cy + Math.sin(a) * R, 4.6); }
+    // Hammy at full speed
+    const j = RM ? 0 : Math.abs(Math.sin(t * 13)) * 7; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; for (let k = 0; k < 4; k++) { const q = frac(t * 2 + k * .27); ctx.beginPath(); ctx.moveTo(126 - q * 22, 186 + k * 22); ctx.lineTo(104 - q * 22, 186 + k * 22); ctx.stroke(); }
+    scHero('homa', cx + 6, 234 - j, 68, { mood: 'happy', rot: .12 + Math.sin(t * 13) * .04 });
+    for (let k = 0; k < 8; k++) { const q = frac(t * 1.8 + k * .17); ctx.globalAlpha = 1 - q; star(cx - 10 - q * 90, cy + R + 4 - Math.sin(q * 3) * 26, 6, k & 1 ? '#ffe066' : '#ffffff'); } ctx.globalAlpha = 1;
+    scShadow(350, 384, 44); scHero('spark', 350, 330 - (RM ? 0 : Math.abs(Math.sin(t * 5)) * 9), 48, { mood: 'happy', rot: -.08 });
+  },
+  // ---- the scrapyard ----
+  heap(x, y, w, h, k) { const R2 = seeded(k); ctx.fillStyle = SCINK; ctx.beginPath(); ctx.moveTo(x - w / 2 - 5, y + 4); ctx.quadraticCurveTo(x - w * .3, y - h * .9, x, y - h - 5); ctx.quadraticCurveTo(x + w * .3, y - h * .9, x + w / 2 + 5, y + 4); ctx.fill(); ctx.fillStyle = scGrad(0, y - h, 0, y, '#9a5a3a', '#4a2a24'); ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.quadraticCurveTo(x - w * .3, y - h * .9, x, y - h); ctx.quadraticCurveTo(x + w * .3, y - h * .9, x + w / 2, y); ctx.fill(); const cs = ['#8a96a8', '#d9773f', '#5a7a9a', '#c9a03e', '#7a4a3a', '#6b8f7a']; for (let i = 0; i < w * h / 520; i++) { const q = R2() * 2 - 1, up = R2() * (1 - Math.abs(q)) * h * .92, px = x + q * w * .44, py = y - up - 6, s = 7 + R2() * 9; ctx.save(); ctx.translate(px, py); ctx.rotate(R2() * 3); if (R2() < .3) { ctx.fillStyle = SCINK; circ(0, 0, s * .8 + 2); ctx.fillStyle = cs[R2() * 6 | 0]; circ(0, 0, s * .8); ctx.fillStyle = SCINK; circ(0, 0, s * .3); } else scBox(-s, -s * .5, s * 2, s, 2, cs[R2() * 6 | 0], SCINK, 2); ctx.restore(); } },
+  scrapyard(key, dawn) {
+    scStill(key, () => {
+      ctx.fillStyle = dawn ? scGrad(0, 0, 0, 300, '#5a3a7a', '#ff9a6a', '#ffe0a0') : scGrad(0, 0, 0, 300, '#2a1a2c', '#8a3f2c', '#e8854a'); ctx.fillRect(0, 0, 406, 392); ctx.fillStyle = dawn ? '#fff3c4' : '#ffb070'; circ(300, 150, 46);
+      // a crane with a magnet
+      for (const [w, c] of [[17, SCINK], [10, '#c9812e']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(30, 300); ctx.lineTo(52, 34); ctx.lineTo(176, 22); ctx.stroke(); } ctx.strokeStyle = SCINK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(150, 26); ctx.lineTo(150, 62); ctx.stroke(); scBox(126, 60, 48, 15, 5, '#e5484d');
+      STORY_SCENES.heap(60, 304, 210, 120, 3); STORY_SCENES.heap(360, 304, 200, 150, 9); STORY_SCENES.heap(212, 304, 200, 74, 14); ctx.fillStyle = scGrad(0, 296, 0, 392, '#7a5240', '#4a3028'); ctx.fillRect(0, 300, 406, 92); scBox(-8, 296, 422, 7, 2, '#8a5f48');
+    });
+  },
+  // old acquaintances wait for the press
+  crusher(t) {
+    const sc = STORY_SCENES; sc.scrapyard('crusher', false); for (const [k, x, y, r, a] of [[0, 52, 214, 30, -.4], [2, 352, 172, 32, .35], [1, 366, 254, 30, -.2]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); scBoss(k, 0, 0, r, 0); ctx.fillStyle = 'rgba(70,36,28,.45)'; circ(0, 0, r * 1.02); ctx.restore(); }
+    scGlow(203, 180, 200, '255,120,60', .5); scShadow(203, 312, 116); const j = RM ? 0 : Math.max(0, Math.sin(t * 3)) * Math.sin(t * 40) * 2; scBoss(24, 203, 196 + j, 104, t);
+    for (let k = 0; k < 12; k++) { const m = k & 1 ? 1 : -1, q = frac(t * .9 + k * .19), x = 203 + m * (84 + q * 66), y = 286 - Math.sin(q * 3) * (30 + k % 3 * 14) + q * 26; ctx.globalAlpha = 1 - q; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 5 + k); scBox(-5, -5, 10, 10, 2, k % 3 ? '#c9d1de' : '#ffb03a', SCINK, 2); ctx.restore(); } ctx.globalAlpha = 1;
+    scShadow(66, 384, 42); scShadow(344, 384, 42); scHero('nugget', 66, 340, 43, { look: [.8, -.9], brow: 'worry' }); scHero('mochi', 344, 340, 43, { look: [-.8, -.9], brow: 'worry' });
+  },
+  // a raccoon's idea of paradise
+  treasure(t) {
+    const sc = STORY_SCENES; sc.scrapyard('treasure', true); scGlow(170, 250, 220, '255,225,130', .6);
+    // the hoard
+    ctx.fillStyle = SCINK; ctx.beginPath(); ctx.moveTo(-10, 400); ctx.quadraticCurveTo(60, 296, 170, 292); ctx.quadraticCurveTo(300, 296, 420, 400); ctx.fill(); ctx.fillStyle = scGrad(0, 296, 0, 392, '#ffd968', '#c98a2a'); ctx.beginPath(); ctx.moveTo(-4, 402); ctx.quadraticCurveTo(64, 301, 170, 297); ctx.quadraticCurveTo(296, 301, 412, 402); ctx.fill();
+    const R2 = seeded(77); for (let k = 0; k < 30; k++) { const x = 20 + R2() * 360, top = 304 + Math.pow(Math.abs(x - 172) / 200, 2) * 82, y = top + R2() * (388 - top), s = 6 + R2() * 5, c = ['#fff3b0', '#5ce1c6', '#ff6f94', '#8fd8ff', '#ffffff'][R2() * 5 | 0]; ctx.save(); ctx.translate(x, y); ctx.rotate(R2() * 3); if (k % 3 === 0) { ctx.fillStyle = SCINK; circ(0, 0, s + 2); ctx.fillStyle = '#ffc93a'; circ(0, 0, s); ctx.fillStyle = '#fff3b0'; circ(-s * .25, -s * .25, s * .35); } else if (k % 3 === 1) { ctx.fillStyle = c; ctx.strokeStyle = SCINK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, s); ctx.lineTo(-s, -s * .2); ctx.lineTo(-s * .5, -s * .8); ctx.lineTo(s * .5, -s * .8); ctx.lineTo(s, -s * .2); ctx.closePath(); ctx.fill(); ctx.stroke(); } else scBox(-s, -3, s * 2, 6, 3, '#dfe6f0', SCINK, 2); ctx.restore(); }
+    // Bandit shows off the best find: a big polished gear, on the side away from his tail
+    const b = Math.sin(t * 2.6) * 3; scGlow(66, 160 + b, 60, '255,255,220', .8); sc.cog(66, 158 + b, 25, t * .8, '#ffd23f'); scArm('bandit', 108, 240 + b, 78, 194 + b, 27); scHero('bandit', 164, 230 + b, 76, { mood: 'happy', rot: .04, up: [-1] });
+    scHero('nugget', 304, 292 - b, 54, { look: [-.9, -.7], rot: -.08 }); for (const [x, y, k] of [[34, 122, 0], [104, 126, 1], [240, 332, 2], [352, 356, 3], [120, 352, 4], [60, 372, 5]]) { const q = RM ? .7 : Math.max(0, Math.sin(t * 3 + k * 1.7)); if (q > .1) star(x, y, 11 * q, '#ffffff'); }
+  },
+  // ---- the stadium ----
+  football(x, y, r, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#9a4f28'; ctx.strokeStyle = SCINK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.quadraticCurveTo(0, -r * 1.12, r, 0); ctx.quadraticCurveTo(0, r * 1.12, -r, 0); ctx.closePath(); ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#ffffff'; ctx.fillRect(-r * .72, -r, r * .13, r * 2); ctx.fillRect(r * .59, -r, r * .13, r * 2); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(0, -r * .32, r * .6, r * .14, 0, 0, TAU); ctx.fill(); ctx.restore(); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, r * .08); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * .32, 0); ctx.lineTo(r * .32, 0); for (const q of [-.22, 0, .22]) { ctx.moveTo(q * r, -r * .13); ctx.lineTo(q * r, r * .13); } ctx.stroke(); ctx.restore(); },
+  arena(key) {
+    scStill(key, () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 240, '#0c1a3a', '#2a4a7a'); ctx.fillRect(0, 0, 406, 392);
+      // the stands, full
+      ctx.fillStyle = '#26365e'; ctx.fillRect(0, 96, 406, 130); const R2 = seeded(12), cs = ['#ff9f43', '#5ce1c6', '#ff6f94', '#ffd23f', '#b18cff', '#ffffff']; for (let y = 104; y < 214; y += 15) for (let x = (y % 2) * 7; x < 406; x += 14) { ctx.fillStyle = cs[R2() * 6 | 0]; ctx.globalAlpha = .55; circ(x + R2() * 4, y + R2() * 3, 5); ctx.beginPath(); ctx.moveTo(x - 4, y - 3); ctx.lineTo(x - 2, y - 9); ctx.lineTo(x + 1, y - 4); ctx.lineTo(x + 5, y - 9); ctx.lineTo(x + 6, y - 2); ctx.fill(); } ctx.globalAlpha = 1; scBox(-8, 212, 422, 16, 3, '#ffffff');
+      for (const x of [36, 370]) { scBox(x - 4, 40, 8, 90, 2, '#7a88a8'); scBox(x - 30, 14, 60, 32, 5, '#c9d1de'); ctx.fillStyle = '#fffbe0'; for (let k = 0; k < 6; k++) circ(x - 19 + k % 3 * 19, 23 + (k / 3 | 0) * 14, 6); }
+      for (let k = 0; k < 6; k++) { ctx.fillStyle = k & 1 ? '#2fa55c' : '#38b868'; const y0 = 228 + k * k * 4.6, y1 = 228 + (k + 1) * (k + 1) * 4.6; ctx.fillRect(0, y0, 406, y1 - y0 + 1); } ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 4; for (const y of [246, 300]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(406, y); ctx.stroke(); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x, m] of [[36, 1], [370, -1]]) { ctx.fillStyle = scGrad(x, 30, x + m * 160, 392, 'rgba(255,255,220,.4)', 'rgba(255,255,220,0)'); ctx.beginPath(); ctx.moveTo(x - 24, 34); ctx.lineTo(x + 24, 34); ctx.lineTo(x + m * 260, 392); ctx.lineTo(x + m * 60, 392); ctx.fill(); } ctx.restore();
+    });
+  },
+  // the robots' side is on the field, the board says it all
+  kickoff(t) {
+    const sc = STORY_SCENES; sc.arena('kickoff'); scBox(136, 8, 134, 58, 8, '#141a2c', '#c9d1de', 4); scFoe('vac', 164, 36, 13, t); ctx.fillStyle = '#ffd23f'; ctx.font = `900 26px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('99:0', 209, 38); ctx.fillStyle = '#ff9f43'; for (const [a, b, r] of [[0, 5, 6], [-8, -2, 3], [-3, -7, 3], [3, -7, 3], [8, -2, 3]]) circ(250 + a, 38 + b, r); ctx.textBaseline = 'alphabetic';
+    const j = k => (RM ? 0 : Math.abs(Math.sin(t * 4 + k)) * 6); scShadow(62, 306, 36); scShadow(344, 306, 36); scFoe('rush', 62, 268 - j(0), 36, t); scFoe('rush', 344, 268 - j(1), 36, t); scGlow(203, 180, 190, '80,255,150', .4); scShadow(203, 312, 100); scBoss(26, 203, 200, 104, t);
+    scShadow(112, 388, 38); scShadow(296, 388, 38); scHero('mochi', 112, 348, 40, { look: [.6, -1], brow: 'angry' }); scHero('pixel', 296, 348, 40, { look: [-.6, -1] });
+  },
+  // Mochi has the ball and nobody can stop a cat
+  touchdown(t) {
+    const sc = STORY_SCENES; sc.arena('touchdown'); // the posts
+    for (const [w, c] of [[15, SCINK], [9, '#ffd23f']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(203, 250); ctx.lineTo(203, 176); ctx.moveTo(132, 44); ctx.lineTo(132, 176); ctx.lineTo(274, 176); ctx.lineTo(274, 44); ctx.stroke(); }
+    const j = RM ? 6 : Math.abs(Math.sin(t * 3.2)) * 14, a = t * 1.5; scFoe('rush', 62, 222 - (RM ? 0 : Math.sin(t * 2) * 6), 32, 0, -1.1); scFoe('vac', 350, 214 + (RM ? 0 : Math.sin(t * 2.3) * 6), 27, 0, 2.4); for (const [x, y] of [[62, 176], [350, 174]]) for (let k = 0; k < 3; k++) { const q = a + k / 3 * TAU; star(x + Math.cos(q) * 28, y + Math.sin(q) * 7, 7, '#ffd23f'); }
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 5; for (const [x, y] of [[92, 300], [76, 324], [98, 346]]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 40, y + 9); ctx.stroke(); }
+    scShadow(202, 382, 82 - j); scShadow(338, 384, 44); scHero('pixel', 338, 332, 50, { mood: 'happy', rot: .08 });
+    // the ball hugged in both front paws
+    scHero('mochi', 196, 270 - j, 82, { mood: 'happy', rot: .06, up: [-1, 1] }); sc.football(196, 362 - j, 50, -.08); scArm('mochi', 140, 352 - j, 150, 358 - j, 26); scArm('mochi', 252, 348 - j, 242, 355 - j, 26);
+    for (let k = 0; k < 26; k++) { const q = frac(t * .22 + k * .137), x = (k * 61) % 406 + Math.sin(t * 2 + k) * 10; ctx.save(); ctx.translate(x, q * 410 - 10); ctx.rotate(t * 3 + k); ctx.fillStyle = ['#ff6f94', '#ffd23f', '#5ce1c6', '#ffffff', '#b18cff'][k % 5]; ctx.fillRect(-5, -2.5, 10, 5); ctx.restore(); }
   },
 };
 // a page's picture, in panel coordinates (406 × 392)
