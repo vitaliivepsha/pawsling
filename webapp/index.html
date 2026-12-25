@@ -78,15 +78,21 @@
 -->
 <script>
 (function () {
-  var v = Date.now(), boot = document.getElementById('boot'), stage = 'css';
+  var v = Date.now(), boot = document.getElementById('boot'), stage = 'css', failed = ['Гра не запустилась.', 'Спробувати ще'];
   // show the page right away instead of Telegram's placeholder, even if the game fails to start
   try { var tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
-  // "Loading…" in the language the game will use (the same choice as detectLang in game.js)
+  // "Loading…" and the message for a failed start in the language the game will use (the same choice as detectLang in game.js)
   try {
-    var words = { uk: 'Завантаження…', en: 'Loading…', pl: 'Ładowanie…', de: 'Wird geladen…', es: 'Cargando…' }, saved = null, list;
+    var words = {
+      uk: ['Завантаження…', 'Гра не запустилась.', 'Спробувати ще'],
+      en: ['Loading…', 'The game didn\'t start.', 'Try again'],
+      pl: ['Ładowanie…', 'Gra się nie uruchomiła.', 'Spróbuj ponownie'],
+      de: ['Wird geladen…', 'Das Spiel ist nicht gestartet.', 'Nochmal versuchen'],
+      es: ['Cargando…', 'El juego no se ha iniciado.', 'Reintentar']
+    }, saved = null, list;
     try { saved = localStorage.getItem('pawsling-lang'); } catch (e) {}
     list = [saved, tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code].concat(navigator.languages || [navigator.language], 'en');
-    for (var i = 0; i < list.length; i++) { var w = words[String(list[i] || '').toLowerCase().slice(0, 2)]; if (w) { document.getElementById('boottext').textContent = w; break; } }
+    for (var i = 0; i < list.length; i++) { var w = words[String(list[i] || '').toLowerCase().slice(0, 2)]; if (w) { failed = w.slice(1); document.getElementById('boottext').textContent = w[0]; break; } }
   } catch (e) {}
   // on any startup problem show what went wrong instead of a black screen
   window.__bootErr = function (err) {
@@ -95,7 +101,7 @@
     boot = document.getElementById('boot') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'boot' }));
     // the picture stays, the cat looks sad; the text gives way to what went wrong
     boot.className = 'err';
-    (document.getElementById('boottext') || boot).innerHTML = '<div>Гра не запустилась.<br><small id="bootmsg"></small><button type="button" onclick="location.reload()">Спробувати ще</button></div>';
+    (document.getElementById('boottext') || boot).innerHTML = '<div>' + failed[0] + '<br><small id="bootmsg"></small><button type="button" onclick="location.reload()">' + failed[1] + '</button></div>';
     document.getElementById('bootmsg').textContent = '[' + stage + '] ' + msg;
   };
   // only the game's own files count: other origins (telegram.org) report an opaque "Script error."
