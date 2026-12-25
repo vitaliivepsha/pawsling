@@ -12,8 +12,8 @@ worker/             the leaderboard: a Cloudflare Worker with a D1 database
 
 ## Gameplay
 
-- 159 levels in 25 rooms, each room ends with a boss: Kitchen, Living room, Bedroom (4 levels each),
-  Bathroom, Balcony, Attic, Garage, Basement, Roof, Garden, Server room, Stairwell, Warehouse, Factory, Lab, Space station, Polar station, Underwater base, Power plant, Subway (6 levels each), Fun park, Junkyard, Stadium, Ice rink, Snowy yard (9 levels each). The map scrolls.
+- 168 levels in 26 rooms, each room ends with a boss: Kitchen, Living room, Bedroom (4 levels each),
+  Bathroom, Balcony, Attic, Garage, Basement, Roof, Garden, Server room, Stairwell, Warehouse, Factory, Lab, Space station, Polar station, Underwater base, Power plant, Subway (6 levels each), Fun park, Junkyard, Stadium, Ice rink, Snowy yard, Festive hall (9 levels each). The map scrolls.
 - The basement mixes every enemy type (toughness ×3.39) and ends with the Web-Spinner: after each
   attack it webs the hero it hit, who skips their next turn unless an ally frees them with a shot.
 - The roof (toughness ×4.06) adds magnets that pull heroes in and bend their shots, and ends with
@@ -91,6 +91,11 @@ worker/             the leaderboard: a Cloudflare Worker with a D1 database
   snowdrifts slow a hero down; snowball bots throw snowballs that grow new drifts. Mid-boss on level 155: the Blizzard Plough
   piles the snow into a wall of drifts with one gap. Boss on level 159: Morozko the Snowman loses a ball at two thirds and
   at one third of its toughness, and each ball rolls off as a new snowball bot.
+- The festive hall (room 26, levels 160-168) opened on Friday 25 December 2026 at 09:00 Kyiv, the same way. Nine levels:
+  presents a hero opens by touching them (a heart, Mischief or a surprise robot); nutcrackers open and shut their mouths every
+  turn, and an open one bites (-1 heart, never the last) and takes half the damage. Mid-boss on level 164: the Twinkle Garland
+  makes the next two robot hits 1.5 times stronger. Boss on level 168: the Star Tree wears up to four baubles, each soaking a
+  hit down to a third of the damage; after attacking it hangs a new one and puts a present under itself.
   The last level is always the finale, and the weekly challenge keeps a fixed count of 19 rooms (CHAL_ROOMS).
 - Weekly challenge (from level 12, on the Daily screen's week tab): one level a week, the same for
   everyone, in a room from the balcony on with two modifiers from the newer rooms (blizzard, acid,
