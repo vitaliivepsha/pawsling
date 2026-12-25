@@ -16238,14 +16238,10 @@ const STORY = {
   20: [{ bg: 20, sc: 'dizzy', ty: 60, sx: 203, who: 'boss', kind: 20 }, { bg: 20, sc: 'hamsterwheel', sx: 196, who: 'homa' }],
   21: [{ bg: 21, sc: 'crusher', ty: 70, sx: 203, who: 'boss', kind: 24 }, { bg: 21, sc: 'treasure', sx: 164, who: 'bandit' }],
   22: [{ bg: 22, sc: 'kickoff', ty: 90, sx: 203, who: 'boss', kind: 26 }, { bg: 22, sc: 'touchdown', sx: 196, who: 'mochi' }],
-  23: [{ bg: 23, actors: [BOSS_AT(28)], who: 'boss', kind: 28 },
-      { bg: 23, actors: [{ h: 'bandit', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'homa', x: 290, y: 268, r: 52 }], who: 'bandit' }],
-  24: [{ bg: 24, actors: [BOSS_AT(30)], who: 'boss', kind: 30 },
-      { bg: 24, actors: [{ h: 'nugget', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'spark', x: 290, y: 262, r: 56 }], who: 'nugget' }],
-  25: [{ bg: 25, actors: [BOSS_AT(32)], who: 'boss', kind: 32 },
-      { bg: 25, actors: [{ h: 'mochi', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'homa', x: 290, y: 268, r: 52 }], who: 'mochi' }],
-  26: [{ bg: 26, actors: [BOSS_AT(34)], who: 'boss', kind: 34 },
-      { bg: 26, actors: [{ h: 'pixel', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'bandit', x: 290, y: 262, r: 58 }], who: 'pixel' }],
+  23: [{ bg: 23, sc: 'slippery', ty: 66, sx: 203, who: 'boss', kind: 28 }, { bg: 23, sc: 'fullspeed', sx: 146, who: 'bandit' }],
+  24: [{ bg: 24, sc: 'snowlord', ty: 60, sx: 203, who: 'boss', kind: 30 }, { bg: 24, sc: 'snowbots', sx: 146, who: 'nugget' }],
+  25: [{ bg: 25, sc: 'greedytree', ty: 70, sx: 196, who: 'boss', kind: 32 }, { bg: 25, sc: 'baubles', sx: 222, who: 'mochi' }],
+  26: [{ bg: 26, sc: 'showtime', ty: 60, sx: 203, who: 'boss', kind: 34 }, { bg: 26, sc: 'spotlight', sx: 136, who: 'pixel' }],
   // the 'Meanwhile…' beats
   arc3: [{ bg: 2, sc: 'calling', sx: 90, who: 'mochi' }, { bg: 2, sc: 'buzz', sx: 206, who: 'pixel' }],
   arc6: [{ bg: 5, sc: 'plans', sx: 84, who: 'bandit' }, { bg: 5, sc: 'tracks', sx: 110, who: 'nugget' }],
@@ -17378,6 +17374,131 @@ const STORY_SCENES = {
     // the ball hugged in both front paws
     scHero('mochi', 196, 270 - j, 82, { mood: 'happy', rot: .06, up: [-1, 1] }); sc.football(196, 362 - j, 50, -.08); scArm('mochi', 140, 352 - j, 150, 358 - j, 26); scArm('mochi', 252, 348 - j, 242, 355 - j, 26);
     for (let k = 0; k < 26; k++) { const q = frac(t * .22 + k * .137), x = (k * 61) % 406 + Math.sin(t * 2 + k) * 10; ctx.save(); ctx.translate(x, q * 410 - 10); ctx.rotate(t * 3 + k); ctx.fillStyle = ['#ff6f94', '#ffd23f', '#5ce1c6', '#ffffff', '#b18cff'][k % 5]; ctx.fillRect(-5, -2.5, 10, 5); ctx.restore(); }
+  },
+  // ---- the ice rink ----
+  icerink(key) {
+    scStill(key, () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 230, '#10204a', '#2f5a96'); ctx.fillRect(0, 0, 406, 392); const R2 = seeded(31), cs = ['#ff9f43', '#5ce1c6', '#ff6f94', '#ffd23f', '#b18cff', '#ffffff'];
+      ctx.globalAlpha = .5; for (let y = 72; y < 160; y += 16) for (let x = (y / 8 % 2) * 8; x < 406; x += 16) { ctx.fillStyle = cs[R2() * 6 | 0]; const q = x + R2() * 4; circ(q, y, 5.5); ctx.beginPath(); ctx.moveTo(q - 5, y - 2); ctx.lineTo(q - 4, y - 9); ctx.lineTo(q, y - 4); ctx.lineTo(q + 4, y - 9); ctx.lineTo(q + 5, y - 2); ctx.fill(); } ctx.globalAlpha = 1;
+      // flags under the roof, the glass, the boards
+      for (let k = 0; k < 9; k++) { ctx.fillStyle = cs[k % 5]; ctx.strokeStyle = SCINK; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(k * 48 - 4, 14); ctx.lineTo(k * 48 + 32, 14); ctx.lineTo(k * 48 + 14, 46); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.fillStyle = SCINK; ctx.fillRect(0, 11, 406, 4);
+      ctx.fillStyle = 'rgba(190,232,255,.2)'; ctx.fillRect(0, 100, 406, 90); ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let x = 66; x < 406; x += 92) ctx.fillRect(x, 100, 4, 90); scBox(-8, 186, 422, 42, 3, '#f4faff'); ctx.fillStyle = '#ffc23a'; ctx.fillRect(0, 216, 406, 9); ctx.fillStyle = '#e5484d'; ctx.fillRect(0, 188, 406, 6);
+      ctx.fillStyle = scGrad(0, 228, 0, 392, '#bfe6fa', '#f2fbff'); ctx.fillRect(0, 230, 406, 162); ctx.fillStyle = 'rgba(70,130,220,.65)'; ctx.fillRect(0, 252, 406, 8); ctx.strokeStyle = 'rgba(229,72,77,.6)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(203, 346, 150, 40, 0, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(120,175,215,.6)'; ctx.lineWidth = 2; for (let k = 0; k < 16; k++) { const x = R2() * 380, y = 270 + R2() * 110; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 30, y - 8 + R2() * 16, x + 56, y + 2); ctx.stroke(); }
+    });
+  },
+  puck(x, y, r) { ctx.fillStyle = SCINK; rr(x - r - 2, y - r * .3 - 2, r * 2 + 4, r * .72 + 4, r * .3); ctx.fill(); ctx.fillStyle = '#3a3f5a'; rr(x - r, y - r * .3, r * 2, r * .72, r * .28); ctx.fill(); ctx.fillStyle = '#5a6082'; ctx.beginPath(); ctx.ellipse(x, y - r * .28, r * .94, r * .24, 0, 0, TAU); ctx.fill(); },
+  // everyone slides here but him
+  slippery(t) {
+    const sc = STORY_SCENES; sc.icerink('slippery'); scGlow(203, 180, 200, '127,214,255', .55); scShadow(203, 306, 106); scBoss(28, 203, 188, 102, t);
+    const a = Math.sin(t * 1.5), b = Math.sin(t * 1.5 + 1.8); ctx.strokeStyle = 'rgba(110,170,215,.9)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; for (const [x, m] of [[70, a], [340, b]]) for (const q of [-12, 12]) { ctx.beginPath(); ctx.moveTo(x - 58, 382 + q * .3); ctx.quadraticCurveTo(x, 390 + q * .3, x + 58, 380 + q * .3); ctx.stroke(); }
+    scShadow(70 + a * 12, 384, 40); scShadow(340 + b * 12, 384, 38); scHero('mochi', 70 + a * 12, 338, 45, { mood: 'hurt', rot: -.3 + a * .22 }); scHero('homa', 340 + b * 12, 342, 40, { brow: 'worry', look: [-.6, -.6], rot: .28 + b * .22 });
+    sc.puck(203 + a * 60, 366, 15);
+  },
+  // Bandit gathers speed, Hammy rides behind on a puck
+  fullspeed(t) {
+    const sc = STORY_SCENES; sc.icerink('fullspeed'); ctx.lineCap = 'round'; for (let k = 0; k < 13; k++) { const q = frac(t * (1.1 + k % 3 * .3) + k * .29), x = 60 + q * 420; ctx.globalAlpha = .8; ctx.strokeStyle = k % 3 ? '#ffffff' : '#8fd8ff'; ctx.lineWidth = 3 + k % 3; ctx.beginPath(); ctx.moveTo(x, 66 + k * 25); ctx.lineTo(x + 70, 66 + k * 25); ctx.stroke(); } ctx.globalAlpha = 1;
+    const j = Math.sin(t * 5) * 3; // the rope
+    for (const [w, c] of [[8, SCINK], [4, '#e8a03e']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(206, 300 - j); ctx.quadraticCurveTo(262, 344 + j, 316, 330); ctx.stroke(); }
+    scShadow(332, 374, 48); sc.puck(332, 356, 46); scHero('homa', 332, 304 + j * .5, 42, { mood: 'happy', rot: -.1 });
+    // the scarf flies behind him
+    for (const [d, c] of [[5, SCINK], [0, '#ff5a5f']]) { ctx.strokeStyle = c; ctx.lineWidth = 17 + d; ctx.beginPath(); ctx.moveTo(196, 270 - j); for (let k = 1; k < 7; k++) ctx.lineTo(196 + k * 17, 262 - j - k * 5 + Math.sin(t * 9 - k) * k * 1.4); ctx.stroke(); }
+    scShadow(148, 368, 84); scHero('bandit', 146, 232 - j, 84, { mood: 'happy', rot: -.14 });
+    // skates
+    for (const [x, y] of [[112, 338], [192, 330]]) { ctx.save(); ctx.translate(x, y - j); ctx.rotate(-.12); scBox(-24, -16, 46, 21, 8, '#ff5a5f'); ctx.fillStyle = '#ffffff'; ctx.fillRect(-10, -12, 14, 3); ctx.fillRect(-10, -6, 14, 3); ctx.strokeStyle = SCINK; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-28, 14); ctx.lineTo(24, 14); ctx.stroke(); ctx.strokeStyle = '#dfe8f4'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+    for (let k = 0; k < 14; k++) { const q = frac(t * 1.5 + k * .19); ctx.globalAlpha = 1 - q; ctx.fillStyle = '#ffffff'; circ(210 + q * 110, 356 - Math.sin(q * 3) * (12 + k % 4 * 9), 6 - q * 3); } ctx.globalAlpha = 1;
+  },
+  // ---- the snowy yard ----
+  yardnight(key) {
+    scStill(key, () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 260, '#141c4c', '#4a5fa8'); ctx.fillRect(0, 0, 406, 392); ctx.fillStyle = '#ffffff'; const R2 = seeded(5); for (let k = 0; k < 40; k++) circ(R2() * 406, R2() * 140, .7 + R2() * 1.2); ctx.fillStyle = '#fff6d0'; circ(64, 54, 23);
+      // the house, firs, the fence
+      scBox(250, 110, 170, 140, 3, scGrad(0, 110, 0, 250, '#a8593a', '#7a3a2a')); for (const x of [274, 344]) { scGlow(x + 21, 168, 60, '255,215,120', .6); scBox(x, 146, 42, 46, 4, '#ffe08a'); ctx.fillStyle = SCINK; ctx.fillRect(x + 19.5, 146, 3, 46); ctx.fillRect(x, 167, 42, 3); scBox(x - 4, 190, 50, 9, 4, '#ffffff'); } ctx.fillStyle = '#ffffff'; ctx.strokeStyle = SCINK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(228, 122); ctx.quadraticCurveTo(246, 60, 330, 52); ctx.lineTo(420, 50); ctx.lineTo(420, 122); ctx.quadraticCurveTo(404, 134, 388, 122); ctx.quadraticCurveTo(370, 138, 350, 122); ctx.quadraticCurveTo(326, 136, 306, 122); ctx.quadraticCurveTo(280, 138, 262, 122); ctx.quadraticCurveTo(244, 134, 228, 122); ctx.fill(); ctx.stroke();
+      for (const [x, h] of [[30, 130], [112, 96]]) for (let k = 0; k < 3; k++) { const y = 246 - h * k * .28, w = h * (.42 - k * .1); ctx.fillStyle = '#2f7a5a'; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x, y - h * .46); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(x - w * .42, y - h * .27); ctx.lineTo(x, y - h * .46); ctx.lineTo(x + w * .42, y - h * .27); ctx.quadraticCurveTo(x, y - h * .16, x - w * .42, y - h * .27); ctx.fill(); }
+      for (let x = -6; x < 250; x += 26) { scBox(x, 206, 19, 54, 4, '#8a5a3a'); ctx.fillStyle = '#ffffff'; rr(x - 1, 200, 21, 11, 5); ctx.fill(); }
+      STORY_SCENES.drift(258, '#d4e4fa', 5); STORY_SCENES.drift(318, '#f4f9ff', 3);
+    });
+  },
+  // the snowman throws, everyone else ducks
+  snowlord(t) {
+    const sc = STORY_SCENES; sc.yardnight('snowlord'); scGlow(203, 180, 200, '184,224,255', .5); scShadow(203, 316, 90); scBoss(30, 203, 196, 106, t);
+    for (let k = 0; k < 6; k++) { const m = k & 1 ? 1 : -1, q = RM ? .2 + k * .11 : frac(t * .7 + k / 6), x = 203 + m * (84 + q * 100), y = 190 - Math.sin(q * Math.PI) * 74 + q * 120; ctx.globalAlpha = q > .9 ? (1 - q) * 10 : 1; ctx.fillStyle = SCINK; circ(x, y, 13.5); ctx.fillStyle = '#ffffff'; circ(x, y, 11); ctx.fillStyle = '#cfe0f4'; circ(x + 3, y + 4, 5); } ctx.globalAlpha = 1;
+    // a snow fort with two pairs of eyes behind it
+    const s = Math.sin(t * 20) * 1.2; scHero('pixel', 70 + s, 322, 42, { look: [.7, -.9], brow: 'worry' }); scHero('rex', 340 - s, 324, 44, { look: [-.7, -.9], brow: 'worry' });
+    for (const x of [-6, 268]) for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) scBox(x + k * 38 - r * 14, 346 + r * 24, 38, 24, 6, r ? '#d4e6fa' : '#eef6ff', SCINK, 2.5); sc.flakes(t, 24, 80);
+  },
+  // robots make fine snowmen
+  snowbots(t) {
+    const sc = STORY_SCENES; sc.yardnight('snowbots');
+    const man = (x, y, r, type, hat) => { scShadow(x, y + r * 1.9, r * 1.2); for (const [q, w] of [[1.05, 1.12], [0, .92]]) { ctx.fillStyle = SCINK; circ(x, y + q * r, w * r + 3.5); ctx.fillStyle = scGrad(x - r, y, x + r, y + r * 2, '#ffffff', '#c4d8f0'); circ(x, y + q * r, w * r); } scFoe(type, x, y, r * .66, 0); ctx.fillStyle = '#ffffff'; for (const [a, b, c] of [[-.55, .5, .26], [-.2, .66, .28], [.2, .66, .28], [.55, .5, .26], [0, -.72, .3], [-.4, -.62, .24], [.4, -.62, .24]]) circ(x + a * r, y + b * r, c * r); ctx.fillStyle = '#ff9f43'; ctx.strokeStyle = SCINK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x, y - r * .02); ctx.lineTo(x + r * .72, y + r * .14); ctx.lineTo(x, y + r * .24); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = SCINK; for (const b of [.98, 1.3, 1.62]) circ(x, y + b * r, r * .08); ctx.save(); ctx.translate(x, y - r * .82); ctx.rotate(-.12); ctx.beginPath(); ctx.moveTo(-r * .5, 0); ctx.lineTo(-r * .36, -r * .62); ctx.lineTo(r * .36, -r * .62); ctx.lineTo(r * .5, 0); ctx.closePath(); ctx.fillStyle = hat; ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); };
+    man(334, 214, 44, 'vac', '#e5484d'); man(232, 194, 34, 'spray', '#5ce1c6');
+    const j = RM ? 0 : Math.abs(Math.sin(t * 4)) * 6; scShadow(146, 366, 76); // a snowball ready in the paw
+    ctx.fillStyle = SCINK; circ(42, 218 - j, 23); ctx.fillStyle = '#ffffff'; circ(42, 218 - j, 20); ctx.fillStyle = '#cfe0f4'; circ(48, 224 - j, 9); scArm('nugget', 88, 290 - j, 50, 246 - j, 26); scHero('nugget', 146, 284 - j, 70, { mood: 'happy', rot: -.05, up: [-1] });
+    // Spark rolls the next ball
+    const a = Math.sin(t * 1.6) * 8; ctx.fillStyle = SCINK; circ(238 + a, 354, 29); ctx.fillStyle = '#ffffff'; circ(238 + a, 354, 26); ctx.strokeStyle = '#c4d8f0'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(238 + a, 354, 15, a * .1, a * .1 + 3.6); ctx.stroke(); scHero('spark', 306 + a, 344, 42, { mood: 'happy', rot: -.12 }); sc.flakes(t, 20, 50);
+  },
+  // ---- the festive hall ----
+  gift(x, y, s, c, b) { scBox(x - s, y - s * 1.3, s * 2, s * 1.3, 4, c); scBox(x - s * 1.12, y - s * 1.62, s * 2.24, s * .46, 4, c); ctx.fillStyle = b; ctx.fillRect(x - s * .16, y - s * 1.58, s * .32, s * 1.55); ctx.strokeStyle = SCINK; ctx.lineWidth = 2.5; for (const m of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + m * s * .34, y - s * 1.86, s * .36, s * .22, m * -.5, 0, TAU); ctx.fill(); ctx.stroke(); } },
+  yulehall(key) {
+    scStill(key, () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 300, '#5a1f2c', '#9a3a34'); ctx.fillRect(0, 0, 406, 392); ctx.fillStyle = 'rgba(255,220,150,.12)'; for (let x = 0; x < 406; x += 44) ctx.fillRect(x, 0, 20, 300);
+      // the window, the fireplace with stockings
+      scBox(20, 62, 90, 108, 8, scGrad(0, 62, 0, 170, '#16225a', '#5a78c0'), '#e8b878', 8); ctx.fillStyle = '#ffffff'; const R2 = seeded(3); for (let k = 0; k < 18; k++) circ(28 + R2() * 74, 70 + R2() * 84, 1.4 + R2() * 1.8); ctx.beginPath(); ctx.ellipse(65, 168, 42, 15, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#e8b878'; ctx.fillRect(62, 64, 6, 104);
+      scBox(292, 128, 118, 172, 4, '#a85a3e'); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2; for (let y = 146; y < 300; y += 18) { ctx.beginPath(); ctx.moveTo(294, y); ctx.lineTo(406, y); ctx.stroke(); } scBox(280, 116, 140, 18, 4, '#6a3626'); ctx.fillStyle = SCINK; ctx.beginPath(); ctx.moveTo(312, 300); ctx.lineTo(312, 224); ctx.quadraticCurveTo(356, 178, 400, 224); ctx.lineTo(400, 300); ctx.fill(); scGlow(356, 270, 90, '255,150,60', .9);
+      for (const [x, c] of [[302, '#e5484d'], [336, '#3fae6a'], [370, '#e5484d']]) { ctx.fillStyle = c; ctx.strokeStyle = SCINK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x, 138); ctx.lineTo(x + 17, 138); ctx.lineTo(x + 17, 164); ctx.quadraticCurveTo(x + 17, 176, x + 2, 176); ctx.quadraticCurveTo(x - 9, 174, x, 160); ctx.closePath(); ctx.fill(); ctx.stroke(); scBox(x - 3, 134, 23, 9, 3, '#ffffff', SCINK, 2); }
+      scFloor(300, '#b06a3e', '#9c5a34', 4, true);
+    });
+  },
+  hearth(t) { for (const [w, h, c] of [[30, 58, '#ff7a2a'], [20, 40, '#ffc23a'], [10, 22, '#fff3b0']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(356 - w, 298); ctx.quadraticCurveTo(356 - w, 298 - h * .5, 356 + Math.sin(t * 7 + w) * 6, 298 - h - Math.sin(t * 9 + w) * 5); ctx.quadraticCurveTo(356 + w, 298 - h * .5, 356 + w, 298); ctx.fill(); } },
+  fairy(t) { ctx.strokeStyle = '#2f7a4a'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); for (let k = 0; k < 4; k++) { ctx.moveTo(k * 104 - 4, 14); ctx.quadraticCurveTo(k * 104 + 48, 58, k * 104 + 100, 14); } ctx.stroke(); for (let k = 0; k < 24; k++) { const u = (k % 6 + .5) / 6, x = (k / 6 | 0) * 104 - 4 + u * 104, y = 14 + 4 * u * (1 - u) * 22 + 5, on = RM || (k + Math.floor(t * 2.5)) % 3; ctx.fillStyle = on ? ['#ffd23f', '#ff6f94', '#5ce1c6', '#8fd8ff'][k % 4] : '#5a4a4a'; circ(x, y, 5); } },
+  // presents under the tree: for robots only
+  greedytree(t) {
+    const sc = STORY_SCENES; sc.yulehall('greedytree'); sc.hearth(t); sc.fairy(t); scGlow(196, 180, 200, '255,209,102', .5); scShadow(196, 312, 104); scBoss(32, 196, 190, 106, t);
+    const j = k => (RM ? 0 : Math.abs(Math.sin(t * 3 + k)) * 5); sc.gift(62, 262 - j(0), 17, '#5ce1c6', '#ff6f94'); scShadow(62, 318, 30); scFoe('vac', 62, 290 - j(0), 29, t); sc.gift(344, 262 - j(1), 17, '#ffd23f', '#e5484d'); scShadow(344, 318, 30); scFoe('nutcracker', 344, 290 - j(1), 29, t);
+    scShadow(104, 388, 38); scShadow(300, 388, 34); scHero('mochi', 104, 346, 42, { look: [.6, -1], brow: 'angry' }); scHero('homa', 300, 350, 36, { look: [-.6, -1], brow: 'worry' });
+  },
+  // a cat and a tree: everybody knows how it ends
+  baubles(t) {
+    const sc = STORY_SCENES; sc.yulehall('baubles'); sc.hearth(t); sc.fairy(t); const w = .2 + Math.sin(t * 2.4) * .06;
+    // the tree leans away from the paw
+    ctx.save(); ctx.translate(70, 318); ctx.rotate(-w); scBox(-11, -40, 22, 44, 3, '#7a4a2a'); ctx.strokeStyle = SCINK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; for (let k = 0; k < 3; k++) { const y = -30 - k * 54, q = 74 - k * 17; ctx.fillStyle = scGrad(0, y - 80, 0, y, '#4ac27a', '#1f7a4a'); ctx.beginPath(); ctx.moveTo(-q, y); ctx.lineTo(0, y - 84); ctx.lineTo(q, y); ctx.quadraticCurveTo(q * .5, y + 12, 0, y + 2); ctx.quadraticCurveTo(-q * .5, y + 12, -q, y); ctx.closePath(); ctx.fill(); ctx.stroke(); } for (const [x, y, c] of [[-40, -40, '#ff6f94'], [6, -54, '#ffd23f'], [-22, -92, '#5ce1c6'], [24, -104, '#e5484d'], [-4, -146, '#8fd8ff']]) { ctx.fillStyle = SCINK; circ(x, y, 11); ctx.fillStyle = c; circ(x, y, 8.5); ctx.fillStyle = 'rgba(255,255,255,.7)'; circ(x - 3, y - 3, 2.6); } star(0, -226, 21, '#ffd23f', SCINK); ctx.restore();
+    // falling balls
+    for (let k = 0; k < 4; k++) { const q = RM ? .3 + k * .17 : frac(t * .55 + k * .25), x = 116 - k * 26 + q * 14, y = 170 + q * q * 190; ctx.globalAlpha = q > .9 ? (1 - q) * 10 : 1; ctx.fillStyle = SCINK; circ(x, y, 11.5); ctx.fillStyle = ['#e5484d', '#ffd23f', '#8fd8ff', '#ff6f94'][k]; circ(x, y, 9); ctx.fillStyle = 'rgba(255,255,255,.7)'; circ(x - 3, y - 3, 2.8); } ctx.globalAlpha = 1;
+    const b = Math.sin(t * 2.4) * 4; scShadow(222, 374, 86); scArm('mochi', 164, 268, 126 - b, 226, 28); scHero('mochi', 222, 270, 80, { mood: 'happy', rot: -.08, up: [-1] });
+    // Hammy has found his present: himself
+    sc.gift(100, 388, 21, '#8c6bff', '#ffd23f'); scShadow(346, 386, 46); scHero('homa', 346, 316 - (RM ? 0 : Math.abs(Math.sin(t * 3)) * 7), 38, { mood: 'happy' }); scBox(306, 334, 80, 52, 5, '#e5484d'); ctx.fillStyle = '#ffd23f'; ctx.fillRect(338, 336, 16, 48); for (let k = 0; k < 6; k++) { const q = RM ? .5 : frac(t * .7 + k * .17); ctx.globalAlpha = 1 - q; star(346 + Math.cos(k * 1.05) * (44 + q * 22), 306 - Math.abs(Math.sin(k * 1.05)) * (34 + q * 22), 6, '#ffe066'); } ctx.globalAlpha = 1;
+  },
+  // ---- the cinema ----
+  drapes(x0, x1, y1) { const n = Math.round(Math.abs(x1 - x0) / 17); for (let k = 0; k < n; k++) { const x = x0 + (x1 - x0) * k / n, w = (x1 - x0) / n; ctx.fillStyle = scGrad(x, 0, x + w, 0, '#7a1230', '#e03a5c', '#8f1838'); ctx.fillRect(Math.min(x, x + w), 0, Math.abs(w) + .6, y1); } ctx.strokeStyle = SCINK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1, y1); ctx.stroke(); },
+  seats(y, s, c) { for (let x = -s * .3; x < 420; x += s * 1.16) { scBox(x, y, s, s * 1.1, s * .28, scGrad(0, y, 0, y + s, c, '#5a0f28')); } },
+  // the show begins, cats are not on the list
+  showtime(t) {
+    scStill('showtime', () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 392, '#1c0a1e', '#4a1430'); ctx.fillRect(0, 0, 406, 392); const sc = STORY_SCENES; scBox(66, 20, 274, 150, 6, scGrad(0, 20, 0, 170, '#fff6dc', '#ffe0a8'), SCINK, 6); sc.drapes(0, 58, 250); sc.drapes(406, 348, 250); for (let x = 4; x < 410; x += 58) { ctx.fillStyle = '#c92a4a'; ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x + 26, -4, 31, 26, 0, 0, Math.PI); ctx.fill(); ctx.stroke(); }
+      // on the screen: no cats
+      for (const x of [104, 302]) { ctx.fillStyle = SCINK; circ(x, 76, 17); ctx.beginPath(); ctx.moveTo(x - 17, 74); ctx.lineTo(x - 14, 50); ctx.lineTo(x - 2, 62); ctx.moveTo(x + 17, 74); ctx.lineTo(x + 14, 50); ctx.lineTo(x + 2, 62); ctx.fill(); ctx.strokeStyle = '#e5484d'; ctx.lineWidth = 7; circPath(x, 74, 28); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 20, 54); ctx.lineTo(x + 20, 94); ctx.stroke(); }
+      ctx.fillStyle = scGrad(0, 250, 0, 392, '#3a1026', '#1c0a18'); ctx.fillRect(0, 252, 406, 140);
+    });
+    const sc = STORY_SCENES, f = RM ? 1 : .85 + Math.sin(t * 17) * .08; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f; ctx.fillStyle = scGrad(0, 220, 0, 400, 'rgba(255,240,190,.75)', 'rgba(255,240,190,0)'); ctx.beginPath(); ctx.moveTo(184, 220); ctx.lineTo(222, 220); ctx.lineTo(372, 400); ctx.lineTo(34, 400); ctx.fill(); ctx.restore();
+    scGlow(203, 180, 190, '255,92,147', .45); scBoss(34, 203, 186, 100, t);
+    // the robots have the best seats
+    [['popcorn', 58], ['vac', 130], ['fan', 276], ['popcorn', 348]].forEach(([k, x], i) => scFoe(k, x, 316 - (RM ? 0 : Math.abs(Math.sin(t * 3 + i * 1.3)) * 5), 27, t)); sc.seats(336, 62, '#e03a5c');
+    // a pair of ears that got in without a ticket
+    scHero('pixel', 204, 372, 34, { look: [0, -1] });
+  },
+  // the heroes take the stage
+  spotlight(t) {
+    scStill('spotlight', () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 300, '#2a0c1e', '#6a1836'); ctx.fillRect(0, 0, 406, 392); const sc = STORY_SCENES; ctx.globalAlpha = .5; sc.drapes(92, 314, 300); ctx.globalAlpha = 1; sc.drapes(0, 92, 312); sc.drapes(406, 314, 312); for (const x of [-6, 312]) scBox(x, 192, 100, 13, 5, '#ffc857');
+      for (let x = -10; x < 410; x += 70) { ctx.fillStyle = '#c92a4a'; ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(x + 35, -6, 37, 38, 0, 0, Math.PI); ctx.fill(); ctx.stroke(); } scFloor(306, '#b0713e', '#9c6034', 4, true); scBox(-8, 300, 422, 9, 2, '#ffc857');
+    });
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = Math.sin(t * .9) * 12; for (const [x0, x1] of [[40, 170 + a], [366, 236 - a]]) { ctx.fillStyle = scGrad(0, 0, 0, 380, 'rgba(255,246,200,.5)', 'rgba(255,246,200,.1)'); ctx.beginPath(); ctx.moveTo(x0 - 12, 0); ctx.lineTo(x0 + 12, 0); ctx.lineTo(x1 + 104, 372); ctx.lineTo(x1 - 104, 372); ctx.fill(); } ctx.fillStyle = 'rgba(255,246,200,.3)'; ctx.beginPath(); ctx.ellipse(196, 360, 176, 26, 0, 0, TAU); ctx.fill(); ctx.restore();
+    // flowers from the hall, popcorn too
+    for (let k = 0; k < 12; k++) { const q = RM ? (k * .37) % 1 : frac(t * .28 + k * .137), x = 18 + (k * 83) % 372, y = q * 400 - 14; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 1.4 + k); if (k & 1) { ctx.fillStyle = SCINK; for (const [u, v] of [[-4, 0], [4, 0], [0, -5]]) circ(u, v, 7); ctx.fillStyle = '#fff3cf'; for (const [u, v] of [[-4, 0], [4, 0], [0, -5]]) circ(u, v, 5); } else { ctx.fillStyle = k % 4 ? '#ff6f94' : '#ffd23f'; for (let p = 0; p < 5; p++) circ(Math.cos(p * TAU / 5) * 6, Math.sin(p * TAU / 5) * 6, 4.4); ctx.fillStyle = '#ffffff'; circ(0, 0, 3.6); } ctx.restore(); }
+    scShadow(138, 364, 80); scShadow(300, 368, 58);
+    scHero('bandit', 296, 300, 62, { mood: 'happy', rot: .05 }); scHero('pixel', 136, 270 + Math.sin(t * 2) * 2, 84, { look: [.3, -.3], rot: -.04 });
+    // a bow tie each: it is a premiere
+    for (const [x, y, s, c] of [[136, 344, 17, '#e5484d'], [296, 358, 13, '#ffc857']]) { ctx.fillStyle = c; ctx.strokeStyle = SCINK; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - s * 1.4, y - s * .8); ctx.lineTo(x - s * 1.4, y + s * .8); ctx.lineTo(x + s * 1.4, y - s * .8); ctx.lineTo(x + s * 1.4, y + s * .8); ctx.closePath(); ctx.fill(); ctx.stroke(); circPath(x, y, s * .38); ctx.fill(); ctx.stroke(); }
   },
 };
 // a page's picture, in panel coordinates (406 × 392)
