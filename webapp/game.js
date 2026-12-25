@@ -16743,7 +16743,7 @@ const STORY_SCENES = {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = scGrad(0, 34, 0, 360, 'rgba(255,240,180,.55)', 'rgba(255,240,180,0)'); ctx.beginPath(); ctx.moveTo(176, 34); ctx.lineTo(230, 34); ctx.lineTo(400, 380); ctx.lineTo(6, 380); ctx.closePath(); ctx.fill(); ctx.restore();
     ctx.save(); ctx.translate(203, 142); ctx.scale(1.16, 1.12); ctx.translate(-203, -120); drawStoryProp('journal', 406, 392, t); ctx.restore();
     scBox(-10, 236, 426, 26, 6, scGrad(0, 236, 0, 262, '#b9c9c4', '#7a938c')); ctx.fillStyle = '#1f3f38'; ctx.fillRect(0, 262, 406, 130); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(0, 262, 406, 6);
-    const b = Math.sin(t * 2.6) * 2.5, j = RM ? 0 : Math.abs(Math.sin(t * 4)) * 5; scShadow(118, 376, 70); scArm('nugget', 168, 300 + b, 214, 214 + b, 26); scHero('nugget', 118, 296 + b, 74, { look: [.6, -1], brow: 'worry', rot: .04 });
+    const b = Math.sin(t * 2.6) * 2.5, j = RM ? 0 : Math.abs(Math.sin(t * 4)) * 5; scShadow(118, 376, 70); scArm('nugget', 68, 300 + b, 26, 212 + b, 26); scHero('nugget', 118, 296 + b, 74, { look: [.6, -1], brow: 'worry', rot: .04 });
     scShadow(304, 376, 60); scHero('mochi', 304, 304 - j, 64, { look: [-.5, -1], brow: 'worry', rot: -.05 }); ctx.fillStyle = '#4a0f1c'; ctx.beginPath(); ctx.ellipse(302, 338 - j, 10, 12, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#ff7a9c'; ctx.beginPath(); ctx.ellipse(302, 344 - j, 6, 5, 0, 0, TAU); ctx.fill();
     ctx.lineCap = 'round'; for (const [w, c] of [[9, SCINK], [5, '#ffe066']]) { ctx.strokeStyle = c; ctx.lineWidth = w; for (const [x, y, x2, y2] of [[372, 214, 384, 200], [382, 240, 398, 232], [348, 200, 353, 183]]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke(); } }
   },
@@ -17047,7 +17047,7 @@ const STORY_SCENES = {
     });
     const j = k => (RM ? 6 : Math.abs(Math.sin(t * 3.4 + k)) * 16);
     ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 5; for (const [x, y] of [[196, 158], [184, 184], [94, 236], [84, 258]]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 26, y + 13); ctx.stroke(); }
-    scHero('nugget', 66, 306 - j(2), 40, { mood: 'happy', rot: -.08 }); scHero('mochi', 164, 240 - j(1), 54, { look: [.8, -.6], rot: -.1 }); scArm('bandit', 330, 118 - j(0), 374, 66 - j(0) * 1.3, 28); scHero('bandit', 280, 146 - j(0), 70, { mood: 'happy', rot: -.1 });
+    scHero('nugget', 66, 306 - j(2), 40, { mood: 'happy', rot: -.08 }); scHero('mochi', 164, 240 - j(1), 54, { look: [.8, -.6], rot: -.1 }); scArm('bandit', 232, 130 - j(0), 186, 72 - j(0) * 1.3, 28); scHero('bandit', 280, 146 - j(0), 70, { mood: 'happy', rot: -.1 });
     // the railing in front
     for (const [w, c] of [[15, SCINK], [8, '#8a4a3a']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(150, 402); ctx.lineTo(416, 256); ctx.stroke(); } for (const x of [232, 296, 360]) scBox(x - 4, 402 - (x - 150) * .549, 8, 120, 2, '#6a342c');
   },
@@ -17077,7 +17077,7 @@ const STORY_SCENES = {
     // packing peanuts everywhere
     ctx.strokeStyle = SCINK; ctx.lineWidth = 2; for (let k = 0; k < 16; k++) { const q = frac(t * .35 + k * .19), x = 108 + (k & 1 ? 204 : 0) + Math.cos(k * 2.3) * q * 100, y = 262 - Math.sin(q * Math.PI) * (80 + k % 4 * 26) + q * 70; ctx.globalAlpha = Math.min(1, (1 - q) * 4); ctx.save(); ctx.translate(x, y); ctx.rotate(k + t * 3); ctx.fillStyle = '#fff8e4'; rr(-7, -4, 14, 8, 4); ctx.fill(); ctx.stroke(); ctx.restore(); } ctx.globalAlpha = 1;
     scHero('mochi', 204, 112 - b(3) * .4, 36, { lids: [.5, .5], rot: .04 });
-    scArm('bandit', 350, 216 - b(1), 384, 168 - b(1), 24); scHero('bandit', 312, 232 - b(1), 56, { mood: 'happy', rot: .06 }); sc.carton(252, 272, 120, 92); flaps(252, 272, 120);
+    scArm('bandit', 274, 216 - b(1), 242, 166 - b(1), 24); scHero('bandit', 312, 232 - b(1), 56, { mood: 'happy', rot: .06 }); sc.carton(252, 272, 120, 92); flaps(252, 272, 120);
     scArm('nugget', 50, 214 - b(0), 22, 158 - b(0), 28); scHero('nugget', 108, 226 - b(0), 72, { mood: 'happy', rot: -.05 }); sc.carton(30, 278, 154, 100, '#d9a868'); flaps(30, 278, 154);
   },
   // ---- the factory ----
