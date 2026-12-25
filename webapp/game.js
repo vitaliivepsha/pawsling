@@ -16229,16 +16229,11 @@ const STORY = {
   11: [{ bg: 11, sc: 'express', sx: 203, who: 'boss', kind: 11 }, { bg: 11, sc: 'upstairs', sx: 280, who: 'bandit' }],
   12: [{ bg: 12, sc: 'sorting', sx: 203, who: 'boss', kind: 12 }, { bg: 12, sc: 'boxes', sx: 108, who: 'nugget' }],
   13: [{ bg: 13, sc: 'assembly', sx: 203, who: 'boss', kind: 13 }, { bg: 13, sc: 'reddot', sx: 126, who: 'pixel' }],
-  14: [{ bg: 14, actors: [BOSS_AT(14)], who: 'boss', kind: 14 },
-      { bg: 14, actors: [{ h: 'homa', x: 140, y: 262, r: 58 }, { h: 'bandit', x: 290, y: 258, r: 62, mood: 'hurt' }], who: 'bandit' }],
-  15: [{ bg: 15, actors: [BOSS_AT(15)], who: 'boss', kind: 15 },
-      { bg: 15, actors: [{ h: 'nugget', x: 140, y: 250, r: 60 }, { h: 'mochi', x: 290, y: 262, r: 58, mood: 'happy' }], who: 'mochi' }],
-  16: [{ bg: 16, actors: [BOSS_AT(16)], who: 'boss', kind: 16 },
-      { bg: 16, actors: [{ h: 'rex', x: 140, y: 258, r: 60 }, { h: 'pixel', x: 290, y: 262, r: 58 }], who: 'rex' }],
-  17: [{ bg: 17, actors: [BOSS_AT(17)], who: 'boss', kind: 17 },
-      { bg: 17, actors: [{ h: 'mochi', x: 140, y: 258, r: 60, mood: 'sad' }, { h: 'bandit', x: 290, y: 262, r: 58 }], who: 'mochi' }],
-  18: [{ bg: 18, actors: [BOSS_AT(18)], who: 'boss', kind: 18 },
-      { bg: 18, actors: [{ h: 'pixel', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'nugget', x: 290, y: 262, r: 58 }], who: 'pixel' }],
+  14: [{ bg: 14, sc: 'brewing', ty: 26, sx: 203, who: 'boss', kind: 14 }, { bg: 14, sc: 'puddle', sx: 222, who: 'bandit' }],
+  15: [{ bg: 15, sc: 'lookdown', ty: 44, sx: 203, who: 'boss', kind: 15 }, { bg: 15, sc: 'weightless', sx: 196, who: 'mochi' }],
+  16: [{ bg: 16, sc: 'blizzard', ty: 58, sx: 203, who: 'boss', kind: 16 }, { bg: 16, sc: 'downcoat', sx: 206, who: 'rex' }],
+  17: [{ bg: 17, sc: 'seabed', ty: 44, sx: 203, who: 'boss', kind: 17 }, { bg: 17, sc: 'divers', sx: 152, who: 'mochi' }],
+  18: [{ bg: 18, sc: 'blackout', sx: 203, who: 'boss', kind: 18 }, { bg: 18, sc: 'nightsight', sx: 128, who: 'pixel' }],
   19: [{ bg: 19, actors: [BOSS_AT(19)], who: 'boss', kind: 19 },
       { bg: 19, actors: [{ h: 'bandit', x: 140, y: 258, r: 60, mood: 'happy' }, { h: 'rex', x: 290, y: 262, r: 58 }], who: 'bandit' }],
   20: [{ bg: 20, actors: [BOSS_AT(20)], who: 'boss', kind: 20 },
@@ -17110,6 +17105,161 @@ const STORY_SCENES = {
     scShadow(126, 370, 92); const wg = Math.sin(t * 11) * 3; scHero('pixel', 126 + wg, 278, 88, { look: [1, .7], rot: .1, up: [1] }); scArm('pixel', 178 + wg, 336, 232, 352, 32);
     scBox(286, 262, 130, 20, 4, '#e8a03e'); scBox(300, 280, 12, 30, 2, '#6b768a'); scBox(384, 280, 12, 30, 2, '#6b768a'); scHero('rex', 346, 224 - (RM ? 4 : Math.abs(Math.sin(t * 5)) * 9), 44, { mood: 'happy', rot: -.1 });
     scGlow(dx, dy, 44, '255,50,80', .9); ctx.fillStyle = '#ff2a4a'; ctx.beginPath(); ctx.ellipse(dx, dy, 14, 9, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(dx, dy, 6, 4, 0, 0, TAU); ctx.fill();
+  },
+  // ---- the lab ----
+  labroom(key) {
+    scStill(key, () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 300, '#16302c', '#2f6a4e'); ctx.fillRect(0, 0, 406, 392); ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 2.5; const a = 26; for (let row = 0; row < 8; row++) for (let q = -1; q < 10; q++) { const x = q * a * 1.74 + (row & 1) * a * .87, y = row * a * 1.5; ctx.beginPath(); for (let k = 0; k < 7; k++) { const b = Math.PI / 6 + k * Math.PI / 3; ctx.lineTo(x + Math.cos(b) * a, y + Math.sin(b) * a); } ctx.stroke(); }
+      scFloor(296, '#7fa08a', '#6b8c78', 4); ctx.fillStyle = '#b4ff39'; ctx.fillRect(0, 294, 406, 5);
+    });
+  },
+  // a glass tube with a robot growing in it
+  tube(x, y, w, h, type, r, t, k) {
+    scGlow(x, y + h / 2, w, '180,255,60', .5); ctx.save(); rr(x - w / 2, y, w, h, 14); ctx.clip(); ctx.fillStyle = scGrad(0, y, 0, y + h, 'rgba(200,255,120,.3)', 'rgba(140,240,40,.75)'); ctx.fillRect(x - w / 2, y, w, h); scFoe(type, x, y + h * .52 + Math.sin(t * 1.6 + k) * 6, r, t, Math.sin(t * 1.2 + k) * .2); ctx.fillStyle = 'rgba(120,230,40,.28)'; ctx.fillRect(x - w / 2, y, w, h); ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let q = 0; q < 7; q++) circ(x - w * .36 + (q * 37 % 11) / 11 * w * .74, y + h - frac(t * .35 + q * .17 + k * .3) * h, 2 + q % 3); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - w * .38, y, 8, h); ctx.restore();
+    ctx.strokeStyle = SCINK; ctx.lineWidth = 4; rr(x - w / 2, y, w, h, 14); ctx.stroke(); scBox(x - w / 2 - 6, y - 12, w + 12, 18, 6, '#9fb3b8'); scBox(x - w / 2 - 6, y + h - 6, w + 12, 20, 6, '#9fb3b8');
+  },
+  brewing(t) {
+    const sc = STORY_SCENES; sc.labroom('brewing'); scGlow(203, 150, 210, '180,255,60', .45);
+    sc.tube(56, 64, 78, 190, 'vac', 28, t, 0); sc.tube(350, 64, 78, 190, 'fan', 26, t, 2);
+    scBoss(14, 203, 158 + Math.sin(t * 2) * 3, 102, t);
+    // the desk with its glassware, two pairs of eyes over the edge
+    scHero('homa', 92, 306, 34, { look: [.4, -1], brow: 'worry' }); scHero('bandit', 318, 300, 44, { look: [-.5, -1], brow: 'worry' });
+    scBox(-12, 318, 430, 26, 5, scGrad(0, 318, 0, 344, '#d8e4e0', '#94aaa4')); ctx.fillStyle = scGrad(0, 344, 0, 392, '#4a6a60', '#2f4a42'); ctx.fillRect(0, 344, 406, 60);
+    for (const [x, c, k] of [[176, '#ff6bd6', 0], [210, '#5ce1c6', 1], [242, '#ffd166', 2]]) { ctx.save(); ctx.translate(x, 317); ctx.strokeStyle = SCINK; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-5, -34); ctx.lineTo(5, -34); ctx.lineTo(5, -20); ctx.lineTo(14, 0); ctx.lineTo(-14, 0); ctx.lineTo(-5, -20); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); ctx.stroke(); ctx.fillStyle = c; for (let q = 0; q < 3; q++) { const u = frac(t * .5 + q / 3 + k * .2); ctx.globalAlpha = 1 - u; circ(Math.sin(q * 3 + t) * 5, -36 - u * 26, 3 + u * 4); } ctx.restore(); } ctx.globalAlpha = 1;
+  },
+  // the green stuff, tried on Bandit's own paws
+  puddle(t) {
+    const sc = STORY_SCENES; sc.labroom('puddle'); sc.tube(350, 40, 78, 170, 'spray', 27, t, 1);
+    // a barrel lies on its side and leaks
+    ctx.save(); ctx.translate(56, 246); ctx.rotate(-.12); scBox(-56, -34, 108, 68, 12, scGrad(0, -34, 0, 34, '#ffd166', '#c98a2a')); ctx.fillStyle = SCINK; ctx.fillRect(-26, -33, 6, 66); ctx.fillRect(14, -33, 6, 66); ctx.beginPath(); ctx.ellipse(52, 0, 13, 32, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#8fe02a'; ctx.beginPath(); ctx.ellipse(53, 6, 9, 22, 0, 0, TAU); ctx.fill(); ctx.restore();
+    scGlow(210, 336, 170, '180,255,60', .55); for (const [d, c] of [[5, SCINK], [0, '#8fe02a']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(206, 344, 172 + d, 32 + d, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(122, 296, 34 + d, 36 + d, .5, 0, TAU); ctx.fill(); } ctx.fillStyle = '#c8ff6a'; ctx.beginPath(); ctx.ellipse(190, 334, 120, 12, 0, 0, TAU); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#4a9a10'; for (let k = 0; k < 6; k++) { const u = frac(t * .4 + k * .31), x = 74 + k * 52, r = 4 + u * 9; ctx.globalAlpha = 1 - u * u; ctx.fillStyle = '#c8ff6a'; ctx.beginPath(); ctx.arc(x, 346 + (k % 3) * 7 - u * 8, r, 0, TAU); ctx.fill(); ctx.stroke(); } ctx.globalAlpha = 1;
+    // Bandit in it up to the ankles, a dripping green paw to show
+    scArm('bandit', 168, 262, 128, 216, 29); ctx.fillStyle = SCINK; circ(128, 214, 21.5); ctx.fillStyle = '#8fe02a'; circ(128, 214, 19); circ(119, 230, 6); circ(136, 233, 5); ctx.fillStyle = '#ff9db4'; circ(128, 219, 7); for (const a of [-.75, 0, .75]) circ(128 + Math.sin(a) * 12, 215 - Math.cos(a) * 11, 3.4); ctx.fillStyle = '#8fe02a'; const d = frac(t * .8); ctx.globalAlpha = 1 - d; circ(119, 238 + d * 50, 4.5); ctx.globalAlpha = 1;
+    scHero('bandit', 222, 258, 76, { look: [-.7, .1], brow: 'worry', rot: .05, up: [-1] }); ctx.fillStyle = '#8fe02a'; ctx.beginPath(); ctx.ellipse(268, 330, 27, 13, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#c8ff6a'; ctx.beginPath(); ctx.ellipse(262, 326, 12, 4, 0, 0, TAU); ctx.fill();
+    // Hammy keeps to a stool
+    scBox(322, 316, 68, 14, 5, '#e8772e'); scBox(330, 328, 9, 60, 2, '#9fb3b8'); scBox(372, 328, 9, 60, 2, '#9fb3b8'); scHero('homa', 356, 276, 38, { look: [-.7, .9], brow: 'worry' });
+  },
+  // ---- the space station ----
+  earth(x, y, r) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x, y, r * 1.3, '90,170,255', .6); ctx.restore(); ctx.fillStyle = scGrad(x - r, y - r, x + r, y + r, '#5ab8ff', '#1c4fa8'); circ(x, y, r); ctx.save(); circPath(x, y, r); ctx.clip(); ctx.fillStyle = '#5cc46a'; for (const [a, b, w, h, q] of [[-.4, -.3, .42, .26, .4], [.3, .1, .3, .42, -.3], [-.3, .5, .3, .18, .1], [.5, -.6, .3, .14, .5]]) { ctx.beginPath(); ctx.ellipse(x + a * r, y + b * r, w * r, h * r, q, 0, TAU); ctx.fill(); } ctx.fillStyle = 'rgba(255,255,255,.7)'; for (const [a, b, w] of [[-.1, -.6, .4], [.4, -.15, .34], [-.5, .15, .32], [.1, .62, .4]]) { ctx.beginPath(); ctx.ellipse(x + a * r, y + b * r, w * r, .07 * r, .12, 0, TAU); ctx.fill(); } ctx.restore(); },
+  spacedeck(key, ex, ey, er) {
+    scStill(key, () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 392, '#3a3f66', '#5a5f8f'); ctx.fillRect(0, 0, 406, 392); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2.5; for (let x = 0; x < 410; x += 58) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 392); ctx.stroke(); }
+      // the big window
+      ctx.save(); rr(24, 22, 358, 246, 46); ctx.fillStyle = '#0a0a24'; ctx.fill(); ctx.clip(); const R2 = seeded(19); for (let k = 0; k < 90; k++) { ctx.globalAlpha = .4 + R2() * .6; ctx.fillStyle = k % 7 ? '#ffffff' : '#b18cff'; circ(24 + R2() * 358, 22 + R2() * 246, .7 + R2() * 1.5); } ctx.globalAlpha = 1; scGlow(80, 80, 120, '140,107,255', .4); STORY_SCENES.earth(ex, ey, er); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.moveTo(70, 22); ctx.lineTo(150, 22); ctx.lineTo(60, 268); ctx.lineTo(-20, 268); ctx.fill(); ctx.restore();
+      ctx.lineWidth = 16; ctx.strokeStyle = SCINK; rr(24, 22, 358, 246, 46); ctx.stroke(); ctx.lineWidth = 9; ctx.strokeStyle = '#c9d1e8'; ctx.stroke(); ctx.fillStyle = '#7a84ac'; for (const [x, y] of [[60, 21], [203, 21], [346, 21], [60, 269], [203, 269], [346, 269], [23, 145], [383, 145]]) circ(x, y, 3.4);
+      ctx.fillStyle = scGrad(0, 290, 0, 392, '#7a80b0', '#474c78'); ctx.fillRect(0, 292, 406, 100); scBox(-8, 284, 422, 13, 4, '#c9d1e8'); ctx.fillStyle = 'rgba(0,0,0,.18)'; for (let x = 16; x < 400; x += 48) { rr(x, 312, 34, 22, 5); ctx.fill(); }
+    });
+  },
+  // the commander watches every one of them on his screens
+  lookdown(t) {
+    STORY_SCENES.spacedeck('lookdown', 203, 330, 170); scGlow(203, 170, 200, '140,107,255', .5); scBoss(15, 203, 162 + Math.sin(t * 1.6) * 5, 92, t);
+    [['mochi', 62], ['bandit', 156], ['pixel', 250], ['nugget', 344]].forEach(([id, x], k) => {
+      const y = 318, on = frac(t * .25) * 4 | 0; scBox(x - 44, y - 38, 88, 76, 8, scGrad(0, y - 38, 0, y + 38, '#17324a', '#0c1a2e'), '#8fa0d0', 4); ctx.save(); rr(x - 41, y - 35, 82, 70, 6); ctx.clip(); scHero(id, x, y + 6, 27, { look: [Math.sin(t * 1.2 + k), 0] }); ctx.fillStyle = 'rgba(90,255,190,.13)'; ctx.fillRect(x - 44, y - 38, 88, 76); ctx.fillStyle = 'rgba(0,0,0,.16)'; for (let q = -36; q < 38; q += 6) ctx.fillRect(x - 44, y + q, 88, 2.5); ctx.restore();
+      ctx.strokeStyle = k === on ? '#ff3b5c' : '#5ce1c6'; ctx.lineWidth = 3; ctx.lineCap = 'round'; const g = k === on ? 26 + Math.sin(t * 9) * 2 : 30; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.beginPath(); ctx.moveTo(x + a * g, y + b * g * .85); ctx.lineTo(x + a * (g - 9), y + b * g * .85); ctx.moveTo(x + a * g, y + b * g * .85); ctx.lineTo(x + a * g, y + b * (g * .85 - 9)); ctx.stroke(); }
+    });
+  },
+  // no gravity: everybody floats
+  weightless(t) {
+    STORY_SCENES.spacedeck('weightless', 318, 210, 84); const f = (k, a) => Math.sin(t * .9 + k * 1.7) * a;
+    for (const [k, x, y, c] of [[0, 60, 316, '#ff9f43'], [1, 356, 330, '#5ce1c6']]) scYarn(x + f(k, 8), y + f(k + 1, 10), 20, c, t * .8);
+    ctx.strokeStyle = SCINK; ctx.lineWidth = 2.5; for (let k = 0; k < 7; k++) { ctx.save(); ctx.translate(66 + k * 47 + f(k, 9), 70 + (k * 67 % 190) + f(k + 2, 12)); ctx.rotate(t * .5 + k * 2); if (k & 1) { ctx.fillStyle = '#ff9db4'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-11, 0); ctx.lineTo(-21, -8); ctx.lineTo(-21, 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = SCINK; circ(6, -2, 1.8); } else { ctx.fillStyle = '#d9954a'; circPath(0, 0, 9); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5a2f16'; circ(-3, -2, 2); circ(3, 3, 2); } ctx.restore(); }
+    scHero('nugget', 78 + f(3, 6), 142 + f(1, 9), 46, { mood: 'happy', rot: -.6 + f(0, .1) }); scHero('homa', 332 + f(2, 6), 108 + f(4, 9), 34, { mood: 'happy', rot: 2.6 + f(1, .2) }); scHero('pixel', 330 + f(5, 6), 292 + f(2, 8), 46, { look: [-.6, -.4], rot: .5 + f(3, .1) });
+    const y = 218 + f(0, 12), a = -.16 + f(2, .1); ctx.save(); ctx.translate(196, y); ctx.rotate(a); scArm('mochi', -58, 26, -98, -12, 28); scHero('mochi', 0, 0, 82, { mood: 'happy', up: [-1] }); ctx.restore();
+  },
+  // ---- the polar station ----
+  drift(y, c, k) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, 400); ctx.lineTo(0, y); for (let x = 0; x <= 406; x += 58) ctx.quadraticCurveTo(x + 29, y - 24 - (x * k % 17), x + 58, y + (x * k % 11)); ctx.lineTo(406, 400); ctx.fill(); },
+  icefield(key, night) {
+    scStill(key, () => {
+      ctx.fillStyle = night ? scGrad(0, 0, 0, 260, '#101a4a', '#3a5a9a') : scGrad(0, 0, 0, 260, '#5a86c4', '#cfeaff'); ctx.fillRect(0, 0, 406, 392);
+      if (night) { ctx.fillStyle = '#ffffff'; const R2 = seeded(8); for (let k = 0; k < 40; k++) circ(R2() * 406, R2() * 130, .8 + R2() * 1.2);
+        // northern lights
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [y, c, k] of [[70, '90,255,190', 0], [98, '120,160,255', 2], [50, '190,120,255', 4]]) for (let x = 0; x < 406; x += 2) { const h = 62 + Math.sin(x * .05 + k) * 22 + Math.sin(x * .31 + k) * 6, yy = y + Math.sin(x * .021 + k) * 20; ctx.fillStyle = scGrad(0, yy - h, 0, yy + 14, `rgba(${c},0)`, `rgba(${c},.34)`, `rgba(${c},0)`); ctx.fillRect(x, yy - h, 2, h + 14); } ctx.restore(); }
+      for (const [x, h, r] of [[40, 120, 84], [150, 90, 74], [372, 100, 76], [262, 134, 92]]) { ctx.fillStyle = SCINK; ctx.beginPath(); ctx.moveTo(x - r - 5, 242); ctx.lineTo(x, 236 - h); ctx.lineTo(x + r + 5, 242); ctx.fill(); ctx.fillStyle = night ? '#4f6aa8' : '#8fb4dc'; ctx.beginPath(); ctx.moveTo(x - r, 242); ctx.lineTo(x, 241 - h); ctx.lineTo(x + r, 242); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(x, 241 - h); ctx.lineTo(x + r * .33, 240 - h * .67); ctx.lineTo(x + r * .12, 240 - h * .74); ctx.lineTo(x - r * .06, 240 - h * .6); ctx.lineTo(x - r * .33, 240 - h * .67); ctx.fill(); }
+      STORY_SCENES.drift(238, night ? '#8fa8d8' : '#d4eaf8', 7);
+    });
+  },
+  flakes(t, n, wind) { ctx.fillStyle = '#ffffff'; for (let k = 0; k < n; k++) { const q = frac(t * (.12 + k % 4 * .04) + k * .137), x = (k * 71 + q * wind) % 430 - 12; ctx.globalAlpha = .65 + k % 3 * .15; circ(x, q * 410 - 10, 1.8 + k % 4); } ctx.globalAlpha = 1; },
+  // the plough throws the snow over everyone
+  blizzard(t) {
+    const sc = STORY_SCENES; sc.icefield('blizzard', false); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = scGrad(0, 130, 0, 380, 'rgba(255,240,170,.55)', 'rgba(255,240,170,0)'); for (const m of [-1, 1]) { ctx.beginPath(); ctx.moveTo(203 + m * 30, 140); ctx.lineTo(203 + m * 190, 380); ctx.lineTo(203 + m * 10, 380); ctx.fill(); } ctx.restore();
+    const j = Math.sin(t * 22) * 1.6; scShadow(203, 288, 120); scBoss(16, 203, 178 + j, 104, t);
+    for (let k = 0; k < 34; k++) { const m = k & 1 ? 1 : -1, q = frac(t * .9 + k * .117), x = 203 + m * (88 + q * 150), y = 264 - Math.sin(q * Math.PI) * (70 + k % 5 * 20) + q * 44; ctx.fillStyle = k % 3 ? '#ffffff' : '#cfe6f8'; circ(x, y, (7 + k % 4 * 3) * (1 - q * .5)); }
+    sc.drift(330, '#eaf6ff', 5); scHero('pixel', 84, 332, 42, { mood: 'hurt', rot: -.08 }); scHero('mochi', 322, 332, 44, { mood: 'hurt', rot: .08 }); ctx.fillStyle = '#ffffff'; for (const [x, y] of [[84, 296], [322, 294]]) for (const [a, b, r] of [[-14, 0, 9], [0, -5, 12], [14, 0, 9]]) circ(x + a, y + b, r); sc.drift(376, '#ffffff', 3); sc.flakes(t, 26, 300);
+  },
+  // Rex is the warmest thing for miles
+  downcoat(t) {
+    const sc = STORY_SCENES; sc.icefield('downcoat', true);
+    // the hut with a lit window
+    scBox(28, 180, 92, 70, 4, '#c9553f'); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = SCINK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(16, 184); ctx.lineTo(74, 136); ctx.lineTo(132, 184); ctx.closePath(); ctx.fill(); ctx.stroke(); scBox(56, 200, 34, 28, 3, '#ffe08a'); scGlow(73, 214, 60, '255,210,120', .7);
+    sc.drift(270, '#c4d6f4', 5); sc.drift(330, '#eaf2ff', 3); const s = Math.sin(t * 24) * 1.4, b = Math.sin(t * 1.8) * 2; scGlow(206, 270, 150, '255,190,120', .55); scShadow(206, 366, 120);
+    scHero('rex', 206, 262 - b, 90, { mood: 'happy' });
+    // the others press up against him
+    scHero('pixel', 104 + s, 316, 50, { lids: [.45, .45], rot: .16 }); scHero('mochi', 362, 318, 42, { mood: 'happy', rot: -.2 }); scHero('homa', 300 - s, 330, 38, { mood: 'happy', rot: -.14 });
+    ctx.fillStyle = '#ffffff'; for (let k = 0; k < 3; k++) { const q = frac(t * .4 + k / 3); ctx.globalAlpha = (1 - q) * .7; circ(222 + q * 40, 306 - q * 34, 5 + q * 12); } ctx.globalAlpha = 1; sc.flakes(t, 22, 60);
+  },
+  // ---- the deep ----
+  water(key, dark) {
+    scStill(key, () => {
+      ctx.fillStyle = dark ? scGrad(0, 0, 0, 392, '#0e4a6a', '#062438') : scGrad(0, 0, 0, 392, '#3fc4d8', '#0e5a7a'); ctx.fillRect(0, 0, 406, 392);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x, w] of [[40, 40], [130, 60], [250, 46], [340, 64]]) { ctx.fillStyle = scGrad(0, 0, 0, 330, `rgba(170,240,255,${dark ? .16 : .3})`, 'rgba(170,240,255,0)'); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + w, 0); ctx.lineTo(x + w - 40, 340); ctx.lineTo(x - 90, 340); ctx.fill(); } ctx.restore();
+      ctx.fillStyle = dark ? '#0a3a50' : '#1f7f94'; ctx.beginPath(); ctx.moveTo(0, 392); ctx.lineTo(0, 250); ctx.quadraticCurveTo(50, 200, 90, 262); ctx.quadraticCurveTo(170, 300, 250, 268); ctx.quadraticCurveTo(330, 196, 406, 246); ctx.lineTo(406, 392); ctx.fill();
+      ctx.fillStyle = dark ? scGrad(0, 310, 0, 392, '#4a7a80', '#2a4a58') : scGrad(0, 310, 0, 392, '#f0d890', '#b89a5a'); ctx.beginPath(); ctx.moveTo(0, 392); ctx.lineTo(0, 334); ctx.quadraticCurveTo(110, 306, 210, 332); ctx.quadraticCurveTo(310, 354, 406, 322); ctx.lineTo(406, 392); ctx.fill();
+    });
+  },
+  weed(x, y, h, c, t) { ctx.lineCap = 'round'; for (const [w, q] of [[11, SCINK], [6, c]]) { ctx.strokeStyle = q; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x + 14 + Math.sin(t * 1.4 + x) * 8, y - h * .35, x - 16 + Math.sin(t * 1.4 + x + 1) * 10, y - h * .7, x + Math.sin(t * 1.4 + x + 2) * 14, y - h); ctx.stroke(); } },
+  fish(x, y, s, c, t, d = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(s * d, s); ctx.fillStyle = c; ctx.strokeStyle = SCINK; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; const w = Math.sin(t * 9 + y) * 4; ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(-25, -9 + w); ctx.lineTo(-25, 9 + w); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 0, 16, 10, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; circ(7, -2, 4); ctx.fillStyle = SCINK; circ(8, -2, 2); ctx.restore(); },
+  bubbles(t, n, x0, w) { ctx.strokeStyle = 'rgba(230,252,255,.9)'; ctx.fillStyle = 'rgba(230,252,255,.25)'; ctx.lineWidth = 2; for (let k = 0; k < n; k++) { const q = frac(t * (.14 + k % 3 * .05) + k * .183), x = x0 + (k * 59 % 100) / 100 * w + Math.sin(t * 2 + k) * 6; ctx.beginPath(); ctx.arc(x, 380 - q * 400, 3 + k % 4 * 2, 0, TAU); ctx.fill(); ctx.stroke(); } },
+  // the headquarters on the seabed and its guard
+  seabed(t) {
+    const sc = STORY_SCENES; sc.water('seabed', true);
+    for (const [x, r] of [[66, 48], [344, 54]]) { scGlow(x, 296, r * 1.5, '255,220,120', .4); ctx.fillStyle = scGrad(0, 300 - r, 0, 320, 'rgba(160,240,240,.75)', 'rgba(46,140,150,.9)'); ctx.strokeStyle = SCINK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, 316, r, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffe08a'; for (const m of [-.45, 0, .45]) { rr(x + m * r - 6, 290, 12, 15, 3); ctx.fill(); } scBox(x - r - 6, 312, r * 2 + 12, 14, 4, '#3f7f8a'); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = Math.sin(t * .8) * 30; ctx.fillStyle = scGrad(0, 170, 0, 390, 'rgba(255,245,170,.5)', 'rgba(255,245,170,0)'); for (const m of [-1, 1]) { ctx.beginPath(); ctx.moveTo(203 + m * 62, 168); ctx.lineTo(203 + m * 150 + a, 392); ctx.lineTo(203 + m * 40 + a, 392); ctx.fill(); } ctx.restore();
+    scGlow(203, 160, 190, '46,220,200', .4); scBoss(17, 203, 154 + Math.sin(t * 1.5) * 8, 96, t);
+    // two divers in a glass ball
+    const y = 328 + Math.sin(t * 1.2) * 4; ctx.save(); circPath(204, y, 52); ctx.fillStyle = 'rgba(200,245,255,.35)'; ctx.fill(); ctx.clip(); scHero('mochi', 182, y + 12, 27, { look: [.2, -1], brow: 'worry' }); scHero('bandit', 228, y + 12, 27, { look: [-.2, -1], brow: 'worry' }); ctx.restore(); ctx.strokeStyle = SCINK; ctx.lineWidth = 8; circPath(204, y, 52); ctx.stroke(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(204, y, 42, 3.5, 4.3); ctx.stroke();
+    sc.weed(18, 392, 90, '#2fa56a', t); sc.weed(392, 392, 110, '#2fa56a', t); sc.bubbles(t, 14, 20, 370);
+  },
+  // a cat under water is not a happy cat
+  divers(t) {
+    const sc = STORY_SCENES; sc.water('divers', false); const f = Math.sin(t * 1.4) * 6, g = Math.sin(t * 1.4 + 2) * 6;
+    sc.weed(30, 392, 120, '#3fae5a', t); sc.weed(58, 392, 76, '#e8609a', t); sc.weed(372, 392, 130, '#3fae5a', t); sc.fish(((t * 26 + 260) % 480) - 40, 60, 1.1, '#ffb03a', t); sc.fish(446 - ((t * 20 + 60) % 480), 90, .9, '#ff7a9c', t, -1); sc.fish(((t * 15 + 300) % 480) - 40, 326, .8, '#b18cff', t);
+    const helm = (x, y, r) => { ctx.fillStyle = 'rgba(210,246,255,.2)'; circ(x, y, r); ctx.strokeStyle = SCINK; ctx.lineWidth = 8; circPath(x, y, r); ctx.stroke(); ctx.strokeStyle = '#e8b04a'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, r * .84, 3.5, 4.2); ctx.stroke(); scBox(x - r * .5, y + r * .86, r, r * .2, 5, '#e8b04a'); };
+    scHero('bandit', 316, 190 + g, 48, { mood: 'happy', rot: .08 }); helm(316, 186 + g, 72);
+    scHero('mochi', 152, 224 + f, 78, { brow: 'angry', lids: [.32, .32], look: [.3, .2] }); helm(152, 214 + f, 118);
+    sc.bubbles(t, 9, 246, 40); sc.bubbles(t + 3, 8, 20, 60);
+    // a crab salutes
+    ctx.save(); ctx.translate(286 + Math.sin(t) * 10, 352); ctx.strokeStyle = SCINK; ctx.lineWidth = 4; ctx.lineCap = 'round'; for (const m of [-1, 1]) for (const q of [0, 1, 2]) { ctx.beginPath(); ctx.moveTo(m * 14, 4); ctx.lineTo(m * (24 + q * 5), 14 - q * 6 + Math.sin(t * 8 + q) * 2); ctx.stroke(); } ctx.fillStyle = '#ff6a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 21, 14, 0, 0, TAU); ctx.fill(); ctx.stroke(); for (const m of [-1, 1]) { circPath(m * 27, -15 + Math.sin(t * 4) * 3 * m, 8); ctx.fill(); ctx.stroke(); } ctx.fillStyle = '#ffffff'; circ(-7, -14, 5); circ(7, -14, 5); ctx.fillStyle = SCINK; circ(-6, -14, 2.4); circ(8, -14, 2.4); ctx.restore();
+  },
+  // ---- the power station ----
+  skyline(x0, y0, w, h, lit) { const R2 = seeded(47); let x = x0; while (x < x0 + w) { const bw = 22 + R2() * 18, bh = h * (.35 + R2() * .6), on = lit(x); ctx.fillStyle = '#1c2148'; ctx.fillRect(x, y0 + h - bh, bw, bh); ctx.fillStyle = on ? '#ffe08a' : '#2b3160'; for (let wy = y0 + h - bh + 7; wy < y0 + h - 6; wy += 11) for (let wx = x + 4; wx < x + bw - 5; wx += 8) if (R2() > .3) ctx.fillRect(wx, wy, 4, 5); x += bw + 2; } },
+  powerhall(key) {
+    scStill(key, () => {
+      ctx.fillStyle = scGrad(0, 0, 0, 300, '#3a3420', '#7a6a34'); ctx.fillRect(0, 0, 406, 392); ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 2; ctx.beginPath(); for (let y = 0; y < 300; y += 24) { ctx.moveTo(0, y); ctx.lineTo(406, y); for (let x = (y / 24 & 1) * 24; x < 406; x += 48) { ctx.moveTo(x, y); ctx.lineTo(x, y + 24); } } ctx.stroke();
+      scBox(14, 26, 378, 142, 8, scGrad(0, 26, 0, 168, '#0c1030', '#3a3f7a'), '#8a7434', 9); scFloor(300, '#6a6a72', '#5c5c64', 4); ctx.save(); ctx.beginPath(); ctx.rect(0, 290, 406, 13); ctx.clip(); ctx.fillStyle = '#ffd60a'; ctx.fillRect(0, 290, 406, 13); ctx.fillStyle = SCINK; for (let x = -20; x < 420; x += 28) { ctx.beginPath(); ctx.moveTo(x, 303); ctx.lineTo(x + 14, 290); ctx.lineTo(x + 28, 290); ctx.lineTo(x + 14, 303); ctx.fill(); } ctx.restore();
+    });
+  },
+  // the lights of the city go out one house after another
+  blackout(t) {
+    const sc = STORY_SCENES; sc.powerhall('blackout'); const edge = RM ? 210 : 20 + frac(t * .12) * 420; ctx.save(); rr(19, 31, 368, 132, 5); ctx.clip(); ctx.fillStyle = '#fff6d0'; circ(346, 56, 12); sc.skyline(18, 60, 372, 104, x => x > edge); ctx.restore(); ctx.fillStyle = '#8a7434'; for (const x of [138, 264]) ctx.fillRect(x, 28, 7, 138);
+    scGlow(203, 190, 220, '255,214,10', .5); scShadow(203, 308, 100); scBoss(18, 203, 198, 96, t);
+    // a fuse box and the main switch
+    scBox(334, 208, 56, 84, 6, '#4a4f5e'); ctx.save(); ctx.translate(362, 272); ctx.rotate(.4 + Math.sin(t * 2) * .12); scBox(-5, -46, 10, 48, 3, '#c9d1de'); ctx.fillStyle = SCINK; circ(0, -48, 12); ctx.fillStyle = '#ff3b5c'; circ(0, -48, 9); ctx.restore(); scBox(16, 208, 56, 84, 6, '#4a4f5e'); ctx.fillStyle = '#ffd60a'; ctx.strokeStyle = SCINK; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(48, 220); ctx.lineTo(30, 254); ctx.lineTo(43, 254); ctx.lineTo(38, 282); ctx.lineTo(60, 244); ctx.lineTo(47, 244); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (RM || frac(t * 1.3) < .55) for (const m of [-1, 1]) for (const [w, c] of [[9, 'rgba(255,230,90,.35)'], [3, '#fffbe0']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(203 + m * 92, 168); for (let k = 1; k < 6; k++) ctx.lineTo(203 + m * (92 + k * 13), 168 + k * 8 + Math.sin(k * 7 + (RM ? 0 : Math.floor(t * 8))) * 9); ctx.stroke(); }
+    scShadow(76, 384, 40); scShadow(330, 384, 40); scHero('nugget', 76, 342, 42, { look: [.6, -1], brow: 'worry' }); scHero('homa', 330, 346, 36, { look: [-.6, -1], brow: 'worry' });
+  },
+  // no light needed: cats' eyes and a knot that blows up by itself
+  nightsight(t) {
+    scStill('nightsight', () => { ctx.fillStyle = scGrad(0, 0, 0, 392, '#080a1e', '#1a1a3a'); ctx.fillRect(0, 0, 406, 392); ctx.fillStyle = 'rgba(255,255,255,.04)'; for (const x of [20, 130, 296]) { rr(x, 60, 78, 200, 8); ctx.fill(); } scFloor(300, '#1f1f3c', '#18182f', 4); });
+    // eyes in the dark
+    [[46, 92, 9, '#ffd23f'], [150, 60, 8, '#7dffb0'], [366, 226, 8, '#7dffb0'], [40, 176, 7, '#ff9f43'], [204, 122, 6, '#ffd23f']].forEach(([x, y, r, c], k) => { if (!RM && frac(t * .23 + k * .27) < .05) return; for (const m of [-1, 1]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x + m * r * 1.5, y, r, r * 1.05, 0, 0, TAU); ctx.fill(); ctx.fillStyle = SCINK; ctx.beginPath(); ctx.ellipse(x + m * r * 1.5, y, r * .26, r * .85, 0, 0, TAU); ctx.fill(); } });
+    // two threads cross, the knot goes off
+    const p = RM ? .6 : .6 + .4 * Math.sin(t * 5); ctx.lineCap = 'round'; for (const [x0, y0, x1, y1, c] of [[216, 34, 410, 194, '#b18cff'], [410, 34, 226, 196, '#ff9fc0']]) { ctx.strokeStyle = c; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+    scGlow(313, 114, 190, '255,200,90', .55 + p * .3); ctx.save(); ctx.translate(313, 114); ctx.rotate(t * .3); for (const [r, c] of [[62, SCINK], [56, '#ff9f43'], [40, '#ffe066'], [22, '#ffffff']]) { ctx.fillStyle = c; ctx.beginPath(); for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, d = r * (k & 1 ? .6 : 1) * (.9 + p * .12); ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d); } ctx.fill(); } ctx.restore();
+    for (let k = 0; k < 14; k++) { const q = frac(t * .8 + k * .21), a = k * 2.4; ctx.globalAlpha = 1 - q; ctx.fillStyle = ['#ffe066', '#b18cff', '#ff9fc0'][k % 3]; circ(313 + Math.cos(a) * (50 + q * 90), 114 + Math.sin(a) * (50 + q * 80), 4); } ctx.globalAlpha = 1;
+    scShadow(128, 364, 84); scShadow(310, 372, 56); scHero('pixel', 128, 270 + Math.sin(t * 2) * 2, 86, { look: [.8, -.6] }); scHero('nugget', 310, 314, 56, { mood: 'happy', rot: .05 });
+    // Pixel's own eyes glow
+    for (const m of [-1, 1]) scGlow(128 + m * 32, 264, 34, '255,220,60', .45);
   },
 };
 // a page's picture, in panel coordinates (406 × 392)
