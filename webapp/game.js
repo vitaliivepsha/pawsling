@@ -14167,25 +14167,24 @@ function sirenIcon(x, y, s) {
 }
 function drawRaidCard(y) {
   const r = DAILY.raid, room = CHAPTERS[r.room] || CHAPTERS[0];
-  const g = ctx.createLinearGradient(12, y, W - 12, y + 88);
-  g.addColorStop(0, '#4a0f1c'); g.addColorStop(1, '#15122a');
-  if (r.loot) { const hg = ctx.createLinearGradient(12, y, W - 12, y + 88); hg.addColorStop(0, '#1f4a1a'); hg.addColorStop(1, '#2a0f1c'); ctx.fillStyle = hg; } else ctx.fillStyle = g;
-  rr(12, y, W - 24, 88, 18); ctx.fill();
+  // the same card as the event's above it, its edge pulsing: time is running out
+  shopCard(12, y, W - 24, 88, 18, r.loot ? 'rgba(74,160,62,.6)' : 'rgba(255,59,92,.55)', r.loot ? '#ffd166' : '#ff5c7a', 3);
   if (r.loot) {
     // Grabby's heist: snow falling on the card, his sack bobbing where the siren would be, gold edge
     ctx.save(); rr(12, y, W - 24, 88, 18); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.5)';
     for (let q = 0; q < 14; q++) circ(12 + frac(q * .618) * (W - 24), y + frac(q * .37 + T * .2) * 88, 1 + q % 2);
     ctx.restore();
-    ctx.strokeStyle = `rgba(255,209,102,${.6 + .4 * Math.sin(T * 6)})`; ctx.lineWidth = 2.5; rr(12, y, W - 24, 88, 18); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,246,214,${RM ? .3 : .4 + .4 * Math.sin(T * 6)})`; ctx.lineWidth = 3; rr(12, y, W - 24, 88, 18); ctx.stroke();
     sackIcon(54, y + 50 + (RM ? 0 : Math.sin(T * 4) * 3), 24);
   } else {
-    ctx.strokeStyle = `rgba(255,59,92,${.6 + .4 * Math.sin(T * 6)})`; ctx.lineWidth = 2.5; rr(12, y, W - 24, 88, 18); ctx.stroke();
-    sirenIcon(54, y + 50, 26);
+    ctx.strokeStyle = `rgba(255,214,222,${RM ? .3 : .4 + .4 * Math.sin(T * 6)})`; ctx.lineWidth = 3; rr(12, y, W - 24, 88, 18); ctx.stroke();
+    ctx.fillStyle = '#1d0a1e'; circ(52, y + 44, 30); ctx.strokeStyle = 'rgba(255,214,222,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(52, y + 44, 30, 0, TAU); ctx.stroke();
+    sirenIcon(52, y + 48, 24);
   }
   const title = r.loot ? tr('heist') : tr('raid');
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = r.loot ? '#ffd166' : '#ff6b85'; fitFont(title, W - 140, 22); ctx.fillText(title, 90, y + 30);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; fitFont(title, W - 140, 22); ctx.fillText(title, 90, y + 30);
   const sub = r.loot ? tr('heistSub', r.loot, room.name, mmss(raidLeft())) : tr('raidSub', room.name, mmss(raidLeft()));
-  ctx.fillStyle = '#e6e1f5'; fitFont(sub, W - 120, 12.5, 800, FB); ctx.fillText(sub, 90, y + 58);
+  ctx.fillStyle = '#ffffff'; fitFont(sub, W - 116, 14, 800, FB); ctx.fillText(sub, 90, y + 58);
   const sy = y - MAP.y;
   if (sy + 88 > 0 && sy < MAP_VIEW) UI.push({ x: 12, y: sy, w: W - 24, h: 88, cb: startRaid });
 }
@@ -16603,11 +16602,46 @@ function endFoes(y, r, hint) {
   if (hint) { const h = c.close ? tr('almostWon', c.pct) : tr('robotsLeft', c.pct); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.close ? '#ffc857' : '#f4efe6'; fitFont(h, W - 50, 15, 900, FB); ctx.fillText(h, W / 2, 486); }
 }
 // a short line on a pill: experience, a record
-function endPill(text, y, col) {
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitFont(text, W - 90, 14, 800, FB); const w = ctx.measureText(text).width + 28;
-  ctx.fillStyle = hexA(col, .16); rr(W / 2 - w / 2, y - 11, w, 22, 11); ctx.fill(); ctx.strokeStyle = hexA(col, .5); ctx.lineWidth = 1.2; rr(W / 2 - w / 2, y - 11, w, 22, 11); ctx.stroke();
+function endPill(text, y, col, size = 14) {
+  const h = size + 8;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitFont(text, W - 90, size, 800, FB); const w = ctx.measureText(text).width + 28;
+  ctx.fillStyle = hexA(col, .16); rr(W / 2 - w / 2, y - h / 2, w, h, h / 2); ctx.fill(); ctx.strokeStyle = hexA(col, .5); ctx.lineWidth = 1.2; rr(W / 2 - w / 2, y - h / 2, w, h, h / 2); ctx.stroke();
   ctx.fillStyle = col; ctx.fillText(text, W / 2, y + .5);
 }
+// a prize on the win screen: a gold plaque pops in with the gift, a tick and a burst of sparkles
+function endPlaque(text, at, icon) {
+  const ek = RM ? 1 : Math.min(1, (T - at) / .45), sc = RM ? 1 : easeOutBack(ek);
+  const px = 40, pw = W - 80, py = 546, ph = 42;
+  ctx.save(); ctx.globalAlpha = Math.min(1, ek * 2);
+  ctx.translate(W / 2, py + ph / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -(py + ph / 2));
+  if (!RM) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, py + ph / 2, 170, '255,200,87', .22 + .08 * Math.sin(T * 4)); ctx.restore(); }
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(px, py + 4, pw, ph, 16); ctx.fill();
+  const g = ctx.createLinearGradient(px, 0, px + pw, 0);
+  g.addColorStop(0, '#4a3512'); g.addColorStop(.5, '#6b4a14'); g.addColorStop(1, '#4a3512');
+  ctx.fillStyle = g; rr(px, py, pw, ph, 16); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(px + 6, py + 4, pw - 12, ph * .34, 11); ctx.fill();
+  ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2.5; rr(px, py, pw, ph, 16); ctx.stroke();
+  // the gift tile and a tick
+  const tx = px + 9, ty = py + 5, ts = 32;
+  const tg = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
+  tg.addColorStop(0, '#d9577f'); tg.addColorStop(1, '#5a2440');
+  ctx.fillStyle = tg; rr(tx, ty, ts, ts, 10); ctx.fill();
+  ctx.save(); ctx.translate(tx + ts / 2, ty + ts / 2); icon(); ctx.restore();
+  ctx.fillStyle = '#5ce1c6'; circ(tx + ts - 1, ty + ts - 2, 9);
+  ctx.strokeStyle = '#15122a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx + ts - 5, ty + ts - 2); ctx.lineTo(tx + ts - 2, ty + ts + 1); ctx.lineTo(tx + ts + 3, ty + ts - 5); ctx.stroke();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe08a'; fitFont(text, pw - ts - 40, 16, 900, FD); ctx.fillText(text, tx + ts + 14, py + ph / 2 + 1);
+  ctx.restore();
+  // sparkles bursting out as it lands, then a couple drifting
+  if (!RM) {
+    const age = T - at;
+    for (let k = 0; k < 10; k++) {
+      const a = k / 10 * TAU, f = Math.min(1, age / .8), d = 30 + f * 120;
+      if (age < 1) star(W / 2 + Math.cos(a) * d, py + ph / 2 + Math.sin(a) * d * .45, 5 * (1 - f) + 1, `rgba(255,224,138,${1 - f})`);
+    }
+    for (let k = 0; k < 3; k++) { const ph2 = frac(T * .6 + k / 3); star(px + 30 + k * (pw - 60) / 2, py - 4 - ph2 * 14, 2.5, `rgba(255,243,196,${Math.sin(ph2 * Math.PI)})`); }
+  }
+}
+const boostGift = id => () => { ctx.scale(.8, .8); drawShopIcon(id, 0, 0); };
 function drawEnd() {
   const win = G.state === 'win';
   ctx.fillStyle = G.ch.shade; ctx.fillRect(0, 0, W, H);
@@ -16643,39 +16677,10 @@ function drawEnd() {
   if (up) endPill(up.charAt(0).toUpperCase() + up.slice(1), y1 + 18, '#ffd166');
   if (!win && !G.lvl.endless) endFoes(few ? (rows.length || G.xpGain ? 400 : 356) : 0, rows.length || G.xpGain ? 22 : 30, !!(G.lvl.raid || G.lvl.chal));
   if (win && G.challengeWon) {
-    // today's challenge is done: a gold plaque pops in with the gift, a tick and a burst of sparkles
+    // today's challenge is done
     if (G.chWonAt == null) G.chWonAt = T;
-    const ek = RM ? 1 : Math.min(1, (T - G.chWonAt) / .45), sc = RM ? 1 : easeOutBack(ek), heartGift = G.challengeWon === 'heart';
-    const cw = tr('chWon', tr(heartGift ? 'boostHeart' : 'boostMeter'));
-    const px = 40, pw = W - 80, py = 546, ph = 42;
-    ctx.save(); ctx.globalAlpha = Math.min(1, ek * 2);
-    ctx.translate(W / 2, py + ph / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -(py + ph / 2));
-    if (!RM) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(W / 2, py + ph / 2, 170, '255,200,87', .22 + .08 * Math.sin(T * 4)); ctx.restore(); }
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(px, py + 4, pw, ph, 16); ctx.fill();
-    const g = ctx.createLinearGradient(px, 0, px + pw, 0);
-    g.addColorStop(0, '#4a3512'); g.addColorStop(.5, '#6b4a14'); g.addColorStop(1, '#4a3512');
-    ctx.fillStyle = g; rr(px, py, pw, ph, 16); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(px + 6, py + 4, pw - 12, ph * .34, 11); ctx.fill();
-    ctx.strokeStyle = '#ffc857'; ctx.lineWidth = 2.5; rr(px, py, pw, ph, 16); ctx.stroke();
-    // the gift tile and a tick
-    const tx = px + 9, ty = py + 5, ts = 32;
-    const tg = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
-    tg.addColorStop(0, '#d9577f'); tg.addColorStop(1, '#5a2440');
-    ctx.fillStyle = tg; rr(tx, ty, ts, ts, 10); ctx.fill();
-    ctx.save(); ctx.translate(tx + ts / 2, ty + ts / 2); ctx.scale(.8, .8); drawShopIcon(heartGift ? 'heart3' : 'meter3', 0, 0); ctx.restore();
-    ctx.fillStyle = '#5ce1c6'; circ(tx + ts - 1, ty + ts - 2, 9);
-    ctx.strokeStyle = '#15122a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx + ts - 5, ty + ts - 2); ctx.lineTo(tx + ts - 2, ty + ts + 1); ctx.lineTo(tx + ts + 3, ty + ts - 5); ctx.stroke();
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe08a'; fitFont(cw, pw - ts - 40, 16, 900, FD); ctx.fillText(cw, tx + ts + 14, py + ph / 2 + 1);
-    ctx.restore();
-    // sparkles bursting out as it lands, then a couple drifting
-    if (!RM) {
-      const age = T - G.chWonAt;
-      for (let k = 0; k < 10; k++) {
-        const a = k / 10 * TAU, f = Math.min(1, age / .8), d = 30 + f * 120;
-        if (age < 1) star(W / 2 + Math.cos(a) * d, py + ph / 2 + Math.sin(a) * d * .45, 5 * (1 - f) + 1, `rgba(255,224,138,${1 - f})`);
-      }
-      for (let k = 0; k < 3; k++) { const ph2 = frac(T * .6 + k / 3); star(px + 30 + k * (pw - 60) / 2, py - 4 - ph2 * 14, 2.5, `rgba(255,243,196,${Math.sin(ph2 * Math.PI)})`); }
-    }
+    const heartGift = G.challengeWon === 'heart';
+    endPlaque(tr('chWon', tr(heartGift ? 'boostHeart' : 'boostMeter')), G.chWonAt, boostGift(heartGift ? 'heart3' : 'meter3'));
   }
   if (win && G.newBest) {
     endPill(tr('newBestLevel'), up ? y1 + 41 : y1 + 26, '#5ce1c6');
@@ -16710,7 +16715,8 @@ function drawEnd() {
   if (G.lvl.chal) {
     const d = DAILY.chal, res = G.chalResult;
     const msg = !win ? tr('chalAgain') : res === 'first' ? tr('chalFirst') : res === 'wait' ? '…' : d && d.me ? tr('chalBest', d.me.value, d.me.rank, d.total) : tr('chalOffline');
-    ctx.textAlign = 'center'; ctx.fillStyle = win ? '#5ce1c6' : '#ff8fb1'; fitFont(msg, W - 40, 15); ctx.fillText(msg, W / 2, 572);
+    if (win && res === 'first') { if (G.prizeAt == null) G.prizeAt = T; endPlaque(msg, G.prizeAt, boostGift('heart3')); }
+    else endPill(msg, 568, win ? '#5ce1c6' : '#ffa3bf', 16);
     uiBtn(75, 600, W - 150, 56, tr('again'), startWeekChal, true);
     uiBtn(75, 670, (W - 160) / 2, 46, tr('board'), () => openBoard('chal'), false);
     uiBtn(85 + (W - 160) / 2, 670, (W - 160) / 2, 46, tr('map'), goMap, false);
@@ -16720,9 +16726,8 @@ function drawEnd() {
     const left = G.lvl.raid.expires - Date.now();
     if ((win ? G.raidResult === 'late' : left <= 0) && !missSeen(G.lvl.raid.id)) lsSet('pawsling-missed', String(G.lvl.raid.id));
     const msg = win ? (G.raidResult === 'ok' ? (G.lvl.heist ? tr('heistWon', G.heistBack) : tr('raidReward')) : G.raidResult === 'late' ? tr('raidLate') : '…') : left > 0 ? tr('raidLeft', mmss(left)) : tr('raidLate');
-    const sack = win && G.raidResult === 'ok' && G.lvl.heist;
-    ctx.textAlign = 'center'; ctx.fillStyle = win && G.raidResult === 'ok' ? '#5ce1c6' : '#ff8fb1'; fitFont(msg, W - (sack ? 90 : 40), 16);
-    if (sack) { const mw = ctx.measureText(msg).width; sackIcon(W / 2 + 12 - mw / 2 - 20, 568, 14); ctx.fillText(msg, W / 2 + 12, 572); } else ctx.fillText(msg, W / 2, 572);
+    if (win && G.raidResult === 'ok') { if (G.prizeAt == null) G.prizeAt = T; endPlaque(msg, G.prizeAt, G.lvl.heist ? () => sackIcon(0, 2, 13) : boostGift('heart3')); }
+    else endPill(msg, 568, win && G.raidResult !== 'late' ? '#5ce1c6' : '#ffa3bf', 16);
     const retry = !win && left > 0;
     if (retry) uiBtn(75, 600, W - 150, 56, tr('again'), startRaid, true);
     uiBtn(75, retry ? 670 : 600, W - 150, retry ? 46 : 56, tr('toMap'), goMap, !retry);
@@ -16730,7 +16735,7 @@ function drawEnd() {
   }
   if (G.lvl.event) {
     const i = G.lvl.evIdx, more = win && i < EVENT_LEVELS[G.lvl.event.id].length - 1;
-    if (win && G.evHat) { ctx.textAlign = 'center'; ctx.fillStyle = '#ffc857'; fitFont(tr('evHat'), W - 40, 16); ctx.fillText(tr('evHat'), W / 2, 572); }
+    if (win && G.evHat) { if (G.prizeAt == null) G.prizeAt = T; endPlaque(tr('evHat'), G.prizeAt, () => { ctx.translate(0, 9); drawHat(G.lvl.event.hat, 15); }); }
     const wind = !win && drawSecondWind();
     if (!win && !wind) endFoes(0, 0, true);
     if (more) {
