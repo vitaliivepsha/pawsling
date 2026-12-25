@@ -12375,9 +12375,9 @@ function drawBanner() {
   ctx.globalAlpha = a * .35; ctx.fillStyle = '#000'; ctx.fillRect(0, TOP, W, BOT - TOP);
   ctx.globalAlpha = a;
   // the box grows with the tip: one or two lines fit the classic size, a long tip makes it taller (and the text a bit smaller)
-  ctx.font = `800 14px ${FB}`;
-  let fs = 14, lines = splitLines(b.sub || '', W - 100);
-  if (lines.length > 4) { fs = 13; ctx.font = `800 13px ${FB}`; lines = splitLines(b.sub || '', W - 96); }
+  ctx.font = `800 16px ${FB}`;
+  let fs = 16, lines = splitLines(b.sub || '', W - 92);
+  if (lines.length > 4) { fs = 15; ctx.font = `800 15px ${FB}`; lines = splitLines(b.sub || '', W - 92); }
   const lh = fs + 4, bh = Math.max(116, 80 + lines.length * lh + 14), won = !fin && b.title === tr('waveClear'), tt = RM ? 0 : T;
   ctx.save(); ctx.translate(W / 2, 312 + bh / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -(312 + bh / 2));
   const g = ctx.createLinearGradient(0, 312, 0, 312 + bh);
