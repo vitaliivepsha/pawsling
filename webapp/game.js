@@ -6793,12 +6793,27 @@ function heroTail(h, r, t, k) {
     else { ctx.fillStyle = h.yarn; circ(r * 1.05 + sw, -r * .6, r * .13); }
     ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = r * .07; ctx.beginPath(); ctx.moveTo(r * 1.0, r * .52); ctx.bezierCurveTo(r * 1.2, r * .3, r * 1.12 + sw * .5, -r * .2, r * .98 + sw, -r * .54); ctx.stroke();
   } else {
-    for (const pass of [0, 1]) for (let i = 0; i < 6; i++) {
-      const u = i / 5, px = r * (.55 + u * .72) + sw * u, py = r * (.6 - u * 1.1), rad = r * (.3 - u * .05);
-      ctx.fillStyle = pass ? (i % 2 ? h.dark : h.fur) : h.yarn;
-      circ(px, py, pass ? rad : rad + 1.8);
-      if (pass) { ctx.fillStyle = 'rgba(255,255,255,.16)'; circ(px - rad * .35, py - rad * .3, rad * .4); }
-    }
+    // a raccoon's brush: a curve that is thick in the middle and pointed at the tip, light and dark rings of fur,
+    // each ring's ragged hem lying over the next one towards the tip
+    const X = [.5, 1.32, 1.12, 1.4], Y = [.66, .72, -.14, -.92], N = 7;
+    const at = (u, sd) => {
+      const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u, a1 = v * v, b1 = 2 * v * u, c1 = u * u;
+      const dx = a1 * (X[1] - X[0]) + b1 * (X[2] - X[1]) + c1 * (X[3] - X[2]), dy = a1 * (Y[1] - Y[0]) + b1 * (Y[2] - Y[1]) + c1 * (Y[3] - Y[2]), l = Math.hypot(dx, dy) || 1;
+      const w = sd * (.17 + .19 * Math.sin(Math.PI * Math.min(1, u * .95 + .08))) * (u > .8 ? 1 - (u - .8) * 1.6 : 1);
+      return [r * (a * X[0] + b * X[1] + c * X[2] + d * X[3] - dy / l * w) + sw * u * u, r * (a * Y[0] + b * Y[1] + c * Y[2] + d * Y[3] + dx / l * w)];
+    };
+    const ring = q => {
+      const u0 = q / N, u1 = (q + 1) / N, um = (u0 + u1) / 2; ctx.beginPath(); ctx.moveTo(...at(u0, -.86));
+      if (q === N - 1) { ctx.quadraticCurveTo(...at(um, -1.25), ...at(1.1, 0)); ctx.quadraticCurveTo(...at(um, 1.25), ...at(u0, .86)); }
+      else {
+        ctx.quadraticCurveTo(...at(um, -1.12), ...at(u1 + .035, -1.2)); ctx.lineTo(...at(u1 - .01, -.72)); ctx.lineTo(...at(u1 + .05, -.36)); ctx.lineTo(...at(u1, 0));
+        ctx.lineTo(...at(u1 + .05, .36)); ctx.lineTo(...at(u1 - .01, .72)); ctx.lineTo(...at(u1 + .035, 1.2)); ctx.quadraticCurveTo(...at(um, 1.12), ...at(u0, .86));
+      }
+      ctx.closePath();
+    };
+    ctx.lineJoin = 'round'; ctx.strokeStyle = h.yarn; ctx.lineWidth = Math.max(3, Math.min(4.4, r * .1)); for (let q = N - 1; q >= 0; q--) { ring(q); ctx.stroke(); }
+    const pale = h.id === 'bandit' ? '#d9dde6' : '#e6d6bf'; for (let q = N - 1; q >= 0; q--) { ring(q); ctx.fillStyle = q % 2 ? pale : h.dark; ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = r * .08; ctx.lineCap = 'round'; ctx.beginPath(); for (let q = 3; q < 10; q++) ctx.lineTo(...at(q / 11, -.45)); ctx.stroke();
   }
 }
 
