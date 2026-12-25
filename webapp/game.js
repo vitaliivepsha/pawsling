@@ -16922,14 +16922,14 @@ const STORY_SCENES = {
   // cat's cradle: nobody knows thread better
   cradle(t) {
     STORY_SCENES.cellar('cradle', '#2a3a2a', '#5a6a3a'); scGlow(203, 210, 250, '255,215,130', .6); const b = Math.sin(t * 2.4) * 3;
-    scHero('bandit', 128, 158 - b, 46, { mood: 'happy', rot: -.08 }); scHero('nugget', 280, 158 + b, 46, { mood: 'happy', rot: .08 });
+    scHero('bandit', 134, 134 - b, 46, { mood: 'happy', rot: -.08 }); scHero('nugget', 270, 134 + b, 46, { mood: 'happy', rot: .08 });
     scShadow(84, 370, 76); scShadow(322, 370, 76); scHero('mochi', 82, 284 + b, 74, { look: [.8, .1], brow: 'angry', rot: .05, up: [-1, 1] }); scHero('pixel', 324, 286 - b, 72, { look: [-.8, .1], rot: -.05, up: [-1, 1] });
     // the thread between four paws
-    const A = [[158, 264 + b], [160, 330 + b], [250, 264 - b], [248, 330 - b]], mid = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], L = [[A[0], A[2]], [A[1], A[3]], [A[0], mid(A[1], A[3], .5)], [mid(A[1], A[3], .5), A[2]], [A[1], mid(A[0], A[2], .5)], [mid(A[0], A[2], .5), A[3]], [mid(A[0], A[1], .5), mid(A[2], A[3], .5)]];
+    const A = [[162, 314 + b], [162, 356 + b], [246, 314 - b], [246, 356 - b]], mid = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], L = [[A[0], A[2]], [A[1], A[3]], [A[0], mid(A[1], A[3], .5)], [mid(A[1], A[3], .5), A[2]], [A[1], mid(A[0], A[2], .5)], [mid(A[0], A[2], .5), A[3]], [mid(A[0], A[1], .5), mid(A[2], A[3], .5)]];
     ctx.lineCap = 'round'; for (const [w, d] of [[9, 1], [5, 0]]) L.forEach(([p, q], k) => { ctx.strokeStyle = d ? SCINK : k % 2 ? '#b18cff' : '#ff9f43'; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); });
-    scGlow(204, 297, 40, '255,240,170', .6 + .3 * Math.sin(t * 5)); star(204, 297, 12 + Math.sin(t * 5) * 2, '#fff3b0');
-    scArm('mochi', 134, 280 + b, 158, 264 + b, 26); scArm('mochi', 126, 330 + b, 158, 330 + b, 26); scArm('pixel', 274, 280 - b, 250, 264 - b, 26); scArm('pixel', 282, 330 - b, 250, 330 - b, 26);
-    scYarn(204, 372, 24, '#ff6f94', t);
+    scGlow(204, 335, 40, '255,240,170', .6 + .3 * Math.sin(t * 5)); star(204, 335, 11 + Math.sin(t * 5) * 2, '#fff3b0');
+    scArm('mochi', 126, 350 + b, 158, 356 + b, 23); scArm('mochi', 138, 322 + b, 160, 314 + b, 23); scArm('pixel', 282, 350 - b, 250, 356 - b, 23); scArm('pixel', 270, 322 - b, 248, 314 - b, 23);
+    scYarn(204, 384, 17, '#ff6f94', t);
   },
   // ---- the roof ----
   storm(t) {
