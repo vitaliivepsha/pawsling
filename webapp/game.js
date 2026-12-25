@@ -1433,7 +1433,7 @@ const LEVELS = [
     waves: [[['nutcracker', 90, 180], ['warp', 225, 210], ['battery', 360, 180]], [['printer', 100, 180], ['nutcracker', 225, 230], ['turret', 350, 180]]] },
   { ch: 25, par: 20, hpMul: 6.6, atkMul: 2.9, presents: [[120, 470], [330, 470]],
     waves: [[['split', 225, 200], ['nutcracker', 110, 250], ['nutcracker', 340, 250]], [['bomb', 100, 210], ['hockey', 225, 160], ['tesla', 350, 210]]] },
-  { ch: 25, par: 29, tip: 'healer', hpMul: 6.2, atkMul: 2.6, presents: [[225, 470]],
+  { ch: 25, par: 29, tip: 'healer', tipWave: 2, hpMul: 6.2, atkMul: 2.6, presents: [[225, 470]],
     waves: [[['nutcracker', 90, 170], ['spray', 225, 210], ['jelly', 360, 170]], [['magnet', 100, 180], ['shield', 225, 250], ['nutcracker', 350, 180]],
       [['nutcracker', 90, 190], ['mirror', 360, 190], ['brush', 225, 160], ['vac', 225, 260]]] },
   { ch: 25, par: 32, boss: .7, bossKind: 32, tip: 'tree', hpMul: 7.52, atkMul: 3.15, presents: [[150, 470], [300, 470]],
@@ -5896,9 +5896,10 @@ function setupWave(n) {
   const boss = G.enemies.find(e => e.type === 'boss');
   if (boss) { startBossIntro(boss); return; }
   G.state = 'banner';
+  const tipNow = (n === 0 || n === G.lvl.tipWave) && G.lvl.tip; // tipWave: the wave (from 0) that shows the level's tip once more
   const sub = endless ? (n > 0 && n % 5 === 0 ? tr('newRoom', ch.name) : tr('record', wavesWord(PROG.endless || 0)))
-    : n === 0 && G.lvl.tip ? G.lvl.tip : tr('waveOf', n + 1, waves.length);
-  G.banner = { title: G.lvl.chal ? tr('chalTitle') : G.lvl.raid ? (G.lvl.heist ? tr('foe.thief')[0] + '!' : tr('raid')) : endless ? tr('nightWave', n + 1) : G.lvl.event ? tr('evLevel', tr('ev.' + G.lvl.event.id), G.lvl.evIdx + 1) : tr('levelRoom', G.li + 1, ch.name), sub, t: bannerTime(n === 0 && G.lvl.tip ? sub : ''), max: bannerTime(n === 0 && G.lvl.tip ? sub : ''), done: afterIntro };
+    : tipNow ? G.lvl.tip : tr('waveOf', n + 1, waves.length);
+  G.banner = { title: G.lvl.chal ? tr('chalTitle') : G.lvl.raid ? (G.lvl.heist ? tr('foe.thief')[0] + '!' : tr('raid')) : endless ? tr('nightWave', n + 1) : G.lvl.event ? tr('evLevel', tr('ev.' + G.lvl.event.id), G.lvl.evIdx + 1) : tr('levelRoom', G.li + 1, ch.name), sub, t: bannerTime(tipNow ? sub : ''), max: bannerTime(tipNow ? sub : ''), done: afterIntro };
   Snd.play('wave');
 }
 
