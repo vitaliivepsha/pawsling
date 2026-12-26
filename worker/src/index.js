@@ -761,10 +761,12 @@ async function inventory(db, id) {
   return Object.fromEntries(rows.results.map(r => [r.item, r.count]));
 }
 // the invite: a picture, a line of text and a Play button carrying the sender's referral link
+// Telegram keeps a picture it has once loaded from an address for good: raise PIC_V whenever pictures in promo/ are redrawn
+const PIC_V = '?v=2';
 const ART = 'https://vitaliivepsha.github.io/pawsling/promo/', CARD = 'invite-card-1280x720.jpg', CARD_THUMB = 'invite-card-640x360.jpg';
 const playKb = (t, uid) => ({ inline_keyboard: [[{ text: t.play, url: `https://t.me/${botName}?startapp=ref_${uid}` }]] });
 function inviteCard(t, uid, caption = t.invite, id = 'invite-' + uid) {
-  return { type: 'photo', id, photo_url: ART + CARD, thumbnail_url: ART + CARD_THUMB, photo_width: 1280, photo_height: 720,
+  return { type: 'photo', id, photo_url: ART + CARD + PIC_V, thumbnail_url: ART + CARD_THUMB + PIC_V, photo_width: 1280, photo_height: 720,
     title: t.cardTitle, description: t.cardDesc, caption, reply_markup: playKb(t, uid) };
 }
 // a word after @the_bot picks the cards' language: a code or a language's name in English, in it, or in Ukrainian
@@ -790,9 +792,9 @@ async function inlineResults(env, from, query) {
   const out = [inviteCard(t, uid, t.invite, `invite-${uid}-${code}`)];
   const ny = seasonAt();
   if (ny && ny.s.id === 'newyear' && (ny.on || isAdmin(env, from))) out.unshift({ ...inviteCard(t, uid, t.nyInvite, `ny-${uid}-${code}`), title: t.nyCardTitle, description: t.nyCardDesc,
-    photo_url: ART + 'invite-newyear-1280x720.jpg', thumbnail_url: ART + 'invite-newyear-640x360.jpg' });
+    photo_url: ART + 'invite-newyear-1280x720.jpg' + PIC_V, thumbnail_url: ART + 'invite-newyear-640x360.jpg' + PIC_V });
   if (p && (p.stars || p.night)) out.push({ ...inviteCard(t, uid, t.rec(p.stars, p.night), `record-${uid}-${code}`), title: t.recTitle, description: t.recDesc });
-  out.push({ type: 'article', id: `text-${uid}-${code}`, title: t.textTitle, description: `${t.textDesc}\n${hint}`, thumbnail_url: ART + CARD_THUMB,
+  out.push({ type: 'article', id: `text-${uid}-${code}`, title: t.textTitle, description: `${t.textDesc}\n${hint}`, thumbnail_url: ART + CARD_THUMB + PIC_V,
     input_message_content: { message_text: t.invite }, reply_markup: playKb(t, uid) });
   return out;
 }
@@ -1038,7 +1040,7 @@ async function sendRaid(env, uid, lang, maxRoom, heistKey = null) {
     ]);
   }
   const r = await tg(env, 'sendPhoto', {
-    chat_id: uid, photo: `https://vitaliivepsha.github.io/pawsling/promo/raid/${loot ? 'heist' : 'raid-' + room}.jpg`, caption: loot ? t.heist(loot, t.rooms[room]) : t.raid(t.rooms[room]),
+    chat_id: uid, photo: `https://vitaliivepsha.github.io/pawsling/promo/raid/${loot ? 'heist' : 'raid-' + room}.jpg${PIC_V}`, caption: loot ? t.heist(loot, t.rooms[room]) : t.raid(t.rooms[room]),
     reply_markup: { inline_keyboard: [[{ text: loot ? t.heistBtn : t.raidBtn, url: `https://t.me/${botName}?startapp=raid_${id}` }]] },
   });
   if (r.ok) await env.DB.prepare('UPDATE notify SET last_raid = ?2 WHERE user_id = ?1').bind(uid, now).run();
@@ -1683,7 +1685,7 @@ async function sendChannelPost(env, chat, lang, kind, post, thread = null, via =
   const src = `${via}_${lang}_${kind.replace(/\d+$/, '')}`;
   const v = post.video, media = v
     ? ['sendVideo', { video: ART + v.src, cover: ART + v.cover, width: v.width, height: v.height, duration: v.duration, supports_streaming: true }]
-    : ['sendPhoto', { photo: ART + post.img }];
+    : ['sendPhoto', { photo: ART + post.img + PIC_V }];
   const r = await tg(env, media[0], { chat_id: chat, ...media[1], caption: post.caption, parse_mode: 'HTML', ...(thread ? { message_thread_id: thread } : {}),
     reply_markup: { inline_keyboard: post.kb || [[{ text: CH_TEXT[lang].play, url: `https://t.me/${botName}?startapp=${src}` }]] } });
   // a new post in a channel gets the channel's own ❤ right away (anonymous there; not in the group, where it would show the bot)
