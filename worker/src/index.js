@@ -762,7 +762,7 @@ async function inventory(db, id) {
 }
 // the invite: a picture, a line of text and a Play button carrying the sender's referral link
 // Telegram keeps a picture it has once loaded from an address for good: raise PIC_V whenever pictures in promo/ are redrawn
-const PIC_V = '?v=2';
+const PIC_V = '?v=3';
 const ART = 'https://vitaliivepsha.github.io/pawsling/promo/', CARD = 'invite-card-1280x720.jpg', CARD_THUMB = 'invite-card-640x360.jpg';
 const playKb = (t, uid) => ({ inline_keyboard: [[{ text: t.play, url: `https://t.me/${botName}?startapp=ref_${uid}` }]] });
 function inviteCard(t, uid, caption = t.invite, id = 'invite-' + uid) {
