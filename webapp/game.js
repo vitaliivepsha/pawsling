@@ -1494,6 +1494,8 @@ function detectLang() {
 }
 let LANG = detectLang();
 const one = (n, a, b) => (n === 1 ? a : b);
+// quotation marks around a boss's title and around its cry, as each language writes them
+const BOSS_QUOTES = { uk: ['«', '»', '„', '“'], en: ['“', '”', '“', '”'], pl: ['„', '”', '„', '”'], de: ['„', '“', '„', '“'], es: ['«', '»', '«', '»'] };
 const I18N = {
   uk: {
     'hero.mochi.name': 'Мочі', 'hero.mochi.skill': '+15% шкоди за кожен відскок від стіни', 'hero.mochi.combo': 'Хвиля мурчання',
@@ -7290,8 +7292,9 @@ function drawBossIntro() {
     ctx.fillStyle = '#15102a'; ctx.fillText(bossName(e), 0, 0);
     ctx.restore();
     const [title, quote] = tr('bossTitles')[e.kind == null ? 6 : e.kind];
-    ctx.fillStyle = '#ffffff'; fitFont(`«${title}»`, W - 60, 18); ctx.fillText(`«${title}»`, W / 2, 443);
-    ctx.fillStyle = '#d6d0ee'; fitFont(`„${quote}“`, W - 50, 15, 'italic 800', FB); ctx.fillText(`„${quote}“`, W / 2, 467);
+    const [t1, t2, q1, q2] = BOSS_QUOTES[LANG] || BOSS_QUOTES.en, name = t1 + title + t2, said = q1 + quote + q2;
+    ctx.fillStyle = '#ffffff'; fitFont(name, W - 60, 18); ctx.fillText(name, W / 2, 443);
+    ctx.fillStyle = '#d6d0ee'; fitFont(said, W - 50, 15, 'italic 800', FB); ctx.fillText(said, W / 2, 467);
   }
   // stats: health, attack, how often it strikes, each on a chip of its own colour
   const statK = ease((t - 1.4) / .3);
