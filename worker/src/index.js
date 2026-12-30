@@ -523,6 +523,7 @@ async function daily(env, user, body = {}) {
   await db.prepare("UPDATE notify SET last_seen = ?2, tz = ?3, room = ?4, lang = COALESCE(NULLIF(?5, ''), lang) WHERE user_id = ?1")
     .bind(user.id, now, clampTz(body.tz), clampRoom(body.room), String(body.lang || '').slice(0, 5)).run();
   const nrow = await db.prepare('SELECT enabled, lang FROM notify WHERE user_id = ?1').bind(user.id).first();
+  await gameHeist(db, user.id, body.room, now);
   const raid = await db.prepare('SELECT r.id, r.room, r.expires, (SELECT loot FROM heist_loot WHERE raid_id = r.id) AS loot FROM raids r WHERE r.user_id = ?1 AND r.done IS NULL AND r.expires > ?2 ORDER BY r.id DESC LIMIT 1').bind(user.id, now).first();
   // the latest alert of the last two days, when its time ran out: the game tells about it once
   const last = raid ? null : await db.prepare('SELECT r.id, r.room, r.expires, r.done, (SELECT loot FROM heist_loot WHERE raid_id = r.id) AS loot FROM raids r WHERE r.user_id = ?1 ORDER BY r.id DESC LIMIT 1').bind(user.id).first();
@@ -1021,16 +1022,36 @@ async function salesReport(db) {
 // ---------- raids: an alert from the bot, 30 minutes to repel it in the game ----------
 const clampTz = v => Math.max(-840, Math.min(840, Math.round(Number(v)) || 0));
 const clampRoom = v => Math.max(0, Math.min(ROOMS_N - 1, Math.floor(Number(v)) || 0));
+// a heist takes a tenth of the player's gifts (10 to 30); with fewer than 20 there is nothing worth stealing
+async function lootOf(db, ev, uid) {
+  const h = await db.prepare('SELECT own + bonus AS v FROM harvest WHERE ev = ?1 AND user_id = ?2').bind(ev, uid).first();
+  return h && h.v >= 20 ? Math.min(30, Math.max(10, Math.floor(h.v * .1))) : 0;
+}
+// Grabby in the game itself, for everyone, also those the bot cannot write to: he robs the sack as the player comes in,
+// on two days out of three (fixed for the day, so restarting changes nothing), never within 20 hours of another raid
+// and not in the event's last hour
+async function gameHeist(db, uid, maxRoom, now) {
+  const hs = seasonAt(now * 1000);
+  if (!hs || !hs.on || hs.s.id !== 'newyear' || hs.b - now * 1000 < 3600000) return;
+  if ((uid + Math.floor(now / 86400)) % 3 === 0) return;
+  const loot = await lootOf(db, hs.key, uid);
+  if (!loot) return;
+  const room = Math.floor(Math.random() * (clampRoom(maxRoom) + 1));
+  // one statement, so two launches at once cannot both steal
+  const ins = await db.prepare(`INSERT INTO raids (user_id, room, created, expires) SELECT ?1, ?2, ?3, ?4
+    WHERE NOT EXISTS (SELECT 1 FROM raids WHERE user_id = ?1 AND created > ?5)`).bind(uid, room, now, now + RAID_MIN * 60, now - 20 * 3600).run();
+  if (!ins.meta.changes) return;
+  await db.batch([
+    db.prepare('INSERT INTO heist_loot (raid_id, ev, loot) VALUES (?1, ?2, ?3)').bind(ins.meta.last_row_id, hs.key, loot),
+    db.prepare('UPDATE harvest SET bonus = bonus - ?3 WHERE ev = ?1 AND user_id = ?2').bind(hs.key, uid, loot),
+    db.prepare('UPDATE notify SET last_raid = ?2 WHERE user_id = ?1').bind(uid, now), // the bot keeps its 20 hours too
+  ]);
+}
 // heistKey: while the gift event runs (or for the owner's test, its preview key) the raid is Grabby's heist instead
 async function sendRaid(env, uid, lang, maxRoom, heistKey = null) {
   if (!botName) { const me = await tg(env, 'getMe', {}); botName = me.ok ? me.result.username : null; }
   const now = Math.floor(Date.now() / 1000), room = Math.floor(Math.random() * (clampRoom(maxRoom) + 1)), t = text(lang);
-  // a heist takes a tenth of the player's gifts (10 to 30); with fewer than 20 there is nothing worth stealing
-  let loot = 0;
-  if (heistKey) {
-    const h = await env.DB.prepare('SELECT own + bonus AS v FROM harvest WHERE ev = ?1 AND user_id = ?2').bind(heistKey, uid).first();
-    if (h && h.v >= 20) loot = Math.min(30, Math.max(10, Math.floor(h.v * .1)));
-  }
+  const loot = heistKey ? await lootOf(env.DB, heistKey, uid) : 0;
   const ins = await env.DB.prepare('INSERT INTO raids (user_id, room, created, expires) VALUES (?1, ?2, ?3, ?4)').bind(uid, room, now, now + RAID_MIN * 60).run();
   const id = ins.meta.last_row_id;
   if (loot) {
@@ -1039,10 +1060,13 @@ async function sendRaid(env, uid, lang, maxRoom, heistKey = null) {
       env.DB.prepare('UPDATE harvest SET bonus = bonus - ?3 WHERE ev = ?1 AND user_id = ?2').bind(heistKey, uid, loot),
     ]);
   }
-  const r = await tg(env, 'sendPhoto', {
-    chat_id: uid, photo: `https://vitaliivepsha.github.io/pawsling/promo/raid/${loot ? 'heist' : 'raid-' + room}.jpg${PIC_V}`, caption: loot ? t.heist(loot, t.rooms[room]) : t.raid(t.rooms[room]),
-    reply_markup: { inline_keyboard: [[{ text: loot ? t.heistBtn : t.raidBtn, url: `https://t.me/${botName}?startapp=raid_${id}` }]] },
+  const caption = loot ? t.heist(loot, t.rooms[room]) : t.raid(t.rooms[room]);
+  const reply_markup = { inline_keyboard: [[{ text: loot ? t.heistBtn : t.raidBtn, url: `https://t.me/${botName}?startapp=raid_${id}` }]] };
+  let r = await tg(env, 'sendPhoto', {
+    chat_id: uid, photo: `https://vitaliivepsha.github.io/pawsling/promo/raid/${loot ? 'heist' : 'raid-' + room}.jpg${PIC_V}`, caption, reply_markup,
   });
+  // Telegram could not load the picture: the same alert as text
+  if (!r.ok && /HTTP URL|web ?page|file identifier|IMAGE|PHOTO/i.test(r.description || '')) r = await tg(env, 'sendMessage', { chat_id: uid, text: caption, reply_markup });
   if (r.ok) await env.DB.prepare('UPDATE notify SET last_raid = ?2 WHERE user_id = ?1').bind(uid, now).run();
   else {
     // the alert did not go out: nothing was stolen
